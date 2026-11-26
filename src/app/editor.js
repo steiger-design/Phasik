@@ -1,6 +1,6 @@
 // Phasik-Editor: Preset-Schema, Bühne, Ebenen, Zustand, UI, Module, Export, Standbild, Video, Start
 import { THREE, SHAPES, SHAPE_ORDER, parseColor, prepCustomShape, createEngine } from "../engine/engine.js"
-import { hx2, toHex, lerpHex, bgStops, stopsAt } from "../engine/gradient.js"
+import { hx2, toHex, bgStops, stopsAt } from "../engine/gradient.js"
 
 // =====================================================================
 // PRESET-SCHEMA v1 (siehe Doc „Preset-Schema & Framer-Brücke“)
@@ -159,7 +159,6 @@ const outDark = (p = S) => (p.background && p.background.enabled ? lum(bgTone(p.
 function lum(hex) { const n = parseInt(hex.slice(1), 16); return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }
 function fmtKB(n) { return (n / 1024).toFixed(n < 10240 ? 1 : 0).replace(".", ",") + " KB" }
-const ASPECTS = { "16:9": 16 / 9, "4:3": 4 / 3, "1:1": 1, "9:16": 9 / 16 }
 // Ausgabe-Formate: Palette nach Einsatz (Pixelmaße; Print bei 300 dpi) + benutzerdefiniert
 const FORMATS = [
   ["Web", [["web-hd", "Desktop", 1920, 1080], ["web-1610", "Hero 16:10", 1440, 900], ["web-43", "4:3", 1600, 1200], ["web-21", "Breit 21:9", 2560, 1080]]],
@@ -1451,7 +1450,7 @@ function linkAlign() {
   tick(10); toast(`${mates.length} verknüpfte Ebene${mates.length > 1 ? "n" : ""} <b>exakt ausgerichtet</b>`)
 }
 function linkToggle(i) {
-  const a = S.layer, A = S.layers[a], L = S.layers[i]; tick(8)
+  const a = S.layer; tick(8)
   edit((p) => {
     const PA = p.layers[a], PL = p.layers[i]
     if (i === a) { PA.link = ""; return } // aktive Ebene löst sich aus der Kette
@@ -2245,7 +2244,6 @@ function shapePicker() {
   const el = document.createElement("div"); el.className = "shapes"
   SHAPE_ORDER.forEach((k) => {
     const b = document.createElement("button"); b.className = "shp sh"; b.dataset.v = k; b.title = SHAPES[k].label; b.setAttribute("aria-label", SHAPES[k].label)
-    const sz = k === "dot" ? 0.36 : 1
     const inner = k === "kugel" ? '<circle r=".34"/><circle cx="-.12" cy="-.12" r=".08" fill="var(--grund,#fff)" opacity=".85"/>' : k === "plate" ? '<ellipse rx=".36" ry=".15" transform="rotate(-24)"/><ellipse rx=".09" ry=".04" cx="-.12" cy="-.03" transform="rotate(-24)" fill="var(--grund,#fff)" opacity=".85"/>' : k === "korn" ? '<circle cx="-.2" cy="-.15" r=".06"/><circle cx=".12" cy="-.24" r=".05"/><circle cx=".22" cy=".08" r=".06"/><circle cx="-.06" cy=".1" r=".05"/><circle cx="-.24" cy=".24" r=".05"/><circle cx=".08" cy=".3" r=".04"/>' : k === "dot" ? '<circle r=".3" opacity=".55"/><circle r=".18"/>' : k === "circle" ? '<circle r=".36"/>' : k === "custom" ? '<path d="M-.3 -.05h.6M0 -.35v.6" stroke="currentColor" stroke-width=".07" fill="none"/>' : `<path d="${polyD(SHAPES[k].polys, 0, 0, SHAPES[k].size > 1.5 ? 0.92 : 0.82, 0, f3)}"/>`
     b.innerHTML = `<svg viewBox="-0.5 -0.5 1 1" fill="currentColor">${inner}</svg>`
     b.addEventListener("click", () => {
@@ -3852,7 +3850,7 @@ function arrangeEvent(kind, fi, v) {
 ;(function boxLoop() {
   const fb = $("#formBox")
   if (engine && tool === "arrange" && !document.body.classList.contains("visitor")) {
-    const ei = engIdx(Math.min(selForm, formCount() - 1)), b = ei < 0 ? null : engine.formBox(ei), r = stage.getBoundingClientRect()
+    const ei = engIdx(Math.min(selForm, formCount() - 1)), b = ei < 0 ? null : engine.formBox(ei)
     if (b) { fb.style.left = b.x0 - 8 + "px"; fb.style.top = b.y0 - 8 + "px"; fb.style.width = b.x1 - b.x0 + 16 + "px"; fb.style.height = b.y1 - b.y0 + 16 + "px"; fb.querySelector("span").textContent = `${Math.min(selForm, formCount() - 1) + 1} · ${formLabel(Math.min(selForm, formCount() - 1))}`; fb.classList.add("on") }
     else fb.classList.remove("on")
   } else fb.classList.remove("on")
@@ -4459,17 +4457,7 @@ function applyLook(L) {
   setTimeout(() => ALL.intro(), 60)
   toast(`Look <b>${L.name}</b> · ${L.tip} – rückgängig mit ⌘Z`, () => undo(-1))
 }
-function renderLooks() { $$("#looks .lk").forEach((b) => b.classList.toggle("cur", b.dataset.id === curLook)); $$(".lgrid button").forEach((b) => b.classList.toggle("cur", b.dataset.id === curLook)) }
-;(() => {
-  const box = $("#looks"); box.setAttribute("aria-label", "Looks"); const tip = box.querySelector(".tipx")
-  LOOKS.forEach((L) => {
-    const b = document.createElement("button"); b.className = "lk sh ready"; b.dataset.id = L.id; b.title = `${L.name} – ${L.tip}`; b.setAttribute("aria-label", `Look ${L.name}`)
-    b.innerHTML = `<svg viewBox="0 0 22 22">${L.icon}</svg>`
-    b.addEventListener("pointerenter", () => { if (tip) tip.textContent = `${L.name} · ${L.tip}` })
-    b.addEventListener("click", () => { tick(8); applyLook(L) })
-    box.appendChild(b)
-  })
-})()
+function renderLooks() { $$(".lgrid button").forEach((b) => b.classList.toggle("cur", b.dataset.id === curLook)) }
 // leere Ebene: nur der Ausgabe-Rahmen, gestrichelt
 function emptyMini(ctx, w, h, col, a) {
   ctx.clearRect(0, 0, w, h)
@@ -5311,7 +5299,6 @@ function computeLayerStill(eng, li) {
 }
 
 // ---------- Formen schreiben: Kreis als Bogen, sonst Polygone; eigenes SVG als Symbol ----------
-const shapeKey = () => (SHAPES[S.form.particle.shape] ? S.form.particle.shape : "dot")
 const isCircle = (k) => k === "dot" || k === "circle" || k === "korn" || k === "kugel"
 // 24c: Korn geplättet als winziges Quadrat – sieht bei 1–2 px gleich aus, halbiert die Datei
 function kornD(x, y, r) { const d = f2(2 * r); return `M${f1(x - r)} ${f1(y - r)}h${d}v${d}h-${d}Z` }

@@ -1975,7 +1975,6 @@ function createEngine(host, initial, OPTS = {}) {
         if (op < 0.002) return
         faceU.uTime.value = T; faceU.uWave.value = reduceMotion ? 0 : (f.wave || 0) * (0.4 + (P.wind || 0)); faceU.uWindA.value = (P.windDirection * Math.PI) / 180
         group.updateMatrixWorld()
-        const over = []
         for (const m of faceMeshes) {
             m.matrix.multiplyMatrices(group.matrixWorld, m.userData.Mform).multiply(m.userData.Mloc); m.updateMatrixWorld(true); m.material.uniforms.uOp.value = op
             m.userData.over = faceOver(m, cam)
@@ -3273,7 +3272,6 @@ function createEngine(host, initial, OPTS = {}) {
 
     // ---------- Loop ----------
     let prev = performance.now()
-    const t0 = prev
     function clock() { return T }
     // ein Bild weiterrechnen und zeichnen (Live-Schleife und Video-Export teilen sich das)
     function tick(dt) {
@@ -3670,15 +3668,6 @@ function createEngine(host, initial, OPTS = {}) {
             st.hud.anchor = freePoint(fx, fy)
         }
         syncStamps()
-    }
-    function localHit(cx, cy) {
-        const rect = canvas.getBoundingClientRect()
-        ndc.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1)
-        raycaster.setFromCamera(ndc, camera)
-        group.updateMatrixWorld()
-        inv.copy(group.matrixWorld).invert()
-        const ray = raycaster.ray.clone().applyMatrix4(inv)
-        return ray.intersectPlane(plane, hit) ? { x: hit.x, y: hit.y } : null
     }
     function nearestIdx(fx, fy, full) {
         let best = 0, bd = 1e9

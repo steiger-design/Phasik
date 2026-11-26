@@ -316,14 +316,12 @@ body.visitor .pop{display:none!important}
 @keyframes pulse{50%{opacity:.35}}
 .card .relink{position:absolute;right:12px;top:14px;display:none}
 .card.missing .relink{display:block}
-/* Look-Platzhalter: 5 Kacheln, abgedunkelt; Außenecken erben die Kartenform (unten links Rundung, unten rechts Fase) */
-.looks{position:relative;margin-top:14px;display:flex;gap:5px}
 /* Formen einer Ebene: Zeilen mit Operations-Zeichen; Auswahl = Tinte */
 .frows{margin-top:12px;display:flex;flex-direction:column;gap:2px}
 .emptyBox{display:none;margin-top:12px}.emptyBox .note{margin:8px 0 0}
 .emptyBtns{display:flex;gap:6px}.emptyBtns .btn{flex:1;padding:9px 6px}
 #layerCard.empty .emptyBox{display:block}
-#layerCard.empty #formRows,#layerCard.empty .looks,#layerCard.empty #relinkBtn{display:none}
+#layerCard.empty #formRows,#layerCard.empty #relinkBtn{display:none}
 #layerCard.empty .nm{color:var(--tinte2)}
 .frow{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border:0;background:transparent;color:var(--tinte);font:inherit;font-size:11px;text-align:left;cursor:pointer;--k:5px;--rtl:4px;--rtr:4px;--rbr:4px;--rbl:4px}
 .frow .op{width:14px;text-align:center;color:var(--signal);font-size:12px}
@@ -388,20 +386,6 @@ body.visitor .pop{display:none!important}
 #formBox:not(.on) u,#formBox:not(.on) .tilt{pointer-events:none}
 @media (pointer:coarse){ #formBox u[data-e=l],#formBox u[data-e=r]{width:30px;height:40px;margin:-20px -15px} #formBox u[data-e=l]::before,#formBox u[data-e=r]::before{left:12px;top:12px} #formBox u[data-e=t],#formBox u[data-e=b]{width:40px;height:30px;margin:-15px -20px} #formBox u[data-e=t]::before,#formBox u[data-e=b]::before{left:12px;top:12px} #formBox .tilt{width:36px;height:36px;margin-left:-18px} #formBox .tilt::before{inset:10px} #formBox .tilt::after{left:13px;right:13px;top:17px} }
 
-.looks .lk{position:relative;flex:1 1 0;height:36px;border:0;padding:0;cursor:help;background:var(--soft);color:var(--tinte);opacity:.38;
-  --k:7px;--rtl:4px;--rtr:4px;--rbr:4px;--rbl:4px;display:grid;place-items:center;touch-action:manipulation;transition:opacity .2s}
-.looks .lk.ready{opacity:1;cursor:pointer}
-.looks .lk.cur{background:var(--tinte);color:var(--grund)}
-@media (hover:hover) and (pointer:fine){ .looks .lk.ready:not(.cur):hover{background:color-mix(in srgb,var(--tinte) 14%,transparent);opacity:1} }
-.looks .lk:first-of-type{--rbl:calc(var(--k)*1.4)}
-.looks .lk:last-of-type{--cbr:var(--k);--rbr:0px}
-.looks .lk svg{width:22px;height:22px;opacity:.75}
-@media (hover:hover) and (pointer:fine){ .looks .lk:hover{opacity:.55} }
-.looks .tipx{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,4px);font-size:10.5px;white-space:nowrap;padding:4px 8px;
-  background:var(--tinte);color:var(--grund);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;
-  clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
-.looks.tip .tipx{opacity:1;transform:translate(-50%,0)}
-@media (hover:hover) and (pointer:fine){ .looks:hover .tipx{opacity:1;transform:translate(-50%,0)} }
 .lhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:14px}
 .licons{display:flex;gap:2px}
 .licons .tb{width:30px;height:30px}
@@ -519,10 +503,6 @@ body.visitor .pop{display:none!important}
 .mixFoot .note{margin:0}
 .links button{background:none;border:0;padding:0;cursor:pointer;color:var(--tinte2);font-size:11px}
 .links button:hover{color:var(--tinte)}
-#visitorBox{margin-top:46px}
-.vrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
-.vrow button{background:none;border:0;padding:0;cursor:pointer;color:var(--signal);font-size:12px}
-.vrow span:last-child{color:var(--tinte2)}
 
 /* ---------- Modul-Panel rechts ---------- */
 #panelW{right:40px;top:200px;width:248px}
@@ -601,8 +581,6 @@ body.focus #dockW,body.focus #toolW,body.focus #stampSeg,body.focus #lstack,body
 .vreset{width:28px;height:28px;border:0;padding:0;margin-left:-4px;cursor:pointer;display:grid;place-items:center;color:var(--tinte2);background:transparent;--k:5px;--rtl:4px;--rtr:4px;--rbr:4px;--rbl:4px;transition:color .2s,background .2s,opacity .2s}
 .vreset:hover{color:var(--tinte);background:var(--soft)} .vreset.idle{opacity:.35}
 .vname.free{color:var(--signal)}
-#camSeg{--k:8px}
-#camSeg button.reset{flex:0 0 auto;padding:9px 10px;line-height:0}
 #hint{left:40px;bottom:36px;font-size:10.5px;line-height:1.5;color:var(--tinte2);max-width:430px}
 #hint span{white-space:nowrap}
 #keysBtn{border:0;background:none;padding:0;font:inherit;color:var(--tinte);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -619,7 +597,6 @@ body.focus #dockW,body.focus #toolW,body.focus #stampSeg,body.focus #lstack,body
 #wheelSeg{--k:6px;background:var(--soft);display:inline-flex;margin-top:4px}
 #wheelSeg button{padding:7px 12px;font-size:11px}
 #stats{right:40px;bottom:36px;font-size:10.5px;line-height:1.6;color:var(--tinte2);text-align:right;white-space:nowrap;opacity:.7}
-#stats .credit{display:block;margin-top:4px;opacity:.7}
 #stats .amp,#lstats .amp{display:inline-block;width:7px;height:7px;margin-right:7px;vertical-align:0;background:var(--ok)}
 #stats .amp.a1,#lstats .amp.a1{background:#E0A526} #stats .amp.a2,#lstats .amp.a2{background:var(--signal)}
 /* 9b: Web-Last unter dem Hintergrund-Panel – Summe des Ebenen-Stapels */
@@ -637,7 +614,6 @@ body.welcome #lstats{opacity:0!important}
 #visBar{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;white-space:nowrap}
 #visBar .vb1{font:400 12px var(--px);letter-spacing:.06em;color:var(--tinte)}
 #visBar .vbl{font-size:11px;color:var(--tinte2)}#visBar .vbl.dim{opacity:.6}
-#visitorHint #touchBtn{background:var(--tinte);color:var(--grund);margin-left:0}
 #visFx{display:inline-flex;gap:4px;margin-right:10px}#visFx button{margin-left:0!important;opacity:.55}#visFx button.on{background:var(--tinte)!important;color:var(--grund)!important;opacity:1} /* 26a2 */
 #visitorHint #visFrame{margin-left:0}
 body:not(.visitor) #visitorHint{pointer-events:none!important}body:not(.visitor) #visitorHint *{pointer-events:none!important}
@@ -764,7 +740,6 @@ body.welcome:not(.visitor) #startCard{display:block;animation:scIn .5s cubic-bez
 .fold.open .fbody{display:block;animation:fopen .22s cubic-bezier(.2,.7,.3,1)}
 @keyframes fopen{from{opacity:0;transform:translateY(-4px)}}
 /* 12b: Looks-Panel + Zufall */
-#looks{display:none!important}
 .dice{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 16px}
 .dchip{border:0;cursor:pointer;padding:6px 9px 6px 8px;background:var(--soft);color:var(--tinte2);font:500 11px var(--mono);display:flex;align-items:center;gap:6px;--k:4px;--rtl:3px;--rtr:3px;--rbr:3px;--rbl:3px}
 .dchip::before{content:"";width:9px;height:9px;box-shadow:inset 0 0 0 1.3px currentColor}
