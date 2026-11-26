@@ -1,0 +1,7 @@
+
+/* 24g · Marke: Wortmarke im Kopf + Ladeanimation */
+#logo .pxm{height:20px;width:auto;overflow:visible;fill:var(--signal);display:block;flex:none}
+#phLoad{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--grund);transition:background-color .55s ease .1s}
+#phLoad svg{width:min(440px,62vw);height:auto;overflow:visible;fill:var(--signal);transform-origin:0 0;transition:transform .75s cubic-bezier(.65,0,.2,1),opacity .3s}
+#phLoad.out{background-color:transparent;pointer-events:none}
+@media (max-width: 900px){ #logo .pxm{height:16px} }

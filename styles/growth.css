@@ -1,0 +1,6 @@
+
+/* 25a · Wachstum */
+.growBtns{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.growBtns>div{flex:1 1 0;min-width:0;margin:0!important}
+.growBtns .btn{width:100%;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}
+body.seedpick #stage canvas{cursor:crosshair}
