@@ -6,6 +6,7 @@ import zlib from "zlib"
 import * as esbuild from "esbuild"
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const read = (f, enc = "utf8") => fs.readFileSync(path.join(root, f), enc)
+const pkg = JSON.parse(read("package.json"))
 
 // Schriften für das Texttool: fonts/fonts.json + Dateien → kompaktes JSON (gzip + base64), wie es src/main.js erwartet
 function phFonts() {
@@ -21,7 +22,7 @@ function phFonts() {
 function main() {
   const r = esbuild.buildSync({
     entryPoints: [path.join(root, "src/main.js")], bundle: true, format: "esm", target: "es2020",
-    write: false, charset: "utf8", legalComments: "inline", logLevel: "warning",
+    write: false, charset: "utf8", define: { __PHASIK_VERSION__: JSON.stringify(pkg.version) }, legalComments: "inline", logLevel: "warning",
   })
   return "\n" + r.outputFiles[0].text
 }

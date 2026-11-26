@@ -1,5 +1,5 @@
 // Phasik – Partikel-Komponente für Framer (Phasik_03 · Gruppen + Rahmenformen)
-// © 2026 Arne Steiger · Phasik 0.10 (Early Access)
+// © 2026 Arne Steiger · Phasik 0.1.0-beta.1
 // Eine Form, viele Zustände. SVG oder Grundform → animierte 3D-Partikelwolke.
 // Läuft komplett im Browser. three.js wird per ES-Modul-Link geladen.
 

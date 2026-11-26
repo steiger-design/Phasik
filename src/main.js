@@ -3988,7 +3988,9 @@ function createEngine(host, initial, OPTS = {}) {
 // PRESET-SCHEMA v1 (siehe Doc „Preset-Schema & Framer-Brücke“)
 // Der Editor-Zustand IST das Preset. Undo, Link und Export sind Nebenprodukte.
 // =====================================================================
-const APP = "Prototyp_21b", ENGINE_V = "1.2", RELEASE = "0.10", COPY = "© 2026 Arne Steiger"
+// Version kommt beim Bauen aus package.json (tools/build.mjs → __PHASIK_VERSION__)
+const RELEASE = __PHASIK_VERSION__, APP = "Phasik " + RELEASE, ENGINE_V = "1.2", COPY = "© 2026 Arne Steiger"
+const RELEASE_LABEL = RELEASE.replace(/^(\d+\.\d+)\.\d+-beta\.\d+$/, "$1 Beta") // 0.1.0-beta.1 → „0.1 Beta“
 const today = new Date().toISOString().slice(0, 10)
 const DEFAULT = {
   phasik: 1, engine: ENGINE_V,
@@ -10083,7 +10085,7 @@ setInterval(() => {
   const wl = webLoad()
   if (!engine.paused) $("#frameNo").textContent = String(engine.frame).padStart(4, "0")
   $("#lstats").innerHTML = `<span class="amp a${wl.lvl}" title="${WEB_TIP[wl.lvl]}"></span>Web-Last ${wl.name} · ${f} fps<br>${n}${QL < 1 ? `<br><span class="q" title="Bildrate war zu niedrig – die Bühne rechnet mit weniger Pixeln, Export bleibt voll">Auflösung ${Math.round(QL * 100)} %</span>` : ""}`
-  const cr = `Phasik ${RELEASE} · Early Access<br>${COPY}`; if ($("#stats")._c !== cr) { $("#stats").innerHTML = cr; $("#stats")._c = cr }
+  const cr = `Phasik ${RELEASE_LABEL}<br>${COPY}`; if ($("#stats")._c !== cr) { $("#stats").innerHTML = cr; $("#stats")._c = cr }
   placeStats()
 }, 500)
 
