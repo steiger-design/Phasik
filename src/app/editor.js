@@ -1,6 +1,7 @@
 // Phasik-Editor: Preset-Schema, Bühne, Ebenen, Zustand, UI, Module, Export, Standbild, Video, Start
 import { THREE, SHAPES, SHAPE_ORDER, parseColor, prepCustomShape, createEngine } from "../engine/engine.js"
 import { hx2, toHex, bgStops, stopsAt } from "../engine/gradient.js"
+import { t as tx } from "./i18n.js"
 
 // =====================================================================
 // PRESET-SCHEMA v1 (siehe Doc „Preset-Schema & Framer-Brücke“)
@@ -1642,7 +1643,7 @@ function slider({ label, path, min, max, step = 0.01, unit = "", fmt, live = tru
     return best
   }
   if (typed) {
-    va.classList.add("editable"); va.title = "Klicken für Zahleneingabe"
+    va.classList.add("editable"); va.title = tx("ui.klicken_fuer_zahleneingabe")
     va.addEventListener("click", (e) => {
       e.stopPropagation(); if (va.querySelector("input")) return
       const cur = numOf(f(getP(path))), inp = document.createElement("input")
@@ -1728,31 +1729,31 @@ function faceFold() {
   const F = S.form.face || (S.form.face = { on: false, mode: "original", color: "auto", stops: [], angle: 0, opacity: 1, blur: 0, place: "front", wave: 0 })
   if (!F.smear) F.smear = { on: false, angle: 0, len: 0.5, fade: 0.5, streak: 0.6, glow: 0.5 } // 26f
   const svgForm = ["svg", "text", "flat"].includes(S.source.type) || (S.forms || []).some((f) => f.source && ["svg", "text", "flat"].includes(f.source.type))
-  const MODE = { original: "Originalfarben", color: "Farbe", grad: "Verlauf" }
-  const items = !svgForm ? [note("Die Fläche entsteht aus SVG- und Text-Quellen. Bei Kugel, Würfel und Torus gibt es keine Fläche.")] : [
-    toggle("Fläche zeigen", "form.face.on", () => renderPanel()),
-    ...(!F.on ? [note("Das SVG als satte, gestochen scharfe Fläche – die Partikel werden zur Atmosphäre drumherum. Im SVG-Export bleibt die Fläche Vektor.")] : [
-      segCtl("Farbe", "form.face.mode", [["original", ICN.face.original, "Originalfarben aus dem SVG"], ["color", ICN.face.color, "Eine Farbe"], ["grad", ICN.face.grad, "Verlauf"]], true),
-      ...(F.mode === "color" ? [colorCtl("Flächenfarbe", "form.face.color", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#F2C230"] })] : []),
+  const MODE = { original: tx("ui.originalfarben"), color: tx("ui.farbe"), grad: tx("ui.verlauf") }
+  const items = !svgForm ? [note(tx("ed.faceFold.die_flaeche_entsteht_aus"))] : [
+    toggle(tx("ui.flaeche_zeigen"), "form.face.on", () => renderPanel()),
+    ...(!F.on ? [note(tx("ed.faceFold.das_svg_als_satte"))] : [
+      segCtl(tx("ui.farbe"), "form.face.mode", [["original", ICN.face.original, tx("ed.faceFold.originalfarben_aus_dem_svg")], ["color", ICN.face.color, tx("ui.eine_farbe")], ["grad", ICN.face.grad, tx("ui.verlauf")]], true),
+      ...(F.mode === "color" ? [colorCtl(tx("ui.flaechenfarbe"), "form.face.color", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#F2C230"] })] : []),
       ...(F.mode === "grad" ? [
-        gradCtl("Verlauf", { get: () => (F.stops && F.stops.length >= 2 ? F.stops : toFlat(S).face.stops), set: (st, live) => edit((p) => (p.form.face.stops = st.map((x) => ({ p: x.p, c: x.c }))), { live }), colors: ["#1A1816", "#ECE6DB", "#E8461E", "#F2C230", "#2F7BD8", "#5FD4FF", "#8FA6FF", "#3A1A0E"] }),
-        slider({ label: "Richtung", path: "form.face.angle", min: 0, max: 360, step: 5, unit: "°" })] : []),
-      slider({ label: "Deckkraft", path: "form.face.opacity", min: 0, max: 1, step: 0.05, unit: "%" }),
-      slider({ label: "Weichzeichnen", path: "form.face.blur", min: 0, max: 1, step: 0.05, unit: "%" }),
-      segCtl("Lage", "form.face.place", [["front", ICN.face.front, "Vorn – auf der Vorderseite"], ["back", ICN.face.back, "Hinten – auf der Rückseite, die Wolke liegt davor"], ["both", ICN.face.both, "Beide – Vorder- und Rückseite"]], true),
-      slider({ label: "Abstand", path: "form.face.offset", min: -1, max: 1, step: 0.05, unit: "%", fmt: (v) => (v > 0.001 ? "+" : "") + Math.round(v * 100) }), // 26d: − nach innen, + nach außen · 26f: 0 in der Mitte
-      slider({ label: "Dicke", path: "form.face.depth", min: 0, max: 1, step: 0.05, unit: "%" }), // 26f: Schichten nach innen
-      segCtl("Mischmodus", "form.face.blend", [["normal", ICN.lblend.normal, "Normal"], ["multiply", ICN.lblend.multiply, "Multiplizieren – dunkelt ab, Weiß verschwindet"], ["screen", ICN.lblend.screen, "Negativ multiplizieren – hellt auf, Schwarz verschwindet"], ["add", ICN.lblend.add, "Addieren – leuchtet"], ["subtract", ICN.lblend.difference, "Abziehen – stanzt aus dem Darunter"]], true, { get: () => S.form.face.blend || "normal", pick: (v) => setP("form.face.blend", v) }),
-      slider({ label: "Mitwehen", path: "form.face.wave", min: 0, max: 1, step: 0.05, unit: "%" }),
-      toggle("Schmieren", "form.face.smear.on", () => renderPanel()), // 26f
+        gradCtl(tx("ui.verlauf"), { get: () => (F.stops && F.stops.length >= 2 ? F.stops : toFlat(S).face.stops), set: (st, live) => edit((p) => (p.form.face.stops = st.map((x) => ({ p: x.p, c: x.c }))), { live }), colors: ["#1A1816", "#ECE6DB", "#E8461E", "#F2C230", "#2F7BD8", "#5FD4FF", "#8FA6FF", "#3A1A0E"] }),
+        slider({ label: tx("ui.richtung"), path: "form.face.angle", min: 0, max: 360, step: 5, unit: "°" })] : []),
+      slider({ label: tx("ui.deckkraft"), path: "form.face.opacity", min: 0, max: 1, step: 0.05, unit: "%" }),
+      slider({ label: tx("ui.weichzeichnen"), path: "form.face.blur", min: 0, max: 1, step: 0.05, unit: "%" }),
+      segCtl(tx("ui.lage"), "form.face.place", [["front", ICN.face.front, tx("ed.faceFold.vorn_auf_der_vorderseite")], ["back", ICN.face.back, tx("ed.faceFold.hinten_auf_der_rueckseite")], ["both", ICN.face.both, tx("ed.faceFold.beide_vorder_und_rueckseite")]], true),
+      slider({ label: tx("ui.abstand"), path: "form.face.offset", min: -1, max: 1, step: 0.05, unit: "%", fmt: (v) => (v > 0.001 ? "+" : "") + Math.round(v * 100) }), // 26d: − nach innen, + nach außen · 26f: 0 in der Mitte
+      slider({ label: tx("ui.dicke"), path: "form.face.depth", min: 0, max: 1, step: 0.05, unit: "%" }), // 26f: Schichten nach innen
+      segCtl(tx("ui.mischmodus"), "form.face.blend", [["normal", ICN.lblend.normal, tx("ui.normal")], ["multiply", ICN.lblend.multiply, tx("ed.faceFold.multiplizieren_dunkelt_ab_weiss")], ["screen", ICN.lblend.screen, tx("ed.faceFold.negativ_multiplizieren_hellt_auf")], ["add", ICN.lblend.add, tx("ui.addieren_leuchtet")], ["subtract", ICN.lblend.difference, tx("ed.faceFold.abziehen_stanzt_aus_dem")]], true, { get: () => S.form.face.blend || "normal", pick: (v) => setP("form.face.blend", v) }),
+      slider({ label: tx("ui.mitwehen"), path: "form.face.wave", min: 0, max: 1, step: 0.05, unit: "%" }),
+      toggle(tx("ui.schmieren"), "form.face.smear.on", () => renderPanel()), // 26f
       ...(F.smear && F.smear.on ? [smearPad(),
-        slider({ label: "Abklingen", path: "form.face.smear.fade", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Streifen", path: "form.face.smear.streak", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Leuchten", path: "form.face.smear.glow", min: 0, max: 1, step: 0.05, unit: "%" }),
-        note("Im Feld in die Richtung ziehen, in die die Fläche verschmieren soll – weiter nach außen = längere Schliere. Die Richtung gilt auf dem Bildschirm, auch wenn sich die Form dreht. Doppeltipp setzt zurück.")] : []),
-      note("Die Seite, die gerade zur Kamera zeigt, liegt über der Wolke, die abgewandte dahinter. Mitwehen bewegt die Fläche leicht im Wind – nur in Bewegung, das Standbild zeigt sie ruhig. Bei starker Drehung ist die Fläche im SVG-Export angenähert, im PNG exakt."),
+        slider({ label: tx("ui.abklingen"), path: "form.face.smear.fade", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.streifen"), path: "form.face.smear.streak", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.leuchten"), path: "form.face.smear.glow", min: 0, max: 1, step: 0.05, unit: "%" }),
+        note(tx("ed.faceFold.im_feld_in_die"))] : []),
+      note(tx("ed.faceFold.die_seite_die_gerade")),
     ])]
-  return fold("flaeche", "FLÄCHE", ["form.face"], () => (!svgForm ? "nur bei SVG/Text" : F.on ? `${MODE[F.mode] || ""} · ${pc(F.opacity ?? 1)}${F.place === "back" ? " · hinten" : ""}` : "aus"), items)
+  return fold("flaeche", tx("ui.flaeche"), ["form.face"], () => (!svgForm ? tx("ui.nur_bei_svg_text") : F.on ? `${MODE[F.mode] || ""} · ${pc(F.opacity ?? 1)}${F.place === "back" ? " · hinten" : ""}` : tx("ui.aus")), items)
 }
 // ---------- 13b: Partikel-Verlauf in der Darstellung ----------
 function toggleGrad(on) {
@@ -1765,20 +1766,20 @@ function toggleGrad(on) {
 }
 function gradPartCtls() {
   const G = S.form.grad, axis = G.mode !== "core" && G.mode !== "flank"
-  const MODES = [["object", '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="10" height="10" transform="rotate(-18 8 8)"/><path d="M5 12L11 4" stroke-dasharray="1.5 1.5"/></svg>', "Achse objektfest – dreht mit der Form"],
-    ["space", '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="10" height="10" transform="rotate(-18 8 8)"/><path d="M8 1.5v13" stroke-dasharray="1.5 1.5"/></svg>', "Achse raumfest – Form dreht durch den Verlauf"],
-    ["core", '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg>', "Kern ↔ Rand – innen die erste Farbe, außen die letzte"]]
-  MODES.push(["flank", '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M3 5l5-2.5L13 5v6l-5 2.5L3 11z" opacity=".55"/><path d="M3 5l5 2.5V13.5L3 11z" fill="currentColor" stroke="none"/></svg>', "Front ↔ Flanke – Vorderseite die erste Farbe, Seitenwände die letzte"])
+  const MODES = [["object", '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="10" height="10" transform="rotate(-18 8 8)"/><path d="M5 12L11 4" stroke-dasharray="1.5 1.5"/></svg>', tx("ed.gradPartCtls.achse_objektfest_dreht_mit")],
+    ["space", '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="10" height="10" transform="rotate(-18 8 8)"/><path d="M8 1.5v13" stroke-dasharray="1.5 1.5"/></svg>', tx("ed.gradPartCtls.achse_raumfest_form_dreht")],
+    ["core", '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg>', tx("ed.gradPartCtls.kern_rand_innen_die")]]
+  MODES.push(["flank", '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M3 5l5-2.5L13 5v6l-5 2.5L3 11z" opacity=".55"/><path d="M3 5l5 2.5V13.5L3 11z" fill="currentColor" stroke="none"/></svg>', tx("ed.gradPartCtls.front_flanke_vorderseite_die")])
   const out = [
-    gradCtl("Verlauf", { get: () => partStops(S.form, resolved(S).particle), set: (st, live) => edit((p) => (p.form.grad.stops = st.map((x) => ({ p: x.p, c: x.c }))), { live }), colors: ["#1A1816", "#ECE6DB", "#E8461E", "#2F7BD8", "#F2C230", "#5FD4FF", "#8FA6FF", "#3E9B5C"] }),
-    segCtl("Verlauf liegt", "form.grad.mode", MODES, true, { get: () => S.form.grad.mode, pick: (v) => { edit((p) => (p.form.grad.mode = v)); renderPanel() } }),
+    gradCtl(tx("ui.verlauf"), { get: () => partStops(S.form, resolved(S).particle), set: (st, live) => edit((p) => (p.form.grad.stops = st.map((x) => ({ p: x.p, c: x.c }))), { live }), colors: ["#1A1816", "#ECE6DB", "#E8461E", "#2F7BD8", "#F2C230", "#5FD4FF", "#8FA6FF", "#3E9B5C"] }),
+    segCtl(tx("ui.verlauf_liegt"), "form.grad.mode", MODES, true, { get: () => S.form.grad.mode, pick: (v) => { edit((p) => (p.form.grad.mode = v)); renderPanel() } }),
   ]
-  if (axis) out.push(fold("gdir", "RICHTUNG", ["form.grad.angle"], () => `${Math.round(S.form.grad.angle)}° · ${S.form.grad.mode === "object" ? "dreht mit" : "bleibt stehen"}`, [
-    xyCtl("Richtung", { mode: "angle", get: () => S.form.grad.angle ?? 0, set: (a, live) => edit((p) => (p.form.grad.angle = a), { live }), reset: () => edit((p) => (p.form.grad.angle = 0)) }),
-    note("0° = von unten (erste Farbe) nach oben (letzte Farbe). Objektfest: Der Verlauf klebt an der Form. Raumfest: Die Form dreht durch einen stehenden Verlauf."),
+  if (axis) out.push(fold("gdir", tx("ui.richtung3"), ["form.grad.angle"], () => `${Math.round(S.form.grad.angle)}° · ${S.form.grad.mode === "object" ? tx("ui.dreht_mit") : "bleibt stehen"}`, [
+    xyCtl(tx("ui.richtung"), { mode: "angle", get: () => S.form.grad.angle ?? 0, set: (a, live) => edit((p) => (p.form.grad.angle = a), { live }), reset: () => edit((p) => (p.form.grad.angle = 0)) }),
+    note(tx("ed.gdir.0_von_unten_erste")),
   ]))
-  else if (G.mode === "flank") out.push(note("Front und Rückseite die erste Farbe, Seitenwände die letzte – stimmt auch beim Drehen. Am deutlichsten mit Extrusion und Füllung „Hülle“."))
-  else out.push(note(S.form.fill === "volume" || S.source.type === "svg" || S.source.type === "text" ? "Innen die erste Farbe, außen die letzte." : "Kern ↔ Rand wirkt am deutlichsten mit Füllung „Volumen“ (Quelle)."))
+  else if (G.mode === "flank") out.push(note(tx("ed.gradPartCtls.front_und_rueckseite_die")))
+  else out.push(note(S.form.fill === "volume" || S.source.type === "svg" || S.source.type === "text" ? tx("ed.gradPartCtls.innen_die_erste_farbe") : tx("ed.gradPartCtls.kern_rand_wirkt_am")))
   return out
 }
 
@@ -1837,51 +1838,51 @@ function sceneColors() {
   const list = [], seen = new Set()
   const add = (name, c) => { if (!/^#[0-9a-f]{6}$/i.test(c || "")) return; c = c.toUpperCase(); if (seen.has(c)) return; seen.add(c); list.push({ name, hex: c }) }
   const bgOn = S.background.enabled
-  if (bgOn) { if (S.background.type === "color") add("Hintergrund", S.background.color); else bgStops(S.background).forEach((x, k) => add(`Hintergrund ${k + 1}`, x.c)) }
+  if (bgOn) { if (S.background.type === "color") add(tx("ui.hintergrund"), S.background.color); else bgStops(S.background).forEach((x, k) => add(tx("ed.sceneColors.hintergrund", { v: k + 1 }), x.c)) }
   S.layers.forEach((L, i) => {
-    const p = layerPreset(i), c = resolved(p), tag = S.layers.length > 1 ? ` · Ebene ${i + 1}` : ""
-    if (p.form.grad && p.form.grad.on) partStops(p.form, c.particle).forEach((x, k) => add(`Partikel ${k + 1}${tag}`, x.c)); else add(`Partikel${tag}`, c.particle)
-    if (p.glow.enabled && !p.glow.like) add(`Glow${tag}`, c.glow)
-    if ((p.wind.spark || 0) > 0) add(`Funken${tag}`, c.spark || p.wind.sparkColor)
+    const p = layerPreset(i), c = resolved(p), tag = S.layers.length > 1 ? tx("ed.sceneColors.ebene", { v: i + 1 }) : ""
+    if (p.form.grad && p.form.grad.on) partStops(p.form, c.particle).forEach((x, k) => add(tx("ed.sceneColors.partikel", { v: k + 1, tag: tag }), x.c)); else add(tx("ed.sceneColors.partikel2", { tag: tag }), c.particle)
+    if (p.glow.enabled && !p.glow.like) add(tx("ed.sceneColors.glow", { tag: tag }), c.glow)
+    if ((p.wind.spark || 0) > 0) add(tx("ed.sceneColors.funken", { tag: tag }), c.spark || p.wind.sparkColor)
   })
   const c = resolved(S)
-  add("Glitch 1", S.interaction.glitch.colorA); add("Glitch 3", S.interaction.glitch.colorB)
-  add("HUD Rahmen", c.hudFrame); add("HUD Linien", c.hudLine); add("HUD Schrift", c.hudText); add("HUD Zeichen", c.hudMark)
+  add(tx("ui.glitch_1"), S.interaction.glitch.colorA); add(tx("ui.glitch_3"), S.interaction.glitch.colorB)
+  add(tx("ui.hud_rahmen"), c.hudFrame); add(tx("ui.hud_linien"), c.hudLine); add(tx("ui.hud_schrift"), c.hudText); add(tx("ui.hud_zeichen"), c.hudMark)
   return list
 }
 function exportAse() {
   const cols = sceneColors()
-  if (!cols.length) return toast("Keine Farben in der Szene")
+  if (!cols.length) return toast(tx("ed.exportAse.keine_farben_in_der"))
   const nm = (S.meta.name || "Phasik").replace(/[^\w\- äöüÄÖÜß]/g, "").trim() || "Phasik"
-  download(`${nm} – Farben.ase`, new Blob([aseEncode(`Phasik · ${nm}`, cols)], { type: "application/octet-stream" }))
-  toast(`<b>${cols.length} Farben</b> als ASE gesichert – in Illustrator: Farbfelder → Farbfeldbibliothek öffnen → Andere Bibliothek`)
+  download(tx("ed.exportAse.farben_ase", { nm: nm }), new Blob([aseEncode(tx("ed.exportAse.phasik", { nm: nm }), cols)], { type: "application/octet-stream" }))
+  toast(tx("ed.exportAse.farben_als_ase_gesichert", { length: cols.length }))
 }
 function importAse(file) {
   file.arrayBuffer().then((buf) => {
     const cols = aseDecode(buf)
-    if (!cols.length) return toast("In der Datei sind keine RGB-, CMYK-, Grau- oder Lab-Farben")
+    if (!cols.length) return toast(tx("ed.importAse.in_der_datei_sind"))
     const pal = UIST.palette || [], seen = new Set(pal.map((x) => x.hex))
     let n = 0; cols.forEach((c) => { if (!seen.has(c.hex) && pal.length < 48) { pal.push(c); seen.add(c.hex); n++ } })
     UIST.palette = pal; saveUI(); renderPal()
-    toast(`<b>${n} Farben</b> aus „${escX(file.name)}“ in deiner Palette${n < cols.length ? ` (${cols.length - n} schon da oder voll)` : ""}`)
-  }).catch((e) => toast("ASE konnte nicht gelesen werden: " + escX(e.message || String(e))))
+    toast(tx("ed.importAse.farben_aus_in_deiner", { n: n, name: escX(file.name), v: n < cols.length ? tx("ed.importAse.schon_da_oder_voll", { v: cols.length - n }) : "" }))
+  }).catch((e) => toast(tx("ed.importAse.ase_konnte_nicht_gelesen") + escX(e.message || String(e))))
 }
 let palPick = null
 function renderPal() {
   const box = $("#palBox"); if (!box) return
   const pal = UIST.palette || []
-  box.innerHTML = `<div class="palHead"><b>MEINE PALETTE</b><span>${pal.length ? pal.length + " Farben · bleibt in diesem Browser" : "noch leer"}</span></div>
+  box.innerHTML = `<div class="palHead"><b>MEINE PALETTE</b><span>${pal.length ? pal.length + tx("ed.renderPal.farben_bleibt_in_diesem") : "noch leer"}</span></div>
     <div class="palGrid">${pal.map((c, i) => `<button class="swatch sh" data-i="${i}" style="--c:${c.hex}" title="${escX(c.name || c.hex)} · ${c.hex}${palPick ? "" : ""}"></button>`).join("")}</div>
-    ${pal.length ? "" : '<div class="note" style="margin:0 0 12px">ASE aus Illustrator, InDesign oder Photoshop laden – oder Szenenfarben hinzufügen.</div>'}
+    ${pal.length ? "" : tx("ed.renderPal.ase_aus_illustrator_indesign")}
     <div class="palBtns"><button data-a="load">ASE laden …</button><button data-a="scene">Szenenfarben hinzufügen</button><button data-a="save">Szenenfarben als ASE sichern</button>${pal.length ? '<button data-a="savepal">Palette als ASE sichern</button><button data-a="clear" class="danger">Palette leeren</button>' : ""}</div>`
   $$(".palGrid .swatch", box).forEach((b) => b.addEventListener("click", () => { const c = pal[+b.dataset.i]; tick(8); if (palPick) palPick(c.hex); pushRecent(c.hex); closePal() }))
   $$(".palBtns button", box).forEach((b) => b.addEventListener("click", () => {
     const a = b.dataset.a; tick(6)
     if (a === "load") $("#aseIn").click()
     else if (a === "save") exportAse()
-    else if (a === "savepal") download("Meine Palette.ase", new Blob([aseEncode("Phasik · Meine Palette", pal)], { type: "application/octet-stream" }))
-    else if (a === "scene") { const seen = new Set(pal.map((x) => x.hex)); let n = 0; sceneColors().forEach((c) => { if (!seen.has(c.hex) && pal.length < 48) { pal.push(c); n++ } }); UIST.palette = pal; saveUI(); renderPal(); toast(`<b>${n} Farben</b> aus der Szene übernommen`) }
-    else if (a === "clear") { const old = pal.slice(); UIST.palette = []; saveUI(); renderPal(); toast("Palette geleert", () => { UIST.palette = old; saveUI(); renderPal() }) }
+    else if (a === "savepal") download(tx("ui.meine_palette_ase"), new Blob([aseEncode(tx("ed.renderPal.phasik_meine_palette"), pal)], { type: "application/octet-stream" }))
+    else if (a === "scene") { const seen = new Set(pal.map((x) => x.hex)); let n = 0; sceneColors().forEach((c) => { if (!seen.has(c.hex) && pal.length < 48) { pal.push(c); n++ } }); UIST.palette = pal; saveUI(); renderPal(); toast(tx("ed.renderPal.farben_aus_der_szene", { n: n })) }
+    else if (a === "clear") { const old = pal.slice(); UIST.palette = []; saveUI(); renderPal(); toast(tx("ui.palette_geleert"), () => { UIST.palette = old; saveUI(); renderPal() }) }
   }))
 }
 function openPal(anchor, pick) {
@@ -1896,7 +1897,7 @@ function openPal(anchor, pick) {
 }
 function closePal() { $("#palPop").classList.remove("open"); palPick = null }
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#palPop,.swatch.pal")) closePal() })
-const palBtn = (pick) => { const b = document.createElement("button"); b.className = "swatch sh pal"; b.title = "Meine Palette · ASE laden/sichern"; b.innerHTML = PAL_ICON; b.addEventListener("click", (e) => { e.stopPropagation(); openPal(b, pick) }); return b }
+const palBtn = (pick) => { const b = document.createElement("button"); b.className = "swatch sh pal"; b.title = tx("ed.palBtn.meine_palette_ase_laden"); b.innerHTML = PAL_ICON; b.addEventListener("click", (e) => { e.stopPropagation(); openPal(b, pick) }); return b }
 // ---------- 13a: zuletzt benutzte eigene Farben (über alle Farbfelder) ----------
 function pushRecent(c) {
   if (!/^#[0-9a-f]{6}$/i.test(c || "")) return
@@ -1910,14 +1911,14 @@ function swatchRow(colors, cur, pick, opt = {}) {
   const box = document.createElement("div"); box.className = "swatches"
   const list = colors.slice(0, 8), recent = (UIST.recent || []).filter((c) => !list.some((x) => String(x).toUpperCase() === c)).slice(0, opt.recent ?? 4)
   const mk = (v, cls, title) => { const b = document.createElement("button"); b.className = "swatch sh" + (cls ? " " + cls : ""); b.style.setProperty("--c", v === "signal" ? "var(--signal)" : v); b.title = title || v; b.dataset.v = v; b.addEventListener("click", () => { tick(8); pick(v, true) }); box.appendChild(b); return b }
-  list.forEach((v) => mk(v, v === "auto" ? "auto" : "", v === "auto" ? "Auto" : v === "signal" ? "Signal" : v))
-  const pk = document.createElement("label"); pk.className = "swatch sh pick"; pk.title = "Eigene Farbe"
+  list.forEach((v) => mk(v, v === "auto" ? "auto" : "", v === "auto" ? tx("ui.auto") : v === "signal" ? tx("ui.signal") : v))
+  const pk = document.createElement("label"); pk.className = "swatch sh pick"; pk.title = tx("ui.eigene_farbe")
   const inp = document.createElement("input"); inp.type = "color"; pk.appendChild(inp); box.appendChild(pk)
   inp.addEventListener("input", () => pick(inp.value.toUpperCase(), false))
   inp.addEventListener("change", () => { pushRecent(inp.value); pick(inp.value.toUpperCase(), true) })
-  if (canPipette) { const pp = document.createElement("button"); pp.className = "swatch sh pip"; pp.title = "Pipette – Farbe vom Bildschirm"; pp.innerHTML = PIP_ICON; pp.addEventListener("click", () => pipette((c) => { pushRecent(c); pick(c, true) })); box.appendChild(pp) }
+  if (canPipette) { const pp = document.createElement("button"); pp.className = "swatch sh pip"; pp.title = tx("ed.swatchRow.pipette_farbe_vom_bildschirm"); pp.innerHTML = PIP_ICON; pp.addEventListener("click", () => pipette((c) => { pushRecent(c); pick(c, true) })); box.appendChild(pp) }
   box.appendChild(palBtn((c) => pick(c, true)))
-  if (recent.length) { const sp = document.createElement("span"); sp.className = "swsep"; sp.title = "Zuletzt benutzt"; box.appendChild(sp); recent.forEach((c) => mk(c, "rec", "Zuletzt benutzt · " + c)) }
+  if (recent.length) { const sp = document.createElement("span"); sp.className = "swsep"; sp.title = tx("ui.zuletzt_benutzt"); box.appendChild(sp); recent.forEach((c) => mk(c, "rec", tx("ed.swatchRow.zuletzt_benutzt") + c)) }
   box._sync = (v) => {
     let found = false
     $$(".swatch[data-v]", box).forEach((b) => { const on = b.dataset.v.toUpperCase() === String(v).toUpperCase() && !found; b.classList.toggle("on", on); found ||= on })
@@ -1941,7 +1942,7 @@ function gradCtl(label, o) {
     sel = Math.min(sel, cur.length - 1)
     cur.forEach((s, i) => {
       const b = document.createElement("button"); b.className = "gstop" + (i === sel ? " on" : ""); b.style.left = s.p * 100 + "%"; b.style.setProperty("--c", s.c)
-      b.title = `Stopp ${i + 1} · ${Math.round(s.p * 100)} % · ziehen = verschieben, wegziehen = löschen`; b.setAttribute("aria-label", `Farbstopp ${i + 1}`); b.innerHTML = "<i></i>"
+      b.title = tx("ed.drawStops.stopp_ziehen_verschieben_wegziehen", { v: i + 1, v2: Math.round(s.p * 100) }); b.setAttribute("aria-label", tx("ed.drawStops.farbstopp", { v: i + 1 })); b.innerHTML = "<i></i>"
       b.addEventListener("pointerdown", (e) => {
         e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); sel = i; tick(6)
         const y0 = e.clientY, me = cur[i]; let rm = false, moved = false
@@ -1967,17 +1968,17 @@ function gradCtl(label, o) {
       })
       stopsBox.appendChild(b)
     })
-    if (lv) lv.textContent = cur.length + " Farben"
+    if (lv) lv.textContent = cur.length + tx("ed.drawStops.farben")
   }
   function drawSel() {
     const s = cur[sel]; if (!s) return
-    selBox.innerHTML = `<div class="gsh2"><span>Stopp ${sel + 1}</span><b>${Math.round(s.p * 100)} %</b>${cur.length > 2 ? '<button class="gdel" title="Stopp löschen (Entf)">Löschen</button>' : ""}</div>`
+    selBox.innerHTML = `<div class="gsh2"><span>Stopp ${sel + 1}</span><b>${Math.round(s.p * 100)} %</b>${cur.length > 2 ? tx("ui.loeschen") : ""}</div>`
     const row = swatchRow(o.colors || [], s.c, (v, done) => { s.c = v; strip.style.setProperty("--gcss", `linear-gradient(90deg, ${stopsCss(cur)})`); $$(".gstop", stopsBox)[sel]?.style.setProperty("--c", v); commit(cur, !done); if (done) row._sync(v) })
     selBox.appendChild(row)
     const d = $(".gdel", selBox); if (d) d.addEventListener("click", () => { cur = cur.filter((x) => x !== s); sel = Math.max(0, sel - 1); tick(8); commit(cur, false); drawStops(); drawSel() })
   }
   strip.addEventListener("pointerdown", (e) => {
-    if (cur.length >= 8) return toast("Höchstens <b>8 Farbstopps</b>")
+    if (cur.length >= 8) return toast(tx("ui.hoechstens_8_farbstopps"))
     const p = +posOf(e.clientX).toFixed(3), ns = { p, c: stopsAt(cur, p) }
     cur = cur.concat(ns).sort((a, b) => a.p - b.p); sel = cur.indexOf(ns); tick(8)
     commit(cur, false); drawStops(); drawSel()
@@ -1990,7 +1991,7 @@ function gradCtl(label, o) {
 // mode "point": x/y 0…1 (z. B. Mitte eines radialen Verlaufs) · mode "angle": Richtung als Winkel (0° = nach oben, wie CSS)
 function xyCtl(label, o) {
   const el = document.createElement("div"); el.className = "xyctl"
-  el.innerHTML = `<div class="label">${label}<span class="lval"></span></div><div class="xy sh" title="${o.mode === "angle" ? "Ziehen = Richtung · ⇧ = 15°-Schritte" : "Ziehen = Lage"} · Doppelklick = zurück"><svg class="xyl"></svg><i></i></div>`
+  el.innerHTML = `<div class="label">${label}<span class="lval"></span></div><div class="xy sh" title="${o.mode === "angle" ? tx("ed.xyCtl.ziehen_richtung_15_schritte") : tx("ui.ziehen_lage")} · Doppelklick = zurück"><svg class="xyl"></svg><i></i></div>`
   const pad = $(".xy", el), dot = $("i", pad), svg = $(".xyl", el), lv = $(".lval", el)
   const ar = () => { const a = aspectOf(S.output) || 16 / 9; return Math.min(2.2, Math.max(0.6, a)) }
   const draw = () => {
@@ -2025,7 +2026,7 @@ function xyCtl(label, o) {
 // 24a: Lichtkugel – Punkt ziehen = woher das Licht kommt (Mitte = frontal, Rand = Streiflicht). Zeigt sofort Härte und Schatten.
 function lightBall() {
   const el = document.createElement("div"); el.className = "lball"
-  el.innerHTML = '<div class="label">Richtung <span class="lval"></span></div><div class="lbw"><canvas width="240" height="240"></canvas><i></i></div>'
+  el.innerHTML = tx("ui.richtung2")
   const cv = $("canvas", el), dot = $("i", el), lv = $(".lval", el), wrap = $(".lbw", el)
   const draw = () => {
     const L = S.light, d = lightVec(L), ctx = cv.getContext("2d"), n = 240, R = n / 2 - 6, img = ctx.createImageData(n, n)
@@ -2042,7 +2043,7 @@ function lightBall() {
     ctx.putImageData(img, 0, 0)
     const m = Math.min(1, Math.hypot(L.x, L.y)), px = 50 + (L.x / Math.max(1, Math.hypot(L.x, L.y))) * 50 * (R / (n / 2)), py = 50 - (L.y / Math.max(1, Math.hypot(L.x, L.y))) * 50 * (R / (n / 2))
     dot.style.left = px + "%"; dot.style.top = py + "%"; dot.classList.toggle("back", !!L.back)
-    lv.textContent = (L.back ? "Gegenlicht · " : "") + (m < 0.25 ? "frontal" : m > 0.85 ? "Streiflicht" : "schräg")
+    lv.textContent = (L.back ? tx("ed.draw.gegenlicht") : "") + (m < 0.25 ? tx("ui.frontal") : m > 0.85 ? tx("ui.streiflicht") : tx("ui.schraeg"))
   }
   let on = false
   const pick = (e, live) => {
@@ -2054,23 +2055,23 @@ function lightBall() {
   wrap.addEventListener("pointerdown", (e) => { on = true; wrap.setPointerCapture(e.pointerId); tick(6); pick(e, true) })
   wrap.addEventListener("pointermove", (e) => { if (on) pick(e, true) })
   wrap.addEventListener("pointerup", (e) => { if (!on) return; on = false; pick(e, false); commitHistory && commitHistory() })
-  wrap.addEventListener("dblclick", () => { tick(10); edit((p) => (p.light.back = !p.light.back)); toast(S.light.back ? "<b>Gegenlicht</b> – Licht von hinten" : "Licht <b>von vorn</b>") })
+  wrap.addEventListener("dblclick", () => { tick(10); edit((p) => (p.light.back = !p.light.back)); toast(S.light.back ? tx("ed.lightBall.gegenlicht_licht_von_hinten") : tx("ui.licht_von_vorn")) })
   el._sync = draw; draw(); return el
 }
 function colorCtl(label, path, opts) {
   const el = document.createElement("div")
   el.innerHTML = (label ? `<div class="label">${label}</div>` : "") + `<div class="swatches"></div>`
   const box = $(".swatches", el)
-  const list = (opts.auto ? [["auto", "Auto"]] : []).concat(opts.colors.map((c) => [c, c === "signal" ? "Signal" : c]))
+  const list = (opts.auto ? [["auto", tx("ui.auto")]] : []).concat(opts.colors.map((c) => [c, c === "signal" ? tx("ui.signal") : c]))
   list.forEach(([v, t]) => {
     const b = document.createElement("button"); b.className = "swatch sh" + (v === "auto" ? " auto" : ""); b.style.setProperty("--c", v === "signal" ? "var(--signal)" : v); b.title = t; b.dataset.v = v
     b.addEventListener("click", () => { tick(8); edit((p) => set(p, path, v)) }); box.appendChild(b)
   })
-  const pk = document.createElement("label"); pk.className = "swatch sh pick"; pk.title = "Eigene Farbe"
+  const pk = document.createElement("label"); pk.className = "swatch sh pick"; pk.title = tx("ui.eigene_farbe")
   const inp = document.createElement("input"); inp.type = "color"; pk.appendChild(inp); box.appendChild(pk)
   let gr = null
   if (opts.gradient) {
-    gr = document.createElement("button"); gr.className = "swatch sh grad"; gr.title = "Verlauf – Farbstopps, Achse oder Kern ↔ Rand"
+    gr = document.createElement("button"); gr.className = "swatch sh grad"; gr.title = tx("ed.colorCtl.verlauf_farbstopps_achse_oder")
     gr.addEventListener("click", () => opts.gradient.toggle()); box.appendChild(gr)
     // feste Farbe antippen = Verlauf aus
     box.addEventListener("click", (e) => { const b = e.target.closest(".swatch[data-v],.swatch.pip"); if (b && opts.gradient.on()) opts.gradient.off(), setTimeout(renderPanel, 0) })
@@ -2078,12 +2079,12 @@ function colorCtl(label, path, opts) {
   inp.addEventListener("input", () => edit((p) => set(p, path, inp.value.toUpperCase()), { live: true }))
   inp.addEventListener("change", () => { pushRecent(inp.value); commitHistory() })
   // 13a: Pipette (wo der Browser sie kann) und zuletzt benutzte eigene Farben
-  if (canPipette) { const pp = document.createElement("button"); pp.className = "swatch sh pip"; pp.title = "Pipette – Farbe vom Bildschirm"; pp.innerHTML = PIP_ICON; pp.addEventListener("click", () => pipette((c) => { pushRecent(c); edit((p) => set(p, path, c)) })); box.insertBefore(pp, pk.nextSibling) }
+  if (canPipette) { const pp = document.createElement("button"); pp.className = "swatch sh pip"; pp.title = tx("ed.colorCtl.pipette_farbe_vom_bildschirm"); pp.innerHTML = PIP_ICON; pp.addEventListener("click", () => pipette((c) => { pushRecent(c); edit((p) => set(p, path, c)) })); box.insertBefore(pp, pk.nextSibling) }
   // 13c: Meine Palette – Farbe aus der Palette schaltet einen Partikel-Verlauf ab (wie jede feste Farbe)
   { const pb = palBtn((c) => { edit((p) => set(p, path, c)); if (opts.gradient && opts.gradient.on()) opts.gradient.off(); if (opts.gradient) renderPanel() }); const after = $(".swatch.pip", box) || pk; box.insertBefore(pb, after.nextSibling) }
   const rec = (UIST.recent || []).filter((c) => !list.some(([v]) => String(v).toUpperCase() === c)).slice(0, 4)
-  if (rec.length) { const sp = document.createElement("span"); sp.className = "swsep"; sp.title = "Zuletzt benutzt"; box.appendChild(sp)
-    rec.forEach((c) => { const b = document.createElement("button"); b.className = "swatch sh rec"; b.style.setProperty("--c", c); b.title = "Zuletzt benutzt · " + c; b.dataset.v = c; b.addEventListener("click", () => { tick(8); edit((p) => set(p, path, c)) }); box.appendChild(b) }) }
+  if (rec.length) { const sp = document.createElement("span"); sp.className = "swsep"; sp.title = tx("ui.zuletzt_benutzt"); box.appendChild(sp)
+    rec.forEach((c) => { const b = document.createElement("button"); b.className = "swatch sh rec"; b.style.setProperty("--c", c); b.title = tx("ed.colorCtl.zuletzt_benutzt") + c; b.dataset.v = c; b.addEventListener("click", () => { tick(8); edit((p) => set(p, path, c)) }); box.appendChild(b) }) }
   el._sync = () => {
     const v = get(S, path), gOn = !!(opts.gradient && opts.gradient.on()); let found = gOn
     $$(".swatch[data-v]", box).forEach((b) => { const on = !gOn && b.dataset.v.toUpperCase() === String(v).toUpperCase(); b.classList.toggle("on", on); found ||= on })
@@ -2100,19 +2101,19 @@ function button(label, fn, cls = "ghost", bub) {
 // ---------- Wirbelpunkte: raumfest, max. 6, wirken auf Partikel, die der Wind ablöst ----------
 let selVort = -1
 function vortexCtls() {
-  const V = S.wind.vortices, out = [sectionHead("WIRBELPUNKTE")]
+  const V = S.wind.vortices, out = [sectionHead(tx("ui.wirbelpunkte"))]
   if (selVort >= V.length) selVort = V.length - 1
   requestAnimationFrame(drawVortices) // Auswahl hat sich evtl. geändert → Achsen-/Tiefen-Griff am gewählten Punkt zeigen
   const row = document.createElement("div"); row.className = "vbtns vb3"
-  row.appendChild(button("+ Wirbel", () => addVortex("swirl")))
-  row.appendChild(button("+ Kraft", () => addVortex("push")))
-  row.appendChild(button("+ Strömung", () => addVortex("flow")))
+  row.appendChild(button(tx("ui.wirbel"), () => addVortex("swirl")))
+  row.appendChild(button(tx("ui.kraft"), () => addVortex("push")))
+  row.appendChild(button(tx("ui.stroemung"), () => addVortex("flow")))
   if (V.length >= 6) row.querySelectorAll("button").forEach((b) => (b.disabled = true))
   out.push(row)
   if (V.length > 1) {
-    const all = button(`Alle ${V.length} entfernen`, () => {
+    const all = button(tx("ed.vortexCtls.alle_entfernen", { length: V.length }), () => {
       const n = S.wind.vortices.length; edit((p) => (p.wind.vortices = [])); selVort = -1; renderPanel(); tick(10)
-      toast(`${n} Punkte entfernt`, () => undo(-1))
+      toast(tx("ed.vortexCtls.punkte_entfernt", { n: n }), () => undo(-1))
     })
     all.style.marginTop = "-6px"; out.push(all)
   }
@@ -2120,29 +2121,29 @@ function vortexCtls() {
     const i = selVort, v = V[i], sw = v.type !== "push" && v.type !== "flow", fl = v.type === "flow"
     vfix(v)
     out.push(
-      segCtl(`<span class="vdot" style="--vc:${vcol(i)}"></span>Punkt ${i + 1}`, null, [["swirl", ICN.vort.swirl, "Wirbel"], ["push", ICN.vort.push, "Kraftpunkt"], ["flow", ICN.vort.flow, "Strömung"]], false, { get: () => S.wind.vortices[i].type, pick: (t) => { edit((p) => (p.wind.vortices[i].type = t)); renderPanel() } }),
-      slider({ label: sw ? "Drehung" : fl ? "Strömung" : "Kraft", path: `wind.vortices.${i}.s`, min: -1, max: 1, step: 0.05,
-        fmt: (x) => (Math.abs(x) < 0.001 ? "0" : (sw ? (x > 0 ? "Links " : "Rechts ") : fl ? (x > 0 ? "Vor " : "Zurück ") : x > 0 ? "Drückt " : "Zieht ") + Math.round(Math.abs(x) * 100)) }),
-      slider({ label: "Größe", path: `wind.vortices.${i}.r`, min: 0.2, max: 2.5, step: 0.05 }),
-      slider({ label: "Länge", path: `wind.vortices.${i}.len`, min: 0.3, max: 4, step: 0.1, fmt: (x) => (x >= 4 ? "∞" : x.toFixed(1).replace(".", ",")) }),
-      slider({ label: "Tiefe", path: `wind.vortices.${i}.z`, min: -2, max: 2, step: 0.05, fmt: (x) => (Math.abs(x) < 0.001 ? "Mitte" : (x > 0 ? "Vorn " : "Hinten ") + Math.abs(x).toFixed(2).replace(".", ",")) }),
-      ...(vAxisName(v) === "zum Betrachter" ? [] : [button("Achse zurück zum Betrachter", () => { edit((p) => (p.wind.vortices[i].a = [0, 0, 1])); renderPanel() })]),
-      button("Punkt entfernen", () => { edit((p) => p.wind.vortices.splice(i, 1)); selVort = -1; renderPanel(); toast("Punkt entfernt", () => undo(-1)) }),
+      segCtl(`<span class="vdot" style="--vc:${vcol(i)}"></span>Punkt ${i + 1}`, null, [["swirl", ICN.vort.swirl, tx("ui.wirbel2")], ["push", ICN.vort.push, tx("ui.kraftpunkt")], ["flow", ICN.vort.flow, tx("ui.stroemung2")]], false, { get: () => S.wind.vortices[i].type, pick: (t) => { edit((p) => (p.wind.vortices[i].type = t)); renderPanel() } }),
+      slider({ label: sw ? tx("ui.drehung") : fl ? tx("ui.stroemung2") : tx("ui.kraft2"), path: `wind.vortices.${i}.s`, min: -1, max: 1, step: 0.05,
+        fmt: (x) => (Math.abs(x) < 0.001 ? "0" : (sw ? (x > 0 ? tx("ed.vortexCtls.links") : tx("ed.vortexCtls.rechts")) : fl ? (x > 0 ? tx("ed.vortexCtls.vor") : tx("ed.vortexCtls.zurueck")) : x > 0 ? tx("ed.vortexCtls.drueckt") : tx("ed.vortexCtls.zieht")) + Math.round(Math.abs(x) * 100)) }),
+      slider({ label: tx("ui.groesse"), path: `wind.vortices.${i}.r`, min: 0.2, max: 2.5, step: 0.05 }),
+      slider({ label: tx("ui.laenge"), path: `wind.vortices.${i}.len`, min: 0.3, max: 4, step: 0.1, fmt: (x) => (x >= 4 ? "∞" : x.toFixed(1).replace(".", ",")) }),
+      slider({ label: tx("ui.tiefe"), path: `wind.vortices.${i}.z`, min: -2, max: 2, step: 0.05, fmt: (x) => (Math.abs(x) < 0.001 ? tx("ui.mitte") : (x > 0 ? tx("ed.vortexCtls.vorn") : tx("ed.vortexCtls.hinten")) + Math.abs(x).toFixed(2).replace(".", ",")) }),
+      ...(vAxisName(v) === "zum Betrachter" ? [] : [button(tx("ed.vortexCtls.achse_zurueck_zum_betrachter"), () => { edit((p) => (p.wind.vortices[i].a = [0, 0, 1])); renderPanel() })]),
+      button(tx("ui.punkt_entfernen"), () => { edit((p) => p.wind.vortices.splice(i, 1)); selVort = -1; renderPanel(); toast(tx("ui.punkt_entfernt"), () => undo(-1)) }),
     )
   }
-  out.push(note(V.length ? "Raute = verschieben · Ring = Größe · Punkt am Pfeil = Achse kippen (Doppelklick kehrt um) · z = Tiefe (Doppelklick = Mitte). Wirkt auf Partikel, die der Wind ablöst." : "Wirbel drehen abgelöste Partikel um ihre Achse, Kraftpunkte drücken oder ziehen, Strömungen schieben entlang der Achse. Raumfest: Die Form dreht sich durch sie hindurch."))
+  out.push(note(V.length ? tx("ed.vortexCtls.raute_verschieben_ring_groesse") : tx("ed.vortexCtls.wirbel_drehen_abgeloeste_partikel")))
   return out
 }
 function addVortex(type) {
   const n = S.wind.vortices.length; if (n >= 6) return
   edit((p) => p.wind.vortices.push({ type, x: +(1.5 + 0.25 * n).toFixed(2), y: +(0.6 - 0.45 * n).toFixed(2), z: 0, r: 0.7, s: 0.6, a: type === "flow" ? [0, 1, 0] : [0, 0, 1], len: 1.5 }))
-  if (!S.wind.enabled) toast("Wirbelpunkte wirken nur bei eingeschaltetem <b>Wind</b>")
+  if (!S.wind.enabled) toast(tx("ed.addVortex.wirbelpunkte_wirken_nur_bei"))
   selVort = n; renderPanel(); tick(8)
 }
 const vpool = []
 // Kraftfelder im Raum: fehlende Felder alter Presets nachziehen (z = Mitte, Achse zum Betrachter, Länge unbegrenzt = wie bisher)
 function vfix(v) { if (v.z === undefined) v.z = 0; if (!Array.isArray(v.a) || v.a.length !== 3) v.a = [0, 0, 1]; if (!(v.len > 0)) v.len = 4; return v }
-function vAxisName(v) { const a = v.a || [0, 0, 1], m = Math.hypot(a[0], a[1]); return m < 0.03 ? (a[2] >= 0 ? "zum Betrachter" : "vom Betrachter weg") : "gekippt" }
+function vAxisName(v) { const a = v.a || [0, 0, 1], m = Math.hypot(a[0], a[1]); return m < 0.03 ? (a[2] >= 0 ? tx("ui.zum_betrachter") : tx("ui.vom_betrachter_weg")) : "gekippt" }
 // Bildschirm-Ort eines Kraftfelds (perspektivisch: vorn größer, hinten kleiner)
 function vproj(v, m) { const k = m.cam.z / Math.max(0.3, m.cam.z - (v.z || 0)); return { x: m.cx + v.x * m.ppu * k, y: m.cy - v.y * m.ppu * k, k } }
 const V_PARK = 22, V_ARM = 58 // Achsen-Griff: Mindestabstand zur Raute, Hebellänge bis „liegt in der Bildebene“
@@ -2204,17 +2205,17 @@ function drawVortices() {
     h.a.style.left = tp.x + "px"; h.a.style.top = tp.y + "px"; h.a.classList.toggle("back", tp.back)
     h.z.style.left = sx - V_PARK + "px"; h.z.style.top = sy + V_PARK + "px"
     const zz = v.z || 0
-    h.c.querySelector("span").textContent = `${i + 1} · ${v.type === "push" ? "Kraft" : v.type === "flow" ? "Strömung" : "Wirbel"}` + (Math.abs(zz) > 0.001 ? ` · z ${zz > 0 ? "+" : "−"}${Math.abs(zz).toFixed(2).replace(".", ",")}` : "")
+    h.c.querySelector("span").textContent = `${i + 1} · ${v.type === "push" ? tx("ui.kraft2") : v.type === "flow" ? tx("ui.stroemung2") : tx("ui.wirbel2")}` + (Math.abs(zz) > 0.001 ? ` · z ${zz > 0 ? "+" : "−"}${Math.abs(zz).toFixed(2).replace(".", ",")}` : "")
     ;[h.c, h.r, h.a, h.z].forEach((el) => el.style.setProperty("--vc", vcol(i)))
   })
   for (let i = V.length; i < vpool.length; i++) if (vpool[i]) [vpool[i].c, vpool[i].r, vpool[i].a, vpool[i].z].forEach((el) => (el.style.display = "none"))
   svg.innerHTML = html
 }
 function makeVortexHandles(i, lay) {
-  const c = document.createElement("div"); c.className = "vh c"; c.innerHTML = "<i></i><span></span>"; c.setAttribute("aria-label", `Wirbelpunkt ${i + 1} verschieben`)
-  const r = document.createElement("div"); r.className = "vh r"; r.innerHTML = "<i></i>"; r.setAttribute("aria-label", `Wirbelpunkt ${i + 1} Größe`)
-  const a = document.createElement("div"); a.className = "vh a"; a.innerHTML = "<i></i>"; a.title = "Achse kippen · Doppelklick kehrt um"; a.setAttribute("aria-label", `Wirbelpunkt ${i + 1} Achse`)
-  const z = document.createElement("div"); z.className = "vh z"; z.innerHTML = "<i></i>"; z.title = "Tiefe: hoch = nach vorn, runter = nach hinten · Doppelklick = Mitte"; z.setAttribute("aria-label", `Wirbelpunkt ${i + 1} Tiefe`)
+  const c = document.createElement("div"); c.className = "vh c"; c.innerHTML = "<i></i><span></span>"; c.setAttribute("aria-label", tx("ed.makeVortexHandles.wirbelpunkt_verschieben", { v: i + 1 }))
+  const r = document.createElement("div"); r.className = "vh r"; r.innerHTML = "<i></i>"; r.setAttribute("aria-label", tx("ed.makeVortexHandles.wirbelpunkt_groesse", { v: i + 1 }))
+  const a = document.createElement("div"); a.className = "vh a"; a.innerHTML = "<i></i>"; a.title = tx("ed.makeVortexHandles.achse_kippen_doppelklick_kehrt"); a.setAttribute("aria-label", tx("ed.makeVortexHandles.wirbelpunkt_achse", { v: i + 1 }))
+  const z = document.createElement("div"); z.className = "vh z"; z.innerHTML = "<i></i>"; z.title = tx("ed.makeVortexHandles.tiefe_hoch_nach_vorn"); z.setAttribute("aria-label", tx("ed.makeVortexHandles.wirbelpunkt_tiefe", { v: i + 1 }))
   lay.appendChild(c); lay.appendChild(r); lay.appendChild(a); lay.appendChild(z)
   const drag = (el, fn, down) => {
     let on = false, moved = false
@@ -2232,7 +2233,7 @@ function makeVortexHandles(i, lay) {
     const sg = v.a[2] < -0.001 ? -1 : 1
     v.a = [+((dx / d) * mg).toFixed(3), +((-dy / d) * mg).toFixed(3), +(sg * Math.sqrt(Math.max(0, 1 - mg * mg))).toFixed(3)]
   }, { live: true }))
-  a.addEventListener("dblclick", (e) => { e.stopPropagation(); edit((p) => { const v = p.wind.vortices[i]; if (!v) return; vfix(v); v.a = v.a.map((x) => -x || 0) }); tick(10); toast("Achse umgekehrt") })
+  a.addEventListener("dblclick", (e) => { e.stopPropagation(); edit((p) => { const v = p.wind.vortices[i]; if (!v) return; vfix(v); v.a = v.a.map((x) => -x || 0) }); tick(10); toast(tx("ui.achse_umgekehrt")) })
   // Tiefe: senkrecht ziehen (hoch = nach vorn)
   let z0 = 0, y0 = 0
   drag(z, (e, m) => edit((p) => { const v = p.wind.vortices[i]; if (!v) return; let nz = z0 - (e.clientY - y0) / m.ppu; if (Math.abs(nz) < 0.06) nz = 0; v.z = +Math.min(2, Math.max(-2, nz)).toFixed(2) }, { live: true }), (e) => { const v = S.wind.vortices[i]; z0 = (v && v.z) || 0; y0 = e.clientY })
@@ -2266,11 +2267,11 @@ const FOLDS = (() => { try { return JSON.parse(localStorage.getItem("phasik-fold
 const saveFolds = () => { try { localStorage.setItem("phasik-folds", JSON.stringify(FOLDS)) } catch (e) {} }
 // 17a: Verformer-Stapel – Liste mit Hinzufügen, je Verformer ein Abschnitt (an/aus, nach oben/unten, entfernen)
 const DEF_T = {
-  twist: ["Verdrehen", "Twist – dreht die Form um die Achse, oben gegen unten"],
-  bend: ["Biegen", "Bend – biegt die Form entlang der Achse zum Bogen"],
-  taper: ["Verjüngen", "Taper – ein Ende wird schmal, das andere breit"],
-  wave: ["Welle", "Wave – Wellen laufen entlang der Achse"],
-  noise: ["Rauschen", "Noise – weiche, unregelmäßige Beulen überall"],
+  twist: [tx("ui.verdrehen"), tx("ed.x.twist_dreht_die_form")],
+  bend: [tx("ui.biegen"), tx("ed.x.bend_biegt_die_form")],
+  taper: [tx("ui.verjuengen"), tx("ed.x.taper_ein_ende_wird")],
+  wave: [tx("ui.welle"), tx("ed.x.wave_wellen_laufen_entlang")],
+  noise: [tx("ui.rauschen"), tx("ed.x.noise_weiche_unregelmaessige_beulen")],
 }
 const DEF_MAX = 6
 function deformCtl() {
@@ -2287,17 +2288,17 @@ function deformCtl() {
   list.forEach((d, k) => {
     const n = DEF_T[d.type] ? DEF_T[d.type][0] : d.type, P0 = `deform.${k}.`
     const items = [
-      slider({ label: "Stärke", path: P0 + "amt", min: d.type === "wave" || d.type === "noise" ? 0 : -1, max: 1, step: 0.01, unit: "%" }),
-      d.type !== "noise" ? segCtl("Achse", P0 + "axis", [["x", "X", "entlang X"], ["y", "Y", "entlang Y"], ["z", "Z", "entlang Z (Tiefe)"]], true) : null,
-      d.type === "wave" || d.type === "noise" ? slider({ label: d.type === "wave" ? "Wellen" : "Körnung", path: P0 + "freq", min: 0.5, max: 6, step: 0.1 }) : null,
-      slider({ label: d.type === "wave" || d.type === "noise" ? "Tempo" : "Pendeln", path: P0 + "speed", min: 0, max: 3, step: 0.05, fmt: (v) => (v < 0.01 ? "Steht" : v.toFixed(2).replace(".", ",")) }),
+      slider({ label: tx("ui.staerke"), path: P0 + "amt", min: d.type === "wave" || d.type === "noise" ? 0 : -1, max: 1, step: 0.01, unit: "%" }),
+      d.type !== "noise" ? segCtl(tx("ui.achse"), P0 + "axis", [["x", "X", "entlang X"], ["y", "Y", "entlang Y"], ["z", "Z", tx("ui.entlang_z_tiefe")]], true) : null,
+      d.type === "wave" || d.type === "noise" ? slider({ label: d.type === "wave" ? tx("ui.wellen") : tx("ui.koernung"), path: P0 + "freq", min: 0.5, max: 6, step: 0.1 }) : null,
+      slider({ label: d.type === "wave" || d.type === "noise" ? tx("ui.tempo") : tx("ui.pendeln"), path: P0 + "speed", min: 0, max: 3, step: 0.05, fmt: (v) => (v < 0.01 ? tx("ui.steht") : v.toFixed(2).replace(".", ",")) }),
     ]
-    const sum = () => { const x = S.deform[k]; return x ? `${x.on === false ? "aus · " : ""}${Math.round(Math.abs(x.amt) * 100)} %${x.type !== "noise" ? " · " + x.axis.toUpperCase() : ""}${x.speed > 0.01 ? " · bewegt" : ""}` : "" }
+    const sum = () => { const x = S.deform[k]; return x ? `${x.on === false ? tx("ed.sum.aus") : ""}${Math.round(Math.abs(x.amt) * 100)} %${x.type !== "noise" ? " · " + x.axis.toUpperCase() : ""}${x.speed > 0.01 ? " · bewegt" : ""}` : "" }
     const f = fold("df" + d.id, n.toUpperCase(), [], sum, items, { changed: () => false, reset: () => edit((p) => { const x = p.deform[k]; if (x) { x.amt = 0.4; x.speed = 0; x.freq = 2 } }) })
     if (d.on === false) f.classList.add("dfoff")
     // Kopf-Knöpfe: an/aus · hoch · runter · entfernen
     const tools = document.createElement("span"); tools.className = "dftools"
-    tools.innerHTML = `<button class="sh" data-a="on" title="${d.on === false ? "Einschalten" : "Ausschalten"}">${d.on === false ? EYE_OFF : EYE_ON}</button><button class="sh" data-a="up" title="Früher anwenden"${k === 0 ? " disabled" : ""}>↑</button><button class="sh" data-a="dn" title="Später anwenden"${k === list.length - 1 ? " disabled" : ""}>↓</button><button class="sh" data-a="del" title="Entfernen">×</button>`
+    tools.innerHTML = `<button class="sh" data-a="on" title="${d.on === false ? tx("ui.einschalten") : tx("ui.ausschalten")}">${d.on === false ? EYE_OFF : EYE_ON}</button><button class="sh" data-a="up" title="Früher anwenden"${k === 0 ? " disabled" : ""}>↑</button><button class="sh" data-a="dn" title="Später anwenden"${k === list.length - 1 ? " disabled" : ""}>↓</button><button class="sh" data-a="del" title="Entfernen">×</button>`
     $$("button", tools).forEach((b) => b.addEventListener("click", (e) => {
       e.stopPropagation(); if (isLocked()) return; tick(6); const a = b.dataset.a
       edit((p) => {
@@ -2312,7 +2313,7 @@ function deformCtl() {
     $(".fhead", f).appendChild(tools)
     out.push(f)
   })
-  if (list.length) out.push(note("Die Verformer wirken der Reihe nach, von oben nach unten. Farben, Gemaltes und Stempel bleiben an der Form kleben. Fläche und Hülle verformen sich (noch) nicht mit."))
+  if (list.length) out.push(note(tx("ed.deformCtl.die_verformer_wirken_der")))
   return out
 }
 function fold(id, title, paths, sum, items, opt = {}) {
@@ -2341,7 +2342,7 @@ function fold(id, title, paths, sum, items, opt = {}) {
     if (!isChg()) return
     longDone = true; tick(14)
     if (opt.reset) opt.reset(); else edit((p) => paths.forEach((q) => set(p, q, clone(get(DEFAULT, q)))))
-    renderPanel(); toast(`<b>${title.charAt(0) + title.slice(1).toLowerCase()}</b> zurückgesetzt`, () => undo(-1))
+    renderPanel(); toast(tx("ed.fold.zurueckgesetzt", { v: title.charAt(0) + title.slice(1).toLowerCase() }), () => undo(-1))
   }, 650) })
   ;["pointerup", "pointerleave", "pointercancel"].forEach((t) => head.addEventListener(t, () => clearTimeout(lp)))
   head.addEventListener("click", () => { if (longDone) { longDone = false; return } tick(6); setOpen(!el.classList.contains("open"), true) })
@@ -2389,23 +2390,23 @@ const FRAME_IC = {
   hexagon: '<path d="M8 1.9l5.3 3.05v6.1L8 14.1l-5.3-3.05v-6.1z"/>',
   diamond: '<path d="M8 1.6L14.4 8 8 14.4 1.6 8z"/>',
 }
-const frameIcon = (k) => `<svg class="fic" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-label="${{ square: "Quadrat", circle: "Kreis", hexagon: "Sechseck", diamond: "Raute" }[k]}">${FRAME_IC[k]}</svg>`
-const NAMES = { sphere: "KUGEL", cube: "WÜRFEL", torus: "TORUS" }
+const frameIcon = (k) => `<svg class="fic" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-label="${{ square: tx("ui.quadrat"), circle: tx("ui.kreis"), hexagon: tx("ui.sechseck"), diamond: tx("ui.raute") }[k]}">${FRAME_IC[k]}</svg>`
+const NAMES = { sphere: tx("ui.kugel2"), cube: tx("ui.wuerfel"), torus: tx("ui.torus") }
 // 25a: Wachstum – Startpunkte setzen (Tippen auf die Form), zufällig verteilen
 // 26b: Neuronen-Gewitter + Licht – gemeinsamer Abschnitt für Geflecht und Netz
 function growImpFold() {
   const G = S.grow, I = G.imp || {}
-  return fold("gimp", "IMPULSE", ["grow.imp", "grow.light"], () => (I.on ? `Gewitter · ${pc(I.freq ?? 0.5)}` : "aus") + (G.light === false ? " · ohne Licht" : ""), [
-    toggle("Neuronen-Gewitter", "grow.imp.on", () => renderPanel()),
+  return fold("gimp", tx("ui.impulse"), ["grow.imp", "grow.light"], () => (I.on ? tx("ed.gimp.gewitter", { v: pc(I.freq ?? 0.5) }) : tx("ui.aus")) + (G.light === false ? tx("ed.gimp.ohne_licht") : ""), [
+    toggle(tx("ui.neuronen_gewitter"), "grow.imp.on", () => renderPanel()),
     ...(I.on ? [
-      slider({ label: "Häufigkeit", path: "grow.imp.freq", min: 0, max: 1, step: 0.05, unit: "%" }),
-      slider({ label: "Tempo", path: "grow.imp.speed", min: 0, max: 1, step: 0.05, unit: "%" }),
-      slider({ label: "Helligkeit", path: "grow.imp.bright", min: 0.1, max: 1.5, step: 0.05, unit: "%" }),
-      slider({ label: "Aufglimmen", path: "grow.imp.flick", min: 0, max: 1, step: 0.05, unit: "%" }),
-      colorCtl("Farbe", "grow.imp.color", { auto: true, colors: ["#ECE6DB", "signal", "#5FD4FF", "#3E9B5C", "#F2C230"] }),
+      slider({ label: tx("ui.haeufigkeit"), path: "grow.imp.freq", min: 0, max: 1, step: 0.05, unit: "%" }),
+      slider({ label: tx("ui.tempo"), path: "grow.imp.speed", min: 0, max: 1, step: 0.05, unit: "%" }),
+      slider({ label: tx("ui.helligkeit"), path: "grow.imp.bright", min: 0.1, max: 1.5, step: 0.05, unit: "%" }),
+      slider({ label: tx("ui.aufglimmen"), path: "grow.imp.flick", min: 0, max: 1, step: 0.05, unit: "%" }),
+      colorCtl(tx("ui.farbe"), "grow.imp.color", { auto: true, colors: ["#ECE6DB", "signal", "#5FD4FF", "#3E9B5C", "#F2C230"] }),
     ] : []),
-    toggle("Licht auf den Strängen", "grow.light"),
-    note("Lichtwellen laufen von den Startpunkten durch die Stränge, nicht jeder Ast feuert jede Welle. Aufglimmen = einzelne Verbindungen leuchten zufällig kurz auf. Im Video läuft es, im Standbild steht der Moment. Licht: die Stränge bekommen eine Schattenseite, wenn das Licht-Modul an ist."),
+    toggle(tx("ed.gimp.licht_auf_den_straengen"), "grow.light"),
+    note(tx("ed.gimp.lichtwellen_laufen_von_den")),
   ])
 }
 const GROW_ICN = () => ({
@@ -2423,7 +2424,7 @@ function setGrowPick(on) {
   growPick = !!on
   ALL.setSeedPick(null)
   if (growPick && engine) engine.setSeedPick((sd) => {
-    if (S.grow.seeds.length >= 12) return toast("Höchstens 12 Startpunkte")
+    if (S.grow.seeds.length >= 12) return toast(tx("ui.hoechstens_12_startpunkte"))
     edit((p) => { p.grow.seeds = p.grow.seeds.concat([sd]); p.grow.on = true }); syncDockOn(); renderPanel()
   })
   document.body.classList.toggle("seedpick", growPick)
@@ -2437,419 +2438,419 @@ function growRandom(k) {
   edit((p) => { p.grow.seeds = sd; p.grow.on = true }); syncDockOn(); if (mod === "wuchs") renderPanel()
 }
 const MODULES = {
-  quelle: { title: "QUELLE", sub: "Woraus die Wolke entsteht", keys: ["source", "form.fill", "form.extrusion", "form.relief", "form.edge", "form.back"],
+  quelle: { title: tx("ui.quelle"), sub: tx("ed.x.woraus_die_wolke_entsteht"), keys: ["source", "form.fill", "form.extrusion", "form.relief", "form.edge", "form.back"],
     build: () => {
       const isText = S.source.type === "text", isFlat = S.source.type === "flat", isSvg = S.source.type === "svg" || isText || isFlat
-      const out = [segCtl("", null, [["sphere", SHAPE_ICONS.sphere, "Kugel"], ["cube", SHAPE_ICONS.cube, "Würfel"], ["torus", SHAPE_ICONS.torus, "Torus"], ["flat", SHAPE_ICONS.flat, "Flache Form"], ["text", SHAPE_ICONS.text, "Text"], ["svg", SHAPE_ICONS.svg, "SVG"]], true, { get: srcVal, pick: pickSource })]
-      if (isFlat) out.push(...flatSourceCtls(), note("Flache Form: weich und farbig über Darstellung → Fläche, frei verschieben mit Anordnen. Extrusion macht daraus ein Prisma."))
+      const out = [segCtl("", null, [["sphere", SHAPE_ICONS.sphere, tx("ui.kugel")], ["cube", SHAPE_ICONS.cube, tx("ui.wuerfel2")], ["torus", SHAPE_ICONS.torus, tx("ui.torus2")], ["flat", SHAPE_ICONS.flat, tx("ui.flache_form")], ["text", SHAPE_ICONS.text, tx("ui.text")], ["svg", SHAPE_ICONS.svg, "SVG"]], true, { get: srcVal, pick: pickSource })]
+      if (isFlat) out.push(...flatSourceCtls(), note(tx("ed.x.flache_form_weich_und")))
       else if (isText) out.push(...textSourceCtls())
       else if (!isFlat) out.push(button(isSvg ? "SVG tauschen" : "SVG laden", () => $("#fileIn").click(), "primary", true))
-      out.push(segCtl("Füllung", "form.fill", [["shell", ICN.fill.shell, "Hülle"], ["volume", ICN.fill.volume, "Volumen"]]))
+      out.push(segCtl(tx("ui.fuellung"), "form.fill", [["shell", ICN.fill.shell, tx("ui.huelle")], ["volume", ICN.fill.volume, tx("ui.volumen")]]))
       const deep = []
-      if (isSvg && !isText && !isFlat) deep.push(segCtl("Form ist", "source.mode", [["all", ICN.formIs.all, "Alles"], ["nowhite", ICN.formIs.nowhite, "Ohne Weiß"], ["invert", ICN.formIs.invert, "Umkehren"]], true))
-      if (isSvg) deep.push(slider({ label: "Extrusion", path: "form.extrusion", min: 0, max: 1.5, step: 0.05 }), slider({ label: "Hell → Tiefe", path: "form.relief", min: 0, max: 1.5, step: 0.05 }))
-      else deep.push(note("Extrusion und Hell → Tiefe wirken bei SVG- und Text-Quellen."))
-      out.push(fold("tiefe", "TIEFE", ["form.extrusion", "form.relief"], () => (isSvg ? `Extrusion ${pc(S.form.extrusion)} · Hell→Tiefe ${pc(S.form.relief)}` : "nur bei SVG/Text"), deep))
+      if (isSvg && !isText && !isFlat) deep.push(segCtl(tx("ui.form_ist"), "source.mode", [["all", ICN.formIs.all, tx("ui.alles")], ["nowhite", ICN.formIs.nowhite, tx("ui.ohne_weiss")], ["invert", ICN.formIs.invert, tx("ui.umkehren")]], true))
+      if (isSvg) deep.push(slider({ label: tx("ui.extrusion"), path: "form.extrusion", min: 0, max: 1.5, step: 0.05 }), slider({ label: tx("ui.hell_tiefe"), path: "form.relief", min: 0, max: 1.5, step: 0.05 }))
+      else deep.push(note(tx("ed.x.extrusion_und_hell_tiefe")))
+      out.push(fold("tiefe", tx("ui.tiefe2"), ["form.extrusion", "form.relief"], () => (isSvg ? tx("ed.tiefe.extrusion_helltiefe", { extrusion: pc(S.form.extrusion), relief: pc(S.form.relief) }) : tx("ui.nur_bei_svg_text")), deep))
       // 15a: Lesbarkeit eigener SVGs/Texte – Kontur schärfen, weniger von hinten durchscheinen lassen
       const svgForm = isSvg || (S.forms || []).some((f) => f.source && ["svg", "text", "flat"].includes(f.source.type))
-      out.push(fold("lesbar", "LESBARKEIT", ["form.edge", "form.back"], () => (svgForm ? `Kontur ${pc(S.form.edge ?? 0)} · Rückseite ${pc(S.form.back ?? 0.2)}` : "nur bei SVG/Text"), svgForm ? [
-        slider({ label: "Kontur betonen", path: "form.edge", min: 0, max: 1, step: 0.05, unit: "%" }),
-        ...(S.form.fill === "volume" ? [] : [slider({ label: "Rückseite", path: "form.back", min: 0, max: 0.4, step: 0.02, unit: "%" })]),
-        note(S.form.fill === "volume" ? "Kontur betonen zieht Partikel aus dem Inneren auf eine scharfe Umrisslinie vorn." : "Kontur betonen legt mehr Partikel auf die Kante, ein Teil sitzt genau auf der Vorderkante. Weniger Rückseite = die Front liest sich klarer."),
-      ] : [note("Wirkt bei SVG- und Text-Quellen.")]))
+      out.push(fold("lesbar", tx("ui.lesbarkeit"), ["form.edge", "form.back"], () => (svgForm ? tx("ed.lesbar.kontur_rueckseite", { v: pc(S.form.edge ?? 0), v2: pc(S.form.back ?? 0.2) }) : tx("ui.nur_bei_svg_text")), svgForm ? [
+        slider({ label: tx("ui.kontur_betonen"), path: "form.edge", min: 0, max: 1, step: 0.05, unit: "%" }),
+        ...(S.form.fill === "volume" ? [] : [slider({ label: tx("ui.rueckseite"), path: "form.back", min: 0, max: 0.4, step: 0.02, unit: "%" })]),
+        note(S.form.fill === "volume" ? tx("ed.lesbar.kontur_betonen_zieht_partikel") : tx("ed.lesbar.kontur_betonen_legt_mehr")),
+      ] : [note(tx("ed.lesbar.wirkt_bei_svg_und"))]))
       return out
     } },
-  darst: { title: "DARSTELLUNG", sub: "Wie die Punkte aussehen", keys: ["form.color", "form.pointSize", "form.depth", "form.core", "form.fog", "form.particle", "form.face", "form.dust", "form.dustR"],
+  darst: { title: tx("ui.darstellung"), sub: tx("ed.x.wie_die_punkte_aussehen"), keys: ["form.color", "form.pointSize", "form.depth", "form.core", "form.fog", "form.particle", "form.face", "form.dust", "form.dustR"],
     build: () => [
-      colorCtl("Partikelfarbe", "form.color", { auto: true, gradient: { on: () => S.form.grad.on, toggle: toggleGrad, off: () => edit((p) => (p.form.grad.on = false)) }, colors: ["#1A1816", "#ECE6DB", "#E8461E", "#2F7BD8"] }),
+      colorCtl(tx("ui.partikelfarbe"), "form.color", { auto: true, gradient: { on: () => S.form.grad.on, toggle: toggleGrad, off: () => edit((p) => (p.form.grad.on = false)) }, colors: ["#1A1816", "#ECE6DB", "#E8461E", "#2F7BD8"] }),
       ...(S.form.grad.on ? gradPartCtls() : []),
-      slider({ label: "Partikelgröße", path: "form.pointSize", min: 0.4, max: 2.5, step: 0.05 }),
-      fold("dichteRef", "DICHTE", ["budget"], () => ({ normal: "Normal", fein: "Fein", max: "Sehr fein" }[S.budget] || "Normal") + " · auf der Bühne", [ // 27a: Dichte gilt für alle Ebenen → Bühne
-        note("Die Dichte teilt ein Partikelbudget auf alle Ebenen auf – darum steht sie auf der <b>Bühne</b>."),
-        button("Zur Bühne", () => { mod = "hgrund"; renderPanel(true) }),
+      slider({ label: tx("ui.partikelgroesse"), path: "form.pointSize", min: 0.4, max: 2.5, step: 0.05 }),
+      fold("dichteRef", tx("ui.dichte2"), ["budget"], () => ({ normal: tx("ui.normal"), fein: tx("ui.fein"), max: tx("ui.sehr_fein") }[S.budget] || tx("ui.normal")) + tx("ed.dichteRef.auf_der_buehne"), [ // 27a: Dichte gilt für alle Ebenen → Bühne
+        note(tx("ed.dichteRef.die_dichte_teilt_ein")),
+        button(tx("ui.zur_buehne"), () => { mod = "hgrund"; renderPanel(true) }),
       ]),
       shapePicker(),
-      ...(["kugel", "plate"].includes(S.form.particle.shape) ? [note(S.form.particle.shape === "kugel" ? "Kugel wirkt ab mittlerer Partikelgröße – jeder Punkt hat Licht- und Schattenseite." : "Plättchen liegen flach auf der Oberfläche und sind leicht verkippt: beim Drehen funkeln immer andere auf – mehr Glitzer = mehr Verkippung, härteres Aufblitzen.")] : []),
-      ...(S.form.particle.shape === "plate" ? [slider({ label: "Glitzer", path: "form.particle.glitter", min: 0, max: 1, step: 0.05, unit: "%" })] : []),
-      slider({ label: "Staubhof", path: "form.dust", min: 0, max: 1, step: 0.05, unit: "%" }),
-      ...((S.form.dust || 0) > 0 ? [slider({ label: "Weite", path: "form.dustR", min: 0, max: 1, step: 0.05, unit: "%" })] : []),
-      ...(S.form.particle.shape === "custom" ? [button(S.form.particle.svg ? "Andere Form laden" : "Eigene Form laden (SVG)", () => $("#shapeIn").click(), "ghost"), note(S.form.particle.svg ? `Form: <b>${escX(S.form.particle.name || "eigene")}</b>` + (customPrep && customPrep.nodes > 400 ? " – sehr detailreich, das SVG wird groß" : "") : "Ein einfaches SVG (Icon, Zeichen) – wird zur Partikelform.")] : []),
-      fold("pform", "PARTIKELFORM", ["form.particle.spin", "form.particle.follow", "form.particle.align"], () => `${{ random: "Zufall", wind: "Wind", x: "Achse X", y: "Achse Y", z: "Achse Z" }[pAlign(S.form.particle)]} · Streuung ${pc(S.form.particle.spin)}`, [
-        segCtl("Ausrichtung", null, [["random", ICN.align.random, "Zufall – jede Form anders gedreht"], ["wind", ICN.align.wind, "Wind – folgt der Bewegung"], ["x", ICN.align.x, "Achse X – liegt quer am Objekt, dreht mit"], ["y", ICN.align.y, "Achse Y – steht hoch am Objekt, dreht mit"], ["z", ICN.align.z, "Achse Z – zeigt in die Tiefe, wirkt erst, wenn das Objekt gedreht ist"]], true,
+      ...(["kugel", "plate"].includes(S.form.particle.shape) ? [note(S.form.particle.shape === "kugel" ? tx("ed.x.kugel_wirkt_ab_mittlerer") : tx("ed.x.plaettchen_liegen_flach_auf"))] : []),
+      ...(S.form.particle.shape === "plate" ? [slider({ label: tx("ui.glitzer"), path: "form.particle.glitter", min: 0, max: 1, step: 0.05, unit: "%" })] : []),
+      slider({ label: tx("ui.staubhof"), path: "form.dust", min: 0, max: 1, step: 0.05, unit: "%" }),
+      ...((S.form.dust || 0) > 0 ? [slider({ label: tx("ui.weite"), path: "form.dustR", min: 0, max: 1, step: 0.05, unit: "%" })] : []),
+      ...(S.form.particle.shape === "custom" ? [button(S.form.particle.svg ? tx("ui.andere_form_laden") : tx("ed.x.eigene_form_laden_svg"), () => $("#shapeIn").click(), "ghost"), note(S.form.particle.svg ? tx("ed.x.form", { v: escX(S.form.particle.name || tx("ui.eigene")) }) + (customPrep && customPrep.nodes > 400 ? tx("ed.x.sehr_detailreich_das_svg") : "") : tx("ed.x.ein_einfaches_svg_icon"))] : []),
+      fold("pform", tx("ui.partikelform"), ["form.particle.spin", "form.particle.follow", "form.particle.align"], () => tx("ed.pform.streuung", { v: { random: tx("ui.zufall"), wind: tx("ui.wind2"), x: tx("ui.achse_x"), y: tx("ui.achse_y"), z: tx("ui.achse_z") }[pAlign(S.form.particle)], spin: pc(S.form.particle.spin) }), [
+        segCtl(tx("ui.ausrichtung"), null, [["random", ICN.align.random, tx("ed.pform.zufall_jede_form_anders")], ["wind", ICN.align.wind, tx("ed.pform.wind_folgt_der_bewegung")], ["x", ICN.align.x, tx("ed.pform.achse_x_liegt_quer")], ["y", ICN.align.y, tx("ed.pform.achse_y_steht_hoch")], ["z", ICN.align.z, tx("ed.pform.achse_z_zeigt_in")]], true,
           { get: () => pAlign(S.form.particle), pick: (v) => { edit((p) => { p.form.particle.align = v; p.form.particle.follow = v === "wind" }); renderPanel() } }),
-        slider({ label: pAlign(S.form.particle) === "random" ? "Drehung gleich ↔ zufällig" : "Streuung", path: "form.particle.spin", min: 0, max: 1, step: 0.05, unit: "%" }),
-        ...(pAlign(S.form.particle) === "z" ? [note("Z zeigt in die Tiefe: von vorn gesehen kurz, beim Drehen streckt es sich.")] : []),
+        slider({ label: pAlign(S.form.particle) === "random" ? tx("ed.pform.drehung_gleich_zufaellig") : tx("ui.streuung"), path: "form.particle.spin", min: 0, max: 1, step: 0.05, unit: "%" }),
+        ...(pAlign(S.form.particle) === "z" ? [note(tx("ed.pform.z_zeigt_in_die"))] : []),
       ]),
       faceFold(),
       wireFold(), // 27b
-      fold("vol", "VOLUMEN", ["form.depth", "form.core", "form.fog"], () => `Tiefe ${pc(S.form.depth)} · ${Math.abs(S.form.core) < 0.001 ? "Kern/Rand 0" : (S.form.core > 0 ? "Kern " : "Rand ") + pc(Math.abs(S.form.core))} · Nebel ${pc(S.form.fog)}`, [
-        slider({ label: "Tiefe", path: "form.depth", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Kern ↔ Rand", path: "form.core", min: -1, max: 1, step: 0.05, parse: (n) => Math.round(n / 5) * 0.05, fmt: (v) => (Math.abs(v) < 0.001 ? "0" : (v > 0 ? "Kern " : "Rand ") + Math.round(Math.abs(v) * 100)) }),
-        slider({ label: "Tiefennebel", path: "form.fog", min: 0, max: 1, step: 0.05, unit: "%" }),
-        note("Tiefe: hinten kleiner und blasser. Kern ↔ Rand: rechts leuchtet das Innere, links der Rand – wirkt bei SVG immer, bei Grundformen mit Füllung „Volumen“. Nebel zieht hinten zur Grundfarbe."),
+      fold("vol", tx("ui.volumen2"), ["form.depth", "form.core", "form.fog"], () => tx("ed.vol.tiefe_nebel", { depth: pc(S.form.depth), v: Math.abs(S.form.core) < 0.001 ? tx("ui.kern_rand_0") : (S.form.core > 0 ? tx("ed.vol.kern") : tx("ed.vol.rand")) + pc(Math.abs(S.form.core)), fog: pc(S.form.fog) }), [
+        slider({ label: tx("ui.tiefe"), path: "form.depth", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.kern_rand"), path: "form.core", min: -1, max: 1, step: 0.05, parse: (n) => Math.round(n / 5) * 0.05, fmt: (v) => (Math.abs(v) < 0.001 ? "0" : (v > 0 ? tx("ed.vol.kern") : tx("ed.vol.rand")) + Math.round(Math.abs(v) * 100)) }),
+        slider({ label: tx("ui.tiefennebel"), path: "form.fog", min: 0, max: 1, step: 0.05, unit: "%" }),
+        note(tx("ed.vol.tiefe_hinten_kleiner_und")),
       ]),
-      note("Auto-Farbe folgt Hell/Dunkel bzw. dem gesetzten Hintergrund."),
+      note(tx("ed.x.auto_farbe_folgt_hell")),
     ] },
-  wuchs: { title: "WACHSTUM", sub: "Tentakel, Geflecht, Blitze aus Startpunkten", keys: ["grow"],
+  wuchs: { title: tx("ui.wachstum"), sub: tx("ed.x.tentakel_geflecht_blitze_aus"), keys: ["grow"],
     build: () => {
       const G = S.grow, n = G.seeds.length, out = []
-      if (!G.on) out.push(note("Wachstum ist aus – Schalter oben rechts. Beim Einschalten ohne Startpunkte werden fünf zufällig gesetzt."))
+      if (!G.on) out.push(note(tx("ed.x.wachstum_ist_aus_schalter")))
       const row = document.createElement("div"); row.className = "growBtns"
-      row.append(button(growPick ? "Fertig" : "+ Punkte", () => setGrowPick(!growPick), growPick ? "primary" : "ghost"), button("Zufällig", () => growRandom(Math.max(3, n || 5)), "ghost"), button("Löschen", () => { edit((p) => (p.grow.seeds = [])); setGrowPick(true); renderPanel(); toast("Startpunkte gelöscht – tippe auf die Form für neue") }, "ghost"))
+      row.append(button(growPick ? tx("ui.fertig") : tx("ui.punkte"), () => setGrowPick(!growPick), growPick ? "primary" : "ghost"), button(tx("ui.zufaellig"), () => growRandom(Math.max(3, n || 5)), "ghost"), button(tx("ui.loeschen2"), () => { edit((p) => (p.grow.seeds = [])); setGrowPick(true); renderPanel(); toast(tx("ed.x.startpunkte_geloescht_tippe_auf")) }, "ghost"))
       out.push(row)
-      out.push(note(growPick ? "Tippe auf die Form – jeder Tipp setzt einen Startpunkt (höchstens 12). Drehen geht erst wieder nach „Fertig“." : `${n ? n + " Startpunkt" + (n > 1 ? "e" : "") : "Noch keine Startpunkte"} · ${G.kind === "bolt" ? "Von hier schlagen die Blitze aus." : G.kind === "vein" ? "Von hier wächst das Geflecht durch die Form." : "Die Äste wachsen von der Oberfläche in alle Richtungen."}`))
+      out.push(note(growPick ? tx("ed.x.tippe_auf_die_form") : `${n ? n + tx("ed.x.startpunkt") + (n > 1 ? "e" : "") : tx("ui.noch_keine_startpunkte")} · ${G.kind === "bolt" ? tx("ed.x.von_hier_schlagen_die") : G.kind === "vein" ? tx("ed.x.von_hier_waechst_das") : tx("ed.x.die_aeste_wachsen_von")}`))
       const bolt = G.kind === "bolt"
-      out.splice(0, 0, segCtl("Art", null, [...(G.kind === "tentacle" ? [["tentacle", GROW_ICN().tentacle, "Tentakel (alt) – wird nach der Beta neu gebaut"]] : []), ["vein", GROW_ICN().vein, "Geflecht – füllt die Form (wie Growing Letters)"], ["net", GROW_ICN().net, "Netz – geschlossene Maschen, Knoten wie Neuronen"], ["bolt", GROW_ICN().bolt, "Blitz – zackig, flackert"]], true, /* 26a3: Tentakel bis nach der Beta ausgeblendet */ { get: () => G.kind || "tentacle", pick: (v) => edit((p) => { p.grow.kind = v; if (v === "bolt" && p.grow.mode === "reveal") p.grow.mode = "loop"; if (v === "vein" && p.grow.mode === "loop") p.grow.mode = "reveal" }) }))
+      out.splice(0, 0, segCtl(tx("ui.art"), null, [...(G.kind === "tentacle" ? [["tentacle", GROW_ICN().tentacle, tx("ed.x.tentakel_alt_wird_nach")]] : []), ["vein", GROW_ICN().vein, tx("ed.x.geflecht_fuellt_die_form")], ["net", GROW_ICN().net, tx("ed.x.netz_geschlossene_maschen_knoten")], ["bolt", GROW_ICN().bolt, tx("ed.x.blitz_zackig_flackert")]], true, /* 26a3: Tentakel bis nach der Beta ausgeblendet */ { get: () => G.kind || "tentacle", pick: (v) => edit((p) => { p.grow.kind = v; if (v === "bolt" && p.grow.mode === "reveal") p.grow.mode = "loop"; if (v === "vein" && p.grow.mode === "loop") p.grow.mode = "reveal" }) }))
       if (G.kind === "net") { // 26e
-        out.push(segCtl("Ablauf", "grow.mode", [["reveal", GROW_ICN().reveal, "Wächst einmal"], ["loop", GROW_ICN().loop, "Wächst und zieht sich zurück"], ["static", GROW_ICN().static, "Steht ausgewachsen"]], true))
-        out.push(slider({ label: "Dichte", path: "grow.nDens", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Maschen", path: "grow.nMesh", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Knoten", path: "grow.nWeb", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Dicke", path: "grow.thick", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(toggle("Nur Netz (Partikel aus)", "grow.hidePts"))
+        out.push(segCtl(tx("ui.ablauf"), "grow.mode", [["reveal", GROW_ICN().reveal, tx("ui.waechst_einmal")], ["loop", GROW_ICN().loop, tx("ed.x.waechst_und_zieht_sich")], ["static", GROW_ICN().static, tx("ui.steht_ausgewachsen")]], true))
+        out.push(slider({ label: tx("ui.dichte"), path: "grow.nDens", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.maschen"), path: "grow.nMesh", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.knoten"), path: "grow.nWeb", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.dicke"), path: "grow.thick", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(toggle(tx("ed.x.nur_netz_partikel_aus"), "grow.hidePts"))
         out.push(growImpFold()) // 26b
-        out.push(fold("gform", "FARBE & BEWEGUNG", ["grow.sway", "grow.speed", "grow.color", "grow.opacity"], () => `Tempo ${pc(G.speed)} · Wabern ${pc(G.sway)}`, [
-          slider({ label: "Tempo", path: "grow.speed", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Wabern", path: "grow.sway", min: 0, max: 1, step: 0.05, unit: "%" }),
-          colorCtl("Farbe", "grow.color", { auto: true, colors: ["signal", "#ECE6DB", "#1A1816", "#2F7BD8", "#F2C230"] }),
-          slider({ label: "Deckkraft", path: "grow.opacity", min: 0.1, max: 1, step: 0.05, unit: "%" }),
+        out.push(fold("gform", tx("ui.farbe_bewegung"), ["grow.sway", "grow.speed", "grow.color", "grow.opacity"], () => tx("ed.gform.tempo_wabern", { speed: pc(G.speed), sway: pc(G.sway) }), [
+          slider({ label: tx("ui.tempo"), path: "grow.speed", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.wabern"), path: "grow.sway", min: 0, max: 1, step: 0.05, unit: "%" }),
+          colorCtl(tx("ui.farbe"), "grow.color", { auto: true, colors: ["signal", "#ECE6DB", "#1A1816", "#2F7BD8", "#F2C230"] }),
+          slider({ label: tx("ui.deckkraft"), path: "grow.opacity", min: 0.1, max: 1, step: 0.05, unit: "%" }),
         ]))
-        out.push(note("Knoten verteilen sich gleichmäßig in der Form und verbinden sich zu Maschen. Dichte = wie viele Knoten, Maschen = luftig ↔ dicht vernetzt, Knoten = wie stark die Stränge an den Knoten zusammenwachsen. Von den Startpunkten aus wächst das Netz."))
-        out.push(button("▶ Wachsen abspielen", () => ALL.growReplay(), "ghost"))
+        out.push(note(tx("ed.x.knoten_verteilen_sich_gleichmaessig")))
+        out.push(button(tx("ui.wachsen_abspielen"), () => ALL.growReplay(), "ghost"))
         return out
       }
       if (G.kind === "vein") {
-        out.push(segCtl("Ablauf", "grow.mode", [["reveal", GROW_ICN().reveal, "Wächst einmal"], ["loop", GROW_ICN().loop, "Wächst und zieht sich zurück"], ["static", GROW_ICN().static, "Steht ausgewachsen"]], true))
-        out.push(slider({ label: "Dichte", path: "grow.vDens", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Feinheit", path: "grow.vFine", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Reichweite", path: "grow.vReach", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Überstand", path: "grow.vSpill", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Dicke", path: "grow.thick", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(toggle("Nur Geflecht (Partikel aus)", "grow.hidePts"))
+        out.push(segCtl(tx("ui.ablauf"), "grow.mode", [["reveal", GROW_ICN().reveal, tx("ui.waechst_einmal")], ["loop", GROW_ICN().loop, tx("ed.x.waechst_und_zieht_sich")], ["static", GROW_ICN().static, tx("ui.steht_ausgewachsen")]], true))
+        out.push(slider({ label: tx("ui.dichte"), path: "grow.vDens", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.feinheit"), path: "grow.vFine", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.reichweite"), path: "grow.vReach", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.ueberstand"), path: "grow.vSpill", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.dicke"), path: "grow.thick", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(toggle(tx("ed.x.nur_geflecht_partikel_aus"), "grow.hidePts"))
         out.push(growImpFold()) // 26b
-        { const st = engine && engine.growStat; if (st && st.capped) out.push(note("Rechengrenze erreicht – mehr Dichte oder Feinheit ändert gerade kaum etwas. Feinheit oder Dichte etwas runter, dann reagieren die Regler wieder.")) } // 26a2
-        out.push(fold("gform", "FARBE & BEWEGUNG", ["grow.sway", "grow.speed", "grow.color", "grow.opacity"], () => `Tempo ${pc(G.speed)} · Wabern ${pc(G.sway)}`, [
-          slider({ label: "Tempo", path: "grow.speed", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Wabern", path: "grow.sway", min: 0, max: 1, step: 0.05, unit: "%" }),
-          colorCtl("Farbe", "grow.color", { auto: true, colors: ["signal", "#ECE6DB", "#1A1816", "#2F7BD8", "#F2C230"] }),
-          slider({ label: "Deckkraft", path: "grow.opacity", min: 0.1, max: 1, step: 0.05, unit: "%" }),
+        { const st = engine && engine.growStat; if (st && st.capped) out.push(note(tx("ed.x.rechengrenze_erreicht_mehr_dichte"))) } // 26a2
+        out.push(fold("gform", tx("ui.farbe_bewegung"), ["grow.sway", "grow.speed", "grow.color", "grow.opacity"], () => tx("ed.gform.tempo_wabern", { speed: pc(G.speed), sway: pc(G.sway) }), [
+          slider({ label: tx("ui.tempo"), path: "grow.speed", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.wabern"), path: "grow.sway", min: 0, max: 1, step: 0.05, unit: "%" }),
+          colorCtl(tx("ui.farbe"), "grow.color", { auto: true, colors: ["signal", "#ECE6DB", "#1A1816", "#2F7BD8", "#F2C230"] }),
+          slider({ label: tx("ui.deckkraft"), path: "grow.opacity", min: 0.1, max: 1, step: 0.05, unit: "%" }),
         ]))
-        out.push(note("Startpunkte sind die Wurzeln – 1 bis 3 wirken am schönsten, gern unten an der Form. Das Geflecht wächst durch die ganze Form; Reichweite groß = lange, gerade Adern, klein = kleinteilig. Überstand lässt es über den Rand ausfransen."))
-        out.push(button("▶ Wachsen abspielen", () => ALL.growReplay(), "ghost"))
+        out.push(note(tx("ed.x.startpunkte_sind_die_wurzeln")))
+        out.push(button(tx("ui.wachsen_abspielen"), () => ALL.growReplay(), "ghost"))
         return out
       }
       if (bolt) {
-        out.push(segCtl("Ablauf", null, [["loop", GROW_ICN().storm, "Gewitter – schlägt immer wieder neu ein"], ["static", GROW_ICN().static, "Steht – ein Blitz, eingefroren"]], true, { get: () => (G.mode === "static" ? "static" : "loop"), pick: (v) => edit((p) => (p.grow.mode = v)) }))
-        out.push(segCtl("Ziel", "grow.target", [["out", ic('<circle cx="8" cy="8" r="2.2"/><path d="M8 5.8V1.5M10 6.5l3-3M10.2 8h4.3M6 6.5l-3-3"/>'), "Nach außen – vom Punkt in den Raum"], ["inside", ic('<circle cx="8" cy="8" r="6"/><path d="M4.5 6.5l2 1.2-1 1.8 2.4.6 1-2 2.6 1.4"/>'), "In die Form – kriecht über die Form wie in einer Plasmakugel"], ["link", ic('<circle cx="3.5" cy="11.5" r="1.6"/><circle cx="12.5" cy="4.5" r="1.6"/><path d="M5 10.2l2-2.4 1.6 1.2 2.6-3.6"/>'), "Punkt zu Punkt – von Startpunkt zu Startpunkt (ab 2 Punkten)"]] /* 26d: Icons statt Wörter (passten nicht) */, true))
-        out.push(slider({ label: "Länge", path: "grow.length", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Zacken", path: "grow.jag", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Verzweigung", path: "grow.branch", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(slider({ label: "Blitze je Punkt", path: "grow.strands", min: 1, max: 8, step: 1, fmt: (v) => String(Math.round(v)) }))
-        out.push(slider({ label: "Dicke", path: "grow.thick", min: 0, max: 1, step: 0.05, unit: "%" }))
-        if (G.mode === "static") out.push(button("Neuer Blitz", () => edit((p) => (p.grow.boltSeed = (p.grow.boltSeed || 0) + 1)), "ghost"))
-        else out.push(slider({ label: "Häufigkeit", path: "grow.freq", min: 0, max: 1, step: 0.05, unit: "%" }))
-        out.push(colorCtl("Farbe", "grow.color", { auto: true, colors: ["signal", "#ECE6DB", "#BFE3FF", "#2F7BD8", "#F2C230"] }))
-        out.push(note("Am stärksten mit Glow an. Jeder Schlag hat eine neue Form; im Standbild steht der letzte Blitz."))
+        out.push(segCtl(tx("ui.ablauf"), null, [["loop", GROW_ICN().storm, tx("ed.x.gewitter_schlaegt_immer_wieder")], ["static", GROW_ICN().static, tx("ed.x.steht_ein_blitz_eingefroren")]], true, { get: () => (G.mode === "static" ? "static" : "loop"), pick: (v) => edit((p) => (p.grow.mode = v)) }))
+        out.push(segCtl(tx("ui.ziel"), "grow.target", [["out", ic('<circle cx="8" cy="8" r="2.2"/><path d="M8 5.8V1.5M10 6.5l3-3M10.2 8h4.3M6 6.5l-3-3"/>'), tx("ed.x.nach_aussen_vom_punkt")], ["inside", ic('<circle cx="8" cy="8" r="6"/><path d="M4.5 6.5l2 1.2-1 1.8 2.4.6 1-2 2.6 1.4"/>'), tx("ed.x.in_die_form_kriecht")], ["link", ic('<circle cx="3.5" cy="11.5" r="1.6"/><circle cx="12.5" cy="4.5" r="1.6"/><path d="M5 10.2l2-2.4 1.6 1.2 2.6-3.6"/>'), tx("ed.x.punkt_zu_punkt_von")]] /* 26d: Icons statt Wörter (passten nicht) */, true))
+        out.push(slider({ label: tx("ui.laenge"), path: "grow.length", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.zacken"), path: "grow.jag", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.verzweigung"), path: "grow.branch", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(slider({ label: tx("ui.blitze_je_punkt"), path: "grow.strands", min: 1, max: 8, step: 1, fmt: (v) => String(Math.round(v)) }))
+        out.push(slider({ label: tx("ui.dicke"), path: "grow.thick", min: 0, max: 1, step: 0.05, unit: "%" }))
+        if (G.mode === "static") out.push(button(tx("ui.neuer_blitz"), () => edit((p) => (p.grow.boltSeed = (p.grow.boltSeed || 0) + 1)), "ghost"))
+        else out.push(slider({ label: tx("ui.haeufigkeit"), path: "grow.freq", min: 0, max: 1, step: 0.05, unit: "%" }))
+        out.push(colorCtl(tx("ui.farbe"), "grow.color", { auto: true, colors: ["signal", "#ECE6DB", "#BFE3FF", "#2F7BD8", "#F2C230"] }))
+        out.push(note(tx("ed.x.am_staerksten_mit_glow")))
         return out
       }
-      out.push(segCtl("Ablauf", "grow.mode", [["reveal", GROW_ICN().reveal, "Wächst einmal"], ["loop", GROW_ICN().loop, "Wächst und zieht sich zurück"], ["static", GROW_ICN().static, "Steht ausgewachsen"]], true))
-      out.push(slider({ label: "Länge", path: "grow.length", min: 0, max: 1, step: 0.05, unit: "%" }))
-      out.push(slider({ label: "Verzweigung", path: "grow.branch", min: 0, max: 1, step: 0.05, unit: "%" }))
-      out.push(slider({ label: "Stränge je Punkt", path: "grow.strands", min: 1, max: 8, step: 1, fmt: (v) => String(Math.round(v)) }))
-      out.push(slider({ label: "Dicke", path: "grow.thick", min: 0, max: 1, step: 0.05, unit: "%" }))
-      out.push(fold("gform", "FORM & BEWEGUNG", ["grow.curl", "grow.sway", "grow.speed", "grow.color", "grow.opacity"], () => `Krümmung ${pc(G.curl)} · Wabern ${pc(G.sway)}`, [
-        slider({ label: "Krümmung", path: "grow.curl", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Wabern", path: "grow.sway", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Tempo", path: "grow.speed", min: 0, max: 1, step: 0.05, unit: "%" }),
-        colorCtl("Farbe", "grow.color", { auto: true, colors: ["signal", "#ECE6DB", "#1A1816", "#2F7BD8", "#F2C230"] }),
-        slider({ label: "Deckkraft", path: "grow.opacity", min: 0.1, max: 1, step: 0.05, unit: "%" }),
-        note("Auto = Farbe der Partikel. Mit Glow an leuchten die Äste mit."),
+      out.push(segCtl(tx("ui.ablauf"), "grow.mode", [["reveal", GROW_ICN().reveal, tx("ui.waechst_einmal")], ["loop", GROW_ICN().loop, tx("ed.x.waechst_und_zieht_sich")], ["static", GROW_ICN().static, tx("ui.steht_ausgewachsen")]], true))
+      out.push(slider({ label: tx("ui.laenge"), path: "grow.length", min: 0, max: 1, step: 0.05, unit: "%" }))
+      out.push(slider({ label: tx("ui.verzweigung"), path: "grow.branch", min: 0, max: 1, step: 0.05, unit: "%" }))
+      out.push(slider({ label: tx("ui.straenge_je_punkt"), path: "grow.strands", min: 1, max: 8, step: 1, fmt: (v) => String(Math.round(v)) }))
+      out.push(slider({ label: tx("ui.dicke"), path: "grow.thick", min: 0, max: 1, step: 0.05, unit: "%" }))
+      out.push(fold("gform", tx("ui.form_bewegung"), ["grow.curl", "grow.sway", "grow.speed", "grow.color", "grow.opacity"], () => tx("ed.gform.kruemmung_wabern", { curl: pc(G.curl), sway: pc(G.sway) }), [
+        slider({ label: tx("ui.kruemmung"), path: "grow.curl", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.wabern"), path: "grow.sway", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.tempo"), path: "grow.speed", min: 0, max: 1, step: 0.05, unit: "%" }),
+        colorCtl(tx("ui.farbe"), "grow.color", { auto: true, colors: ["signal", "#ECE6DB", "#1A1816", "#2F7BD8", "#F2C230"] }),
+        slider({ label: tx("ui.deckkraft"), path: "grow.opacity", min: 0.1, max: 1, step: 0.05, unit: "%" }),
+        note(tx("ed.gform.auto_farbe_der_partikel")),
       ]))
-      out.push(button("▶ Wachsen abspielen", () => ALL.growReplay(), "ghost"))
+      out.push(button(tx("ui.wachsen_abspielen"), () => ALL.growReplay(), "ghost"))
       return out
     } },
-  licht: { title: "LICHT", sub: "Raumfest · gilt für alle Ebenen", keys: ["light"],
+  licht: { title: tx("ui.licht"), sub: tx("ed.x.raumfest_gilt_fuer_alle"), keys: ["light"],
     build: () => {
       const out = []
       
       out.push(lightBall())
-      out.push(slider({ label: "Schatten", path: "light.depth", min: 0, max: 1, step: 0.05, unit: "%" }))
-      out.push(slider({ label: "Härte", path: "light.hard", min: 0, max: 1, step: 0.05, unit: "%" }))
+      out.push(slider({ label: tx("ui.schatten"), path: "light.depth", min: 0, max: 1, step: 0.05, unit: "%" }))
+      out.push(slider({ label: tx("ui.haerte"), path: "light.hard", min: 0, max: 1, step: 0.05, unit: "%" }))
       const lfx = [
-        colorCtl("Lichtfarbe", "light.color", { auto: true, colors: ["#FFE2B0", "#9FD2FF", "#E8461E", "signal"] }),
-        toggle("Gegenlicht", "light.back"),
-        note("Auto = keine Tönung, nur hell und dunkel. Mit Farbe färbt sich die Lichtseite. Gegenlicht kommt von hinten – vorne bleibt wenig, die Kanten leuchten."),
+        colorCtl(tx("ui.lichtfarbe"), "light.color", { auto: true, colors: ["#FFE2B0", "#9FD2FF", "#E8461E", "signal"] }),
+        toggle(tx("ui.gegenlicht"), "light.back"),
+        note(tx("ed.x.auto_keine_toenung_nur")),
       ]
-      if (mod === "licht") out.push(fold("lfarbe", "FARBE & RICHTUNG", ["light.color", "light.back"], () => (S.light.color === "auto" ? "neutral" : "getönt") + (S.light.back ? " · Gegenlicht" : ""), lfx)); else out.push(...lfx) // 27a: in der Bühne keine Klappe in der Klappe
-      out.push(note(toFlat(S).glowMode === "light" ? "Dunkler Grund → die Schattenseite versinkt im Dunkel." : "Heller Grund → wie mit Bleistift schattiert: die Schattenseite bleibt satt, die Lichtseite hellt sich zum Papier auf."))
-      out.push(note("Das Licht steht im Raum: Drehst du das Objekt, wandert die Schattenseite über die Form."))
+      if (mod === "licht") out.push(fold("lfarbe", tx("ui.farbe_richtung"), ["light.color", "light.back"], () => (S.light.color === "auto" ? tx("ui.neutral") : tx("ui.getoent")) + (S.light.back ? tx("ed.lfarbe.gegenlicht") : ""), lfx)); else out.push(...lfx) // 27a: in der Bühne keine Klappe in der Klappe
+      out.push(note(toFlat(S).glowMode === "light" ? tx("ed.x.dunkler_grund_die_schattenseite") : tx("ed.x.heller_grund_wie_mit")))
+      out.push(note(tx("ed.x.das_licht_steht_im")))
       return out
     } },
-  glow: { title: "GLOW", sub: "Leuchten auf Dunkel · Hof auf Hell", keys: ["glow"],
+  glow: { title: tx("ui.glow"), sub: tx("ed.x.leuchten_auf_dunkel_hof"), keys: ["glow"],
     build: () => {
       const out = []
-      if (!S.glow.enabled) out.push(note("Glow ist aus – Schalter oben rechts. Auf dunklem Grund leuchtet er, auf hellem wird er ein weicher Hof."))
+      if (!S.glow.enabled) out.push(note(tx("ed.x.glow_ist_aus_schalter")))
       // 14e: Leuchten auf hellem Grund – vier Varianten (gilt auch für den Funkenhof)
       const lightCtl = () => {
         const dark = toFlat(S).glowMode === "light"
-        const el = segCtl("Auf hellem Grund", "glow.light", [["auto", ICN.gblend.auto, "Auto – weicher Hof in der Glow-Farbe"], ["glut", ICN.glight.glut, "Glut-Kern – dunkler, satter Kern mit farbigem Hof"], ["russ", ICN.glight.russ, "Ruß – dunkle Funken und Schein, farbiger Rand"], ["rauch", ICN.glight.rauch, "Rauch – der Grund dunkelt hinter Glow und Funken ab"]], true)
+        const el = segCtl(tx("ui.auf_hellem_grund"), "glow.light", [["auto", ICN.gblend.auto, tx("ed.lightCtl.auto_weicher_hof_in")], ["glut", ICN.glight.glut, tx("ed.lightCtl.glut_kern_dunkler_satter")], ["russ", ICN.glight.russ, tx("ed.lightCtl.russ_dunkle_funken_und")], ["rauch", ICN.glight.rauch, tx("ed.lightCtl.rauch_der_grund_dunkelt")]], true)
         if (dark) el.style.opacity = ".45"
-        return [el, ...(dark ? [note("Gilt nur auf hellem Grund – hier auf Dunkel leuchtet der Glow.")] : S.glow.light && S.glow.light !== "auto" ? [note("Liegt unter der Form und ersetzt die Überblendung. Auto-Farbe nimmt hier die Signalfarbe.")] : [])]
+        return [el, ...(dark ? [note(tx("ed.lightCtl.gilt_nur_auf_hellem"))] : S.glow.light && S.glow.light !== "auto" ? [note(tx("ed.lightCtl.liegt_unter_der_form"))] : [])]
       }
       if (!S.glow.enabled && S.wind.enabled && (S.wind.spark || 0) > 0) out.push(...lightCtl())
       if (S.glow.enabled) out.push(
-        slider({ label: "Außen", path: "glow.outer", min: 0, max: 1, step: 0.05, unit: "%" }),
-        toggle("Farbe wie Partikel", "glow.like", () => renderPanel()),
-        ...(S.glow.like ? [note("Der Glow nimmt die Farben der Partikel – mit Verlauf leuchtet jede Stelle in ihrer eigenen Farbe.")] : [colorCtl("Farbe", "glow.color", { auto: true, colors: ["signal", "#ECE6DB", "#1A1816", "#2F7BD8", "#F2C230"] })]),
-        slider({ label: "Radius", path: "glow.radius", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.aussen"), path: "glow.outer", min: 0, max: 1, step: 0.05, unit: "%" }),
+        toggle(tx("ui.farbe_wie_partikel"), "glow.like", () => renderPanel()),
+        ...(S.glow.like ? [note(tx("ed.x.der_glow_nimmt_die"))] : [colorCtl(tx("ui.farbe"), "glow.color", { auto: true, colors: ["signal", "#ECE6DB", "#1A1816", "#2F7BD8", "#F2C230"] })]),
+        slider({ label: tx("ui.radius"), path: "glow.radius", min: 0, max: 1, step: 0.05, unit: "%" }),
         ...lightCtl(),
-        fold("beam", "STRAHLEN", ["glow.beam"], () => (S.glow.beam && S.glow.beam.on ? `${beamKind() === "glint" ? "Funkeln" : S.glow.beam.both ? "Streifen" : "Strahl"} · ${beamKind() === "glint" ? "Größe" : "Länge"} ${pc(S.glow.beam.length)}` : "aus"), [
-          toggle("Lichtstrahlen", "glow.beam.on", () => renderPanel()),
+        fold("beam", tx("ui.strahlen"), ["glow.beam"], () => (S.glow.beam && S.glow.beam.on ? `${beamKind() === "glint" ? tx("ui.funkeln") : S.glow.beam.both ? tx("ui.streifen") : tx("ui.strahl")} · ${beamKind() === "glint" ? tx("ui.groesse") : tx("ui.laenge")} ${pc(S.glow.beam.length)}` : tx("ui.aus")), [
+          toggle(tx("ui.lichtstrahlen"), "glow.beam.on", () => renderPanel()),
           ...(S.glow.beam && S.glow.beam.on ? [
-            segCtl("Art", null, [["one", "Strahl", "Strahl – zieht in eine Richtung"], ["both", "Streifen", "Streifen – nach beiden Seiten, wie eine anamorphe Linse"], ["glint", "Funkeln", "Funkeln – kurze, harte Sterne auf einzelnen Partikeln, die gerade aufblitzen (Discokugel)"]], true, { get: beamKind, pick: (v) => edit((p) => { p.glow.beam.kind = v; p.glow.beam.both = v === "both" }), })
+            segCtl(tx("ui.art"), null, [["one", tx("ui.strahl"), tx("ed.beam.strahl_zieht_in_eine")], ["both", tx("ui.streifen"), tx("ed.beam.streifen_nach_beiden_seiten")], ["glint", tx("ui.funkeln"), tx("ed.beam.funkeln_kurze_harte_sterne")]], true, { get: beamKind, pick: (v) => edit((p) => { p.glow.beam.kind = v; p.glow.beam.both = v === "both" }), })
             , ...(beamKind() === "glint" ? [
-              slider({ label: "Größe", path: "glow.beam.length", min: 0, max: 1, step: 0.05, unit: "%" }),
-              slider({ label: "Stärke", path: "glow.beam.amount", min: 0, max: 1, step: 0.05, unit: "%" }),
-              slider({ label: "Menge", path: "glow.beam.glints", min: 0, max: 1, step: 0.05, unit: "%" }),
-              segCtl("Zacken", "glow.beam.arms", [[4, "4"], [6, "6"], [8, "8"]], true),
+              slider({ label: tx("ui.groesse"), path: "glow.beam.length", min: 0, max: 1, step: 0.05, unit: "%" }),
+              slider({ label: tx("ui.staerke"), path: "glow.beam.amount", min: 0, max: 1, step: 0.05, unit: "%" }),
+              slider({ label: tx("ui.menge"), path: "glow.beam.glints", min: 0, max: 1, step: 0.05, unit: "%" }),
+              segCtl(tx("ui.zacken"), "glow.beam.arms", [[4, "4"], [6, "6"], [8, "8"]], true),
               // 26c: Farbe der Sterne – Glow · Partikel · eigene; der Kern bleibt hell
-              segCtl("Farbe", null, [["glow", "Glow"], ["particle", "Partikel"], ["own", "Eigene"]], true, { get: () => { const m = (S.glow.beam && S.glow.beam.gcol) || "glow"; return ["glow", "particle"].includes(m) ? m : "own" }, pick: (v) => { setP("glow.beam.gcol", v === "own" ? "#5FD4FF" : v); renderPanel() } }),
+              segCtl(tx("ui.farbe"), null, [["glow", tx("ui.glow2")], ["particle", tx("ui.partikel")], ["own", tx("ui.eigene2")]], true, { get: () => { const m = (S.glow.beam && S.glow.beam.gcol) || "glow"; return ["glow", "particle"].includes(m) ? m : "own" }, pick: (v) => { setP("glow.beam.gcol", v === "own" ? "#5FD4FF" : v); renderPanel() } }),
               ...(!["glow", "particle", undefined].includes(S.glow.beam && S.glow.beam.gcol) ? [colorCtl("", "glow.beam.gcol", { colors: ["signal", "#5FD4FF", "#F2C230", "#3E9B5C", "#8E5BD6", "#ECE6DB"] })] : []),
-              slider({ label: "Drehung", path: "glow.beam.rot", min: 0, max: 90, step: 5, unit: "°" }),
-              note(["plate", "kugel"].includes(S.form.particle.shape) ? (S.light.enabled ? "Es funkeln genau die Partikel, die gerade im Licht aufblitzen – Objekt drehen oder Licht-Kugel verschieben." : "Mit Licht an funkeln genau die Partikel, die gerade aufblitzen.") : "Am schönsten mit Plättchen oder Kugel und Licht. Bei anderen Formen glimmen einzelne Partikel zufällig auf."),
+              slider({ label: tx("ui.drehung"), path: "glow.beam.rot", min: 0, max: 90, step: 5, unit: "°" }),
+              note(["plate", "kugel"].includes(S.form.particle.shape) ? (S.light.enabled ? tx("ed.beam.es_funkeln_genau_die") : tx("ed.beam.mit_licht_an_funkeln")) : tx("ed.beam.am_schoensten_mit_plaettchen")),
             ] : [
-            slider({ label: "Länge", path: "glow.beam.length", min: 0, max: 1, step: 0.05, unit: "%" }),
-            slider({ label: "Stärke", path: "glow.beam.amount", min: 0, max: 1, step: 0.05, unit: "%" }),
-            toggle("Folgt dem Licht", "glow.beam.follow", () => renderPanel()),
-            ...(S.glow.beam.follow !== false && S.light.enabled ? [note("Die Strahlen laufen von der Lichtquelle weg – Licht-Kugel verschieben, Strahlen drehen mit. Bei frontalem Licht gilt die Richtung unten.")] : []),
-            ...(S.glow.beam.follow === false || !S.light.enabled ? [slider({ label: "Richtung", path: "glow.beam.angle", min: 0, max: 360, step: 5, unit: "°" })] : [])]),
-          ] : [note("Der Schein wird in eine Richtung gezogen – wie Lichtstrahlen durch Dunst. Wirkt im Glow, also auch in PNG und Video.")]),
+            slider({ label: tx("ui.laenge"), path: "glow.beam.length", min: 0, max: 1, step: 0.05, unit: "%" }),
+            slider({ label: tx("ui.staerke"), path: "glow.beam.amount", min: 0, max: 1, step: 0.05, unit: "%" }),
+            toggle(tx("ui.folgt_dem_licht"), "glow.beam.follow", () => renderPanel()),
+            ...(S.glow.beam.follow !== false && S.light.enabled ? [note(tx("ed.beam.die_strahlen_laufen_von"))] : []),
+            ...(S.glow.beam.follow === false || !S.light.enabled ? [slider({ label: tx("ui.richtung"), path: "glow.beam.angle", min: 0, max: 360, step: 5, unit: "°" })] : [])]),
+          ] : [note(tx("ed.beam.der_schein_wird_in"))]),
         ]),
-        fold("fein", "FEINHEITEN", ["glow.inner", "glow.curve", "glow.blend"], () => `Innen ${pc(S.glow.inner)} · ${{ classic: "klassisch", capped: "gedeckelt", haze: "Hof" }[S.glow.curve] || ""} · ${{ auto: "Auto", add: "Additiv", screen: "Screen", normal: "Normal" }[S.glow.blend] || ""}`, [
-          slider({ label: "Innen (Dichte leuchtet)", path: "glow.inner", min: 0, max: 1, step: 0.05, unit: "%" }),
-          segCtl("Kurve", "glow.curve", [["classic", ICN.curve.classic, "Klassisch"], ["capped", ICN.curve.capped, "Gedeckelt"], ["haze", ICN.curve.haze, "Hof"]], true),
-          segCtl("Überblendung", "glow.blend", [["auto", ICN.gblend.auto, "Auto"], ["add", ICN.gblend.add, "Additiv"], ["screen", ICN.gblend.screen, "Screen"], ["normal", ICN.gblend.normal, "Normal"]], true),
+        fold("fein", tx("ui.feinheiten"), ["glow.inner", "glow.curve", "glow.blend"], () => tx("ed.fein.innen", { inner: pc(S.glow.inner), v: { classic: "klassisch", capped: "gedeckelt", haze: tx("ui.hof") }[S.glow.curve] || "", v2: { auto: tx("ui.auto"), add: tx("ui.additiv"), screen: tx("ui.screen"), normal: tx("ui.normal") }[S.glow.blend] || "" }), [
+          slider({ label: tx("ui.innen_dichte_leuchtet"), path: "glow.inner", min: 0, max: 1, step: 0.05, unit: "%" }),
+          segCtl(tx("ui.kurve"), "glow.curve", [["classic", ICN.curve.classic, tx("ui.klassisch")], ["capped", ICN.curve.capped, tx("ui.gedeckelt")], ["haze", ICN.curve.haze, tx("ui.hof")]], true),
+          segCtl(tx("ui.ueberblendung"), "glow.blend", [["auto", ICN.gblend.auto, tx("ui.auto")], ["add", ICN.gblend.add, tx("ui.additiv")], ["screen", ICN.gblend.screen, tx("ui.screen")], ["normal", ICN.gblend.normal, tx("ui.normal")]], true),
         ]),
       )
-      if (S.glow.enabled && S.fur.enabled) out.push(note("Lichtpuls und Lichtfarbe des Fells findest du jetzt im <b>Fell-Panel</b> → Fell-Licht."))
-      if (S.glow.enabled) out.push(note((toFlat(S).glowMode === "light" ? "Dunkler Grund → der Glow leuchtet." : "Heller Grund → der Glow wird ein weicher Hof in der Farbe, wie verlaufene Tusche.") + (S.fur.enabled ? "" : " Fell-Licht (Puls, Lichtfarbe) steht im Fell-Panel.")))
+      if (S.glow.enabled && S.fur.enabled) out.push(note(tx("ed.x.lichtpuls_und_lichtfarbe_des")))
+      if (S.glow.enabled) out.push(note((toFlat(S).glowMode === "light" ? tx("ed.x.dunkler_grund_der_glow") : tx("ed.x.heller_grund_der_glow")) + (S.fur.enabled ? "" : tx("ed.x.fell_licht_puls_lichtfarbe"))))
       return out
     } },
-  fell: { title: "FELL", sub: "Haare wachsen aus den Partikeln", keys: ["fur"],
+  fell: { title: tx("ui.fell"), sub: tx("ed.x.haare_wachsen_aus_den"), keys: ["fur"],
     build: () => {
       const on = S.fur.enabled, out = []
-      if (!on) { out.push(note("Fell, Gras oder Haar wachsen aus den Partikeln. Beim Drehen federn sie nach, Wischen bürstet sie, starker Wind reißt einzelne ab.")); return out }
-      if (S.paint && S.paint.furOnly) out.push(note("Das Fell wächst nur dort, wo du es hinmalst – <b>Malen → Fell → Länge</b>. Dort lässt sich „Fell nur wo gemalt“ auch wieder ausschalten."))
-      const gl = (v) => (Math.abs(v) < 0.001 ? "beidseitig" : v > 0.999 ? "nach außen" : v < -0.999 ? "nach innen" : (v > 0 ? "außen " : "innen ") + Math.round(((Math.abs(v) + 1) / 2) * 100) + " %")
+      if (!on) { out.push(note(tx("ed.x.fell_gras_oder_haar"))); return out }
+      if (S.paint && S.paint.furOnly) out.push(note(tx("ed.x.das_fell_waechst_nur")))
+      const gl = (v) => (Math.abs(v) < 0.001 ? "beidseitig" : v > 0.999 ? tx("ui.nach_aussen") : v < -0.999 ? tx("ui.nach_innen") : (v > 0 ? tx("ed.gl.aussen") : "innen ") + Math.round(((Math.abs(v) + 1) / 2) * 100) + " %")
       out.push(
-        segCtl("Wuchs", "fur.mode", [["fur", ICN.grow.fur, "Fell"], ["grass", ICN.grow.grass, "Gras"], ["hair", ICN.grow.hair, "Haar"]], false, { get: () => S.fur.mode, pick: (v) => { setP("fur.mode", v); renderPanel() } }),
-        slider({ label: "Länge", path: "fur.length", min: 0.05, max: 2, step: 0.05 }),
-        slider({ label: "Anteil mit Haar", path: "fur.share", min: 0, max: 1, step: 0.05, unit: "%" }),
-        fold("wuchs", "WUCHS", ["fur.grow", "fur.stiffness", "fur.points"], () => (S.fur.mode === "fur" ? gl(S.fur.grow) + " · " : "") + `steif ${pc(S.fur.stiffness)}${S.fur.points ? "" : " · ohne Punkte"}`, [
-          ...(S.fur.mode === "fur" ? [slider({ label: "Wuchsrichtung", path: "fur.grow", min: -1, max: 1, step: 0.05, typed: false, fmt: gl })] : []),
-          slider({ label: "Steifigkeit", path: "fur.stiffness", min: 0, max: 1, step: 0.05, unit: "%" }),
-          toggle("Punkte zeigen", "fur.points"),
+        segCtl(tx("ui.wuchs"), "fur.mode", [["fur", ICN.grow.fur, tx("ui.fell2")], ["grass", ICN.grow.grass, tx("ui.gras")], ["hair", ICN.grow.hair, tx("ui.haar")]], false, { get: () => S.fur.mode, pick: (v) => { setP("fur.mode", v); renderPanel() } }),
+        slider({ label: tx("ui.laenge"), path: "fur.length", min: 0.05, max: 2, step: 0.05 }),
+        slider({ label: tx("ui.anteil_mit_haar"), path: "fur.share", min: 0, max: 1, step: 0.05, unit: "%" }),
+        fold("wuchs", tx("ui.wuchs2"), ["fur.grow", "fur.stiffness", "fur.points"], () => (S.fur.mode === "fur" ? gl(S.fur.grow) + " · " : "") + `steif ${pc(S.fur.stiffness)}${S.fur.points ? "" : tx("ed.wuchs.ohne_punkte")}`, [
+          ...(S.fur.mode === "fur" ? [slider({ label: tx("ui.wuchsrichtung"), path: "fur.grow", min: -1, max: 1, step: 0.05, typed: false, fmt: gl })] : []),
+          slider({ label: tx("ui.steifigkeit"), path: "fur.stiffness", min: 0, max: 1, step: 0.05, unit: "%" }),
+          toggle(tx("ui.punkte_zeigen"), "fur.points"),
         ]),
-        fold("laengen", "LÄNGEN", ["fur.variance", "fur.outliers", "fur.tufts"], () => `Varianz ${pc(S.fur.variance)} · Büschel ${pc(S.fur.tufts)}`, [
-          slider({ label: "Varianz", path: "fur.variance", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Ausreißer", path: "fur.outliers", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Büschel", path: "fur.tufts", min: 0, max: 1, step: 0.05, unit: "%" }),
+        fold("laengen", tx("ui.laengen"), ["fur.variance", "fur.outliers", "fur.tufts"], () => tx("ed.laengen.varianz_bueschel", { variance: pc(S.fur.variance), tufts: pc(S.fur.tufts) }), [
+          slider({ label: tx("ui.varianz"), path: "fur.variance", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.ausreisser"), path: "fur.outliers", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.bueschel"), path: "fur.tufts", min: 0, max: 1, step: 0.05, unit: "%" }),
         ]),
-        fold("strich", "STRICH & BEWEGUNG", ["fur.wave", "fur.waber", "fur.thickness", "fur.taper"], () => `Dicke ${(+S.fur.thickness).toFixed(1).replace(".", ",")} · Wabern ${pc(S.fur.waber)}`, [
-          slider({ label: "Welligkeit", path: "fur.wave", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Wabern", path: "fur.waber", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Dicke", path: "fur.thickness", min: 0.2, max: 6, step: 0.1 }),
-          slider({ label: "Verjüngung gleich ↔ spitz", path: "fur.taper", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Windfang", path: "fur.catch", min: 0, max: 1, step: 0.05, unit: "%" }),
+        fold("strich", tx("ui.strich_bewegung"), ["fur.wave", "fur.waber", "fur.thickness", "fur.taper"], () => tx("ed.strich.dicke_wabern", { v: (+S.fur.thickness).toFixed(1).replace(".", ","), waber: pc(S.fur.waber) }), [
+          slider({ label: tx("ui.welligkeit"), path: "fur.wave", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.wabern"), path: "fur.waber", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.dicke"), path: "fur.thickness", min: 0.2, max: 6, step: 0.1 }),
+          slider({ label: tx("ed.strich.verjuengung_gleich_spitz"), path: "fur.taper", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.windfang"), path: "fur.catch", min: 0, max: 1, step: 0.05, unit: "%" }),
         ]),
         // 17c: Fell-Licht wohnt jetzt hier (Puls + eigene Lichtfarbe); Glow selbst bleibt global
-        fold("furlight", "FELL-LICHT", ["fur.light", "glow.furGrad", "glow.pulse", "glow.reach", "glow.pulseSpeed", "glow.pulseLength", "glow.pulseCount", "glow.pulseRandom"], () => (S.glow.pulse > 0 ? `Puls ${pc(S.glow.pulse)}` : "kein Puls") + (S.fur.light && S.fur.light !== "auto" ? " · eigene Farbe" : ""), [
-          colorCtl("Lichtfarbe", "fur.light", { auto: true, colors: ["signal", "#ECE6DB", "#2F7BD8", "#F2C230", "#3E9B5C", "#8E5BD6", "#E85FA0"] }),
-          slider({ label: "Lichtpuls", path: "glow.pulse", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Puls-Reichweite", path: "glow.reach", min: 0.1, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Tempo", path: "glow.pulseSpeed", min: 0.05, max: 2, step: 0.05 }),
-          slider({ label: "Länge", path: "glow.pulseLength", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Wellen je Haar", path: "glow.pulseCount", min: 1, max: 5, step: 1 }),
-          slider({ label: "Zufall", path: "glow.pulseRandom", min: 0, max: 1, step: 0.05, unit: "%" }),
-          ...(S.glow.enabled ? [slider({ label: "Schein Spitze ↔ Wurzel", path: "glow.furGrad", min: -1, max: 1, step: 0.05, parse: (n) => Math.round(n / 5) * 0.05, fmt: (v) => (Math.abs(v) < 0.001 ? "Gleich" : (v > 0 ? "Wurzel " : "Spitze ") + Math.round(Math.abs(v) * 100)) })] : []),
-          note("Lichtfarbe Auto = Farbe des Glows. Der Puls läuft die Haare entlang bis zur Reichweite (Zufall 0 = alle im Takt, 100 % = jedes Haar für sich). Den Schein des Fells färbt die Lichtfarbe, wenn im Glow „Farbe wie Partikel“ an ist – sonst leuchtet er in der Glow-Farbe."),
+        fold("furlight", tx("ui.fell_licht"), ["fur.light", "glow.furGrad", "glow.pulse", "glow.reach", "glow.pulseSpeed", "glow.pulseLength", "glow.pulseCount", "glow.pulseRandom"], () => (S.glow.pulse > 0 ? tx("ed.furlight.puls", { pulse: pc(S.glow.pulse) }) : tx("ui.kein_puls")) + (S.fur.light && S.fur.light !== "auto" ? tx("ed.furlight.eigene_farbe") : ""), [
+          colorCtl(tx("ui.lichtfarbe"), "fur.light", { auto: true, colors: ["signal", "#ECE6DB", "#2F7BD8", "#F2C230", "#3E9B5C", "#8E5BD6", "#E85FA0"] }),
+          slider({ label: tx("ui.lichtpuls"), path: "glow.pulse", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.puls_reichweite"), path: "glow.reach", min: 0.1, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.tempo"), path: "glow.pulseSpeed", min: 0.05, max: 2, step: 0.05 }),
+          slider({ label: tx("ui.laenge"), path: "glow.pulseLength", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.wellen_je_haar"), path: "glow.pulseCount", min: 1, max: 5, step: 1 }),
+          slider({ label: tx("ui.zufall"), path: "glow.pulseRandom", min: 0, max: 1, step: 0.05, unit: "%" }),
+          ...(S.glow.enabled ? [slider({ label: tx("ed.furlight.schein_spitze_wurzel"), path: "glow.furGrad", min: -1, max: 1, step: 0.05, parse: (n) => Math.round(n / 5) * 0.05, fmt: (v) => (Math.abs(v) < 0.001 ? tx("ui.gleich") : (v > 0 ? tx("ed.furlight.wurzel") : tx("ed.furlight.spitze")) + Math.round(Math.abs(v) * 100)) })] : []),
+          note(tx("ed.furlight.lichtfarbe_auto_farbe_des")),
         ]),
-        note("Drehen lässt die Spitzen nachfedern, Wischen bürstet, Malen → Fell → Kämmen legt die Haare in eine Richtung. Wind biegt das ganze Fell, Windfang lässt es flattern."),
+        note(tx("ed.x.drehen_laesst_die_spitzen")),
       )
       return out
     } },
   // 12b: „Bewegung“ heißt jetzt „Animation“ – oben das Tempo der Ebene und was man ständig anfasst, Auftritt und Verhalten zum Aufklappen
-  pendel: { title: "ANIMATION", sub: "Tempo, Eigendrehung, Auftritt", keys: ["motion"],
+  pendel: { title: tx("ui.animation"), sub: tx("ui.tempo_eigendrehung_auftritt"), keys: ["motion"],
     build: () => {
-      const I = { cloud: "Wolke", grow: "Wachsen", swirl: "Einwirbeln", scan: "Scanlinie" }
-      const tempo = slider({ label: "Tempo dieser Ebene", path: `layers.${S.layer}.motion`, min: 0.05, max: 2, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) })
-      tempo.title = "Wirkt auf Wind, Böen, Turbulenz, Drift, Drehen und Fell-Wabern dieser Ebene (5–200 %). Auch im Fächern."
+      const I = { cloud: tx("ui.wolke"), grow: tx("ui.wachsen"), swirl: tx("ui.einwirbeln"), scan: tx("ui.scanlinie") }
+      const tempo = slider({ label: tx("ui.tempo_dieser_ebene"), path: `layers.${S.layer}.motion`, min: 0.05, max: 2, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) })
+      tempo.title = tx("ed.x.wirkt_auf_wind_boeen")
       return [
         tempo,
-        slider({ label: "Wabern", path: "motion.drift", min: 0, max: 1, step: 0.05, unit: "%" }),
-        fold("eigen", "EIGENDREHUNG", ["motion.spin", "motion.settle", "motion.returnHome", "motion.homeDelay", "motion.direction"], () => `${S.motion.spin > 0 ? "Dauer " + pc(S.motion.spin) + " %" : "keine Dauerdrehung"} · Auslaufen ${String(S.motion.settle).replace(".", ",")} s · ${S.motion.returnHome ? "Heimkehr " + String(S.motion.homeDelay).replace(".", ",") + " s" : "keine Heimkehr"} · ${+S.motion.direction < 0 ? "links" : "rechts"}`, [
-          slider({ label: "Dauerdrehung", path: "motion.spin", min: 0, max: 1, step: 0.05, unit: "%" }),
-          segCtl("Drehrichtung", "motion.direction", [["-1", ICN.dir.left, "Links"], ["1", ICN.dir.right, "Rechts"]]),
-          slider({ label: "Auslaufen", path: "motion.settle", min: 1, max: 10, step: 0.5, unit: "s" }),
-          toggle("Heimkehren", "motion.returnHome"),
-          slider({ label: "Heimkehr nach", path: "motion.homeDelay", min: 1, max: 15, step: 0.5, unit: "s" }),
-          note("Die Form dreht sich selbst – auch im Export. Angestoßen (z. B. auf der Website) läuft sie aus und kehrt auf Wunsch in ihre <b>Lage</b> zurück. Nicht zu verwechseln mit <b>Ansicht drehen</b> (nur Editor)."),
+        slider({ label: tx("ui.wabern"), path: "motion.drift", min: 0, max: 1, step: 0.05, unit: "%" }),
+        fold("eigen", tx("ui.eigendrehung"), ["motion.spin", "motion.settle", "motion.returnHome", "motion.homeDelay", "motion.direction"], () => tx("ed.eigen.auslaufen_s", { v: S.motion.spin > 0 ? tx("ed.eigen.dauer") + pc(S.motion.spin) + " %" : tx("ui.keine_dauerdrehung"), v2: String(S.motion.settle).replace(".", ","), v3: S.motion.returnHome ? tx("ed.eigen.heimkehr") + String(S.motion.homeDelay).replace(".", ",") + " s" : tx("ui.keine_heimkehr"), v4: +S.motion.direction < 0 ? "links" : "rechts" }), [
+          slider({ label: tx("ui.dauerdrehung"), path: "motion.spin", min: 0, max: 1, step: 0.05, unit: "%" }),
+          segCtl(tx("ui.drehrichtung"), "motion.direction", [["-1", ICN.dir.left, tx("ui.links")], ["1", ICN.dir.right, tx("ui.rechts")]]),
+          slider({ label: tx("ui.auslaufen"), path: "motion.settle", min: 1, max: 10, step: 0.5, unit: "s" }),
+          toggle(tx("ui.heimkehren"), "motion.returnHome"),
+          slider({ label: tx("ui.heimkehr_nach"), path: "motion.homeDelay", min: 1, max: 15, step: 0.5, unit: "s" }),
+          note(tx("ed.eigen.die_form_dreht_sich")),
         ]),
-        fold("auftritt", "AUFTRITT", ["motion.introStyle", "motion.intro"], () => `${I[S.motion.introStyle || "cloud"]} · ${S.motion.intro ? "beim Laden" : "nur per Knopf"}`, [
-          segCtl("", "motion.introStyle", [["cloud", INTRO_ICN.cloud, "Wolke – fliegt zusammen"], ["grow", INTRO_ICN.grow, "Wachsen – aus dem Boden"], ["swirl", INTRO_ICN.swirl, "Einwirbeln – Spirale"], ["scan", INTRO_ICN.scan, "Scanlinie – Zeile für Zeile"]], true,
+        fold("auftritt", tx("ui.auftritt"), ["motion.introStyle", "motion.intro"], () => `${I[S.motion.introStyle || "cloud"]} · ${S.motion.intro ? tx("ui.beim_laden") : tx("ui.nur_per_knopf")}`, [
+          segCtl("", "motion.introStyle", [["cloud", INTRO_ICN.cloud, tx("ed.auftritt.wolke_fliegt_zusammen")], ["grow", INTRO_ICN.grow, tx("ed.auftritt.wachsen_aus_dem_boden")], ["swirl", INTRO_ICN.swirl, tx("ui.einwirbeln_spirale")], ["scan", INTRO_ICN.scan, tx("ed.auftritt.scanlinie_zeile_fuer_zeile")]], true,
             { get: () => S.motion.introStyle || "cloud", pick: (v) => { edit((p) => (p.motion.introStyle = v)); setTimeout(() => ALL.intro(), 40) } }),
-          toggle("Beim Laden abspielen", "motion.intro"),
-          button("▶ Auftritt abspielen", () => ALL.intro(), "ghost"),
-          note("Wer am System „Bewegung reduzieren“ eingestellt hat, sieht die Form sofort."),
+          toggle(tx("ui.beim_laden_abspielen"), "motion.intro"),
+          button(tx("ui.auftritt_abspielen"), () => ALL.intro(), "ghost"),
+          note(tx("ed.auftritt.wer_am_system_bewegung")),
         ]),
       ]
     } },
-  wind: { title: "WIND", sub: "Richtung auf der Bühne", keys: ["wind"],
+  wind: { title: tx("ui.wind"), sub: tx("ed.x.richtung_auf_der_buehne"), keys: ["wind"],
     build: () => [
-      slider({ label: "Stärke", path: "wind.strength", min: 0, max: 1, step: 0.05, unit: "%" }),
-      slider({ label: "Böen", path: "wind.gust", min: 0, max: 1, step: 0.05, unit: "%" }),
-      toggle("Wind sichtbar", "wind.show", () => { renderPanel(); toast(S.wind.show ? "Wind <b>sichtbar</b> – Partikel lösen sich ab" : "Wind <b>unsichtbar</b> – wirkt nur noch auf Haare & Fell") }),
-      ...(S.wind.show !== false ? [slider({ label: "Trails", path: "wind.trails", min: 0, max: 1, step: 0.05, unit: "%" })] : [note("Unsichtbar: nichts löst sich ab, der Wind und die Kraftfelder biegen nur noch Haare und Fell. Funkenflug ruht.")]),
+      slider({ label: tx("ui.staerke"), path: "wind.strength", min: 0, max: 1, step: 0.05, unit: "%" }),
+      slider({ label: tx("ui.boeen"), path: "wind.gust", min: 0, max: 1, step: 0.05, unit: "%" }),
+      toggle(tx("ui.wind_sichtbar"), "wind.show", () => { renderPanel(); toast(S.wind.show ? tx("ed.x.wind_sichtbar_partikel_loesen") : tx("ed.x.wind_unsichtbar_wirkt_nur")) }),
+      ...(S.wind.show !== false ? [slider({ label: tx("ui.trails"), path: "wind.trails", min: 0, max: 1, step: 0.05, unit: "%" })] : [note(tx("ed.x.unsichtbar_nichts_loest_sich"))]),
       guideRow(),
-      fold("stroem", "STRÖMUNG", ["wind.turbulence", "wind.swirl", "wind.flow", "wind.tilt"], () => `Turbulenz ${pc(S.wind.turbulence)} · Umströmen ${pc(S.wind.flow)}${S.wind.tilt ? ` · ${S.wind.tilt > 0 ? "+" : ""}${S.wind.tilt}°` : ""}`, [
-        slider({ label: "Turbulenz", path: "wind.turbulence", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Wirbelgröße", path: "wind.swirl", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Umströmen", path: "wind.flow", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Neigung", path: "wind.tilt", min: -80, max: 80, step: 5, unit: "°", fmt: (v) => (v === 0 ? "0" : (v > 0 ? "+" : "") + v) }),
-        note("Turbulenz = Wirbel im Raum. Umströmen: Partikel lösen sich an der Windseite und gleiten um die Form. Neigung kippt den Wind aus der Bildebene nach vorn oder hinten."),
+      fold("stroem", tx("ui.stroemung3"), ["wind.turbulence", "wind.swirl", "wind.flow", "wind.tilt"], () => tx("ed.stroem.turbulenz_umstroemen", { turbulence: pc(S.wind.turbulence), flow: pc(S.wind.flow), v: S.wind.tilt ? ` · ${S.wind.tilt > 0 ? "+" : ""}${S.wind.tilt}°` : "" }), [
+        slider({ label: tx("ui.turbulenz"), path: "wind.turbulence", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.wirbelgroesse"), path: "wind.swirl", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.umstroemen"), path: "wind.flow", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.neigung"), path: "wind.tilt", min: -80, max: 80, step: 5, unit: "°", fmt: (v) => (v === 0 ? "0" : (v > 0 ? "+" : "") + v) }),
+        note(tx("ed.stroem.turbulenz_wirbel_im_raum")),
       ]),
-      fold("wirbel", "WIRBELPUNKTE", ["wind.vortices"], () => { const n = (S.wind.vortices || []).length; return n ? `${n} gesetzt` : "keine" }, vortexCtls().slice(1)),
-      fold("funken", "FUNKENFLUG", ["wind.sparkColor", "wind.spark", "wind.sparkLife", "wind.sparkCool", "wind.sparkGrad"], () => (S.wind.spark > 0 ? `Glühen ${pc(S.wind.spark)} · Dauer ${pc(S.wind.sparkLife)}${S.wind.sparkGrad.on ? " · Verlauf" : ""}` : "aus"), [
-        colorCtl("Funkenfarbe", "wind.sparkColor", { auto: true, colors: ["signal", "#F2C230", "#ECE6DB", "#5FD4FF"], gradient: { on: () => !!S.wind.sparkGrad.on, toggle: () => { tick(8); edit((p) => (p.wind.sparkGrad.on = !p.wind.sparkGrad.on)); renderPanel() }, off: () => edit((p) => (p.wind.sparkGrad.on = false)) } }),
-        ...(S.wind.sparkGrad.on ? [gradCtl("Glut-Verlauf", { get: () => sparkStops(S.wind), set: (st, live) => edit((p) => (p.wind.sparkGrad.stops = st.map((x) => ({ p: x.p, c: x.c }))), { live }), colors: ["#FFF4D6", "#F2C230", "#E8461E", "#3A1A0E", "#5FD4FF", "#8FA6FF", "#ECE6DB", "#1A1816"] }),
-          note("Links = gerade abgelöst, rechts = am Ende der Flugbahn. Ist Glow aus, leuchtet der Funkenhof in diesen Farben.")] : []),
-        slider({ label: "Glühen", path: "wind.spark", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Glühdauer", path: "wind.sparkLife", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Abkühlen", path: "wind.sparkCool", min: 0, max: 1, step: 0.05, unit: "%" }),
-        note("Abgelöste Partikel glühen auf und verglimmen beim Wegfliegen. Mit Glow an bekommen sie zusätzlich den Hof; ist Glow aus, leuchten nur die Funken. Auto = Leuchtfarbe."),
+      fold("wirbel", tx("ui.wirbelpunkte"), ["wind.vortices"], () => { const n = (S.wind.vortices || []).length; return n ? tx("ed.wirbel.gesetzt", { n: n }) : tx("ui.keine") }, vortexCtls().slice(1)),
+      fold("funken", tx("ui.funkenflug"), ["wind.sparkColor", "wind.spark", "wind.sparkLife", "wind.sparkCool", "wind.sparkGrad"], () => (S.wind.spark > 0 ? tx("ed.funken.gluehen_dauer", { spark: pc(S.wind.spark), sparkLife: pc(S.wind.sparkLife), v: S.wind.sparkGrad.on ? tx("ed.funken.verlauf") : "" }) : tx("ui.aus")), [
+        colorCtl(tx("ui.funkenfarbe"), "wind.sparkColor", { auto: true, colors: ["signal", "#F2C230", "#ECE6DB", "#5FD4FF"], gradient: { on: () => !!S.wind.sparkGrad.on, toggle: () => { tick(8); edit((p) => (p.wind.sparkGrad.on = !p.wind.sparkGrad.on)); renderPanel() }, off: () => edit((p) => (p.wind.sparkGrad.on = false)) } }),
+        ...(S.wind.sparkGrad.on ? [gradCtl(tx("ui.glut_verlauf"), { get: () => sparkStops(S.wind), set: (st, live) => edit((p) => (p.wind.sparkGrad.stops = st.map((x) => ({ p: x.p, c: x.c }))), { live }), colors: ["#FFF4D6", "#F2C230", "#E8461E", "#3A1A0E", "#5FD4FF", "#8FA6FF", "#ECE6DB", "#1A1816"] }),
+          note(tx("ed.funken.links_gerade_abgeloest_rechts"))] : []),
+        slider({ label: tx("ui.gluehen"), path: "wind.spark", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.gluehdauer"), path: "wind.sparkLife", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.abkuehlen"), path: "wind.sparkCool", min: 0, max: 1, step: 0.05, unit: "%" }),
+        note(tx("ed.funken.abgeloeste_partikel_gluehen_auf")),
       ]),
-      note("Auf der Bühne: Griff rundum = Richtung, nach innen/außen = Stärke. Böen = Stöße in der Zeit. Kraftfelder kämmen auch Haare und Fell."),
+      note(tx("ed.x.auf_der_buehne_griff")),
     ] },
   // 27b: Berührung als eigene Kachel – Auslöser an einer Stelle (gleicher Zustand wie Glitch-/Scan-Kachel und Vorschau-Chips)
-  touch: { title: "BERÜHRUNG", sub: "Was beim Antippen und Ziehen passiert", keys: ["interaction.touch", "interaction.bolt", "interaction.ember", "interaction.storm"],
+  touch: { title: tx("ui.beruehrung"), sub: tx("ed.x.was_beim_antippen_und"), keys: ["interaction.touch", "interaction.bolt", "interaction.ember", "interaction.storm"],
     build: () => {
       const look = document.createElement("div"); look.className = "vbtns"
-      look.append(button("Glitch-Aussehen", () => { mod = "glitch"; renderPanel(true) }), button("Scan-Aussehen", () => { mod = "scan"; renderPanel(true) }))
+      look.append(button(tx("ui.glitch_aussehen"), () => { mod = "glitch"; renderPanel(true) }), button(tx("ui.scan_aussehen"), () => { mod = "scan"; renderPanel(true) }))
       return [
-      note("Was beim Antippen und Ziehen auf der Form passiert – im Editor und später auf der Website."),
-      toggle("Glühen", "interaction.ember.on", () => renderPanel()),
+      note(tx("ed.x.was_beim_antippen_und2")),
+      toggle(tx("ui.gluehen"), "interaction.ember.on", () => renderPanel()),
       ...(S.interaction.ember.on ? [
-        slider({ label: "Größe", path: "interaction.ember.radius", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Nachglühen", path: "interaction.ember.hold", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.groesse"), path: "interaction.ember.radius", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.nachgluehen"), path: "interaction.ember.hold", min: 0, max: 1, step: 0.05, unit: "%" }),
         // 26a3: Farbe des Glühens
-        segCtl("Farbe", null, [["auto", "Glut"], ["grow", "Wachstum"], ["glow", "Glow"], ["own", "Eigene"]], true, { get: () => { const m = S.interaction.ember.color || "auto"; return ["auto", "grow", "glow"].includes(m) ? m : "own" }, pick: (v) => { setP("interaction.ember.color", v === "own" ? "#5FD4FF" : v); renderPanel() } }),
+        segCtl(tx("ui.farbe"), null, [["auto", tx("ui.glut")], ["grow", tx("ui.wachstum2")], ["glow", tx("ui.glow2")], ["own", tx("ui.eigene2")]], true, { get: () => { const m = S.interaction.ember.color || "auto"; return ["auto", "grow", "glow"].includes(m) ? m : "own" }, pick: (v) => { setP("interaction.ember.color", v === "own" ? "#5FD4FF" : v); renderPanel() } }),
         ...(!["auto", "grow", "glow", undefined].includes(S.interaction.ember.color) ? [colorCtl("", "interaction.ember.color", { colors: ["signal", "#5FD4FF", "#3E9B5C", "#8E5BD6", "#F2C230", "#ECE6DB"] })] : []),
-        note("Berühren heizt die Stelle auf, Halten macht sie weißglühend, Ziehen malt eine Glutspur. Mit Glow an strahlt sie."),
+        note(tx("ed.x.beruehren_heizt_die_stelle")),
       ] : []),
-      toggle("Blitz schlägt ein", "interaction.bolt.on", () => renderPanel()),
+      toggle(tx("ui.blitz_schlaegt_ein"), "interaction.bolt.on", () => renderPanel()),
       ...(S.interaction.bolt.on ? [
-        segCtl("Richtung", "interaction.bolt.dir", [["out", "außen"], ["in", "in Form"]], true, { get: () => S.interaction.bolt.dir || "out", pick: (v) => setP("interaction.bolt.dir", v) }), // 26d
-        slider({ label: "Länge", path: "interaction.bolt.length", min: 0, max: 1, step: 0.05, unit: "%" }),
-        colorCtl("Farbe", "interaction.bolt.color", { colors: ["#BFE3FF", "signal", "#ECE6DB", "#2F7BD8", "#F2C230"] }),
+        segCtl(tx("ui.richtung"), "interaction.bolt.dir", [["out", tx("ui.aussen2")], ["in", tx("ui.in_form")]], true, { get: () => S.interaction.bolt.dir || "out", pick: (v) => setP("interaction.bolt.dir", v) }), // 26d
+        slider({ label: tx("ui.laenge"), path: "interaction.bolt.length", min: 0, max: 1, step: 0.05, unit: "%" }),
+        colorCtl(tx("ui.farbe"), "interaction.bolt.color", { colors: ["#BFE3FF", "signal", "#ECE6DB", "#2F7BD8", "#F2C230"] }),
       ] : []),
-      toggle("Gewitter", "interaction.storm.on", () => renderPanel()), // 26c
-      ...(S.interaction.storm && S.interaction.storm.on ? [note(S.grow.on && ["vein", "net"].includes(S.grow.kind) ? "Berühren schickt eine Lichtwelle durch Geflecht bzw. Netz – Halten und Ziehen lösen immer neue aus. Farbe wie die Impulse im Wachstum." : "Wirkt auf Geflecht und Netz (Wachstum). Erst Wachstum → Geflecht oder Netz einschalten.")] : []),
-      toggleFn("Glitch", () => touchHas("glitch"), (v) => setTouch("glitch", v)),
-      toggleFn("Scan (HUD)", () => touchHas("scan"), (v) => setTouch("scan", v)),
+      toggle(tx("ui.gewitter"), "interaction.storm.on", () => renderPanel()), // 26c
+      ...(S.interaction.storm && S.interaction.storm.on ? [note(S.grow.on && ["vein", "net"].includes(S.grow.kind) ? tx("ed.x.beruehren_schickt_eine_lichtwelle") : tx("ed.x.wirkt_auf_geflecht_und"))] : []),
+      toggleFn(tx("ui.glitch2"), () => touchHas("glitch"), (v) => setTouch("glitch", v)),
+      toggleFn(tx("ui.scan_hud"), () => touchHas("scan"), (v) => setTouch("scan", v)),
         look,
-        note("Hier schaltest du, <b>was</b> beim Berühren passiert – gilt überall, auch in der Vorschau. <b>Wie</b> Glitch und Scan aussehen, stellst du in ihren Kacheln ein."),
+        note(tx("ed.x.hier_schaltest_du_was")),
       ]
     } },
-  glitch: { title: "GLITCH", sub: "Aussehen · an/aus unter Berührung", keys: ["interaction.glitch"],
+  glitch: { title: tx("ui.glitch"), sub: tx("ed.x.aussehen_an_aus_unter"), keys: ["interaction.glitch"],
     build: () => [
-      segCtl("Variante", "interaction.glitch.look", [["riss", ICN.glitch.riss, "Riss"], ["kanal", ICN.glitch.kanal, "Kanal"], ["block", ICN.glitch.block, "Block"]], true),
-      slider({ label: "Stärke", path: "interaction.glitch.strength", min: 0.2, max: 1.6, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
-      slider({ label: "Reichweite", path: "interaction.glitch.radius", min: 0.4, max: 2.5, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
+      segCtl(tx("ui.variante"), "interaction.glitch.look", [["riss", ICN.glitch.riss, tx("ui.riss")], ["kanal", ICN.glitch.kanal, tx("ui.kanal")], ["block", ICN.glitch.block, tx("ui.block")]], true),
+      slider({ label: tx("ui.staerke"), path: "interaction.glitch.strength", min: 0.2, max: 1.6, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
+      slider({ label: tx("ui.reichweite"), path: "interaction.glitch.radius", min: 0.4, max: 2.5, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
       // 19d: Zusätze, kombinierbar mit jeder Variante
-      fold("zus", "ZUSÄTZE", ["interaction.glitch.scan", "interaction.glitch.noise", "interaction.glitch.shape"], () => [S.interaction.glitch.scan > 0 ? "Scanlines" : "", S.interaction.glitch.noise > 0 ? "Rauschen" : "", S.interaction.glitch.shape !== "rect" ? ({ circle: "Kreis", tri: "Dreieck" }[S.interaction.glitch.shape]) : ""].filter(Boolean).join(" · ") || "keine", [
-        slider({ label: "Scanlines", path: "interaction.glitch.scan", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Rauschen", path: "interaction.glitch.noise", min: 0, max: 1, step: 0.05, unit: "%" }),
-        segCtl("Block-Form", "interaction.glitch.shape", [["rect", GL_SHP.rect, "Rechteck"], ["circle", GL_SHP.circle, "Kreis"], ["tri", GL_SHP.tri, "Dreieck"]], true),
-        note("Scanlines und Rauschen liegen über jeder Variante – z. B. Kanal + Scanlines. Die Block-Form bestimmt, welche Stellen springen (am deutlichsten bei Block)."),
+      fold("zus", tx("ui.zusaetze"), ["interaction.glitch.scan", "interaction.glitch.noise", "interaction.glitch.shape"], () => [S.interaction.glitch.scan > 0 ? tx("ui.scanlines") : "", S.interaction.glitch.noise > 0 ? tx("ui.rauschen") : "", S.interaction.glitch.shape !== "rect" ? ({ circle: tx("ui.kreis"), tri: tx("ui.dreieck") }[S.interaction.glitch.shape]) : ""].filter(Boolean).join(" · ") || tx("ui.keine"), [
+        slider({ label: tx("ui.scanlines"), path: "interaction.glitch.scan", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.rauschen"), path: "interaction.glitch.noise", min: 0, max: 1, step: 0.05, unit: "%" }),
+        segCtl(tx("ui.block_form"), "interaction.glitch.shape", [["rect", GL_SHP.rect, tx("ui.rechteck")], ["circle", GL_SHP.circle, tx("ui.kreis")], ["tri", GL_SHP.tri, tx("ui.dreieck")]], true),
+        note(tx("ed.zus.scanlines_und_rauschen_liegen")),
       ]),
-      fold("rf", "RICHTUNG & FARBEN", ["interaction.glitch.dir", "interaction.glitch.colorA", "interaction.glitch.colorB"], () => `${{ h: "waagerecht", v: "senkrecht", both: "beide", wind: "mit dem Wind" }[S.interaction.glitch.dir] || ""} · Farbebenen`, [
-        segCtl("Richtung", "interaction.glitch.dir", [["h", GL_DIR.h, "Waagerecht"], ["v", GL_DIR.v, "Senkrecht"], ["both", GL_DIR.both, "Beide"], ["wind", GL_DIR.wind, "Folgt dem Wind"]], true),
-        colorCtl("Ebene 1", "interaction.glitch.colorA", { colors: ["#FF4A5C", "#E8461E", "#1A1816"] }),
-        colorCtl("Ebene 3", "interaction.glitch.colorB", { colors: ["#5FD4FF", "#ECE6DB", "#1A1816"] }),
-        note("Die mittlere Ebene ist die Partikelfarbe."),
+      fold("rf", tx("ui.richtung_farben"), ["interaction.glitch.dir", "interaction.glitch.colorA", "interaction.glitch.colorB"], () => tx("ed.rf.farbebenen", { v: { h: "waagerecht", v: "senkrecht", both: "beide", wind: tx("ui.mit_dem_wind") }[S.interaction.glitch.dir] || "" }), [
+        segCtl(tx("ui.richtung"), "interaction.glitch.dir", [["h", GL_DIR.h, tx("ui.waagerecht")], ["v", GL_DIR.v, tx("ui.senkrecht")], ["both", GL_DIR.both, tx("ui.beide")], ["wind", GL_DIR.wind, tx("ui.folgt_dem_wind")]], true),
+        colorCtl(tx("ui.ebene_1"), "interaction.glitch.colorA", { colors: ["#FF4A5C", "#E8461E", "#1A1816"] }),
+        colorCtl(tx("ui.ebene_3"), "interaction.glitch.colorB", { colors: ["#5FD4FF", "#ECE6DB", "#1A1816"] }),
+        note(tx("ed.rf.die_mittlere_ebene_ist")),
       ]),
-      note("Riss = Zeilen reißen aus · Kanal = drei Farbebenen laufen auseinander · Block = grobe Pixelblöcke. An/aus: Schalter oben – oder in der Vorschau unter „Antippen löst aus“."),
+      note(tx("ed.x.riss_zeilen_reissen_aus")),
       // 9b: Canvas-Glitch – unabhängig vom Anfassen, läuft über die ganze Ausgabe
-      fold("cgl", "ÜBER ALLES", ["cglitch"], () => (S.cglitch.on ? `Bursts alle ${fmtS(S.cglitch.min)}–${fmtS(Math.max(S.cglitch.max, S.cglitch.min + 0.5))} s` : "aus"), [
-        toggle("Bursts", "cglitch.on", () => cglWatch()),
-        slider({ label: "Frühestens nach", path: "cglitch.min", min: 1.5, max: 20, step: 0.5, unit: " s", fmt: (v) => fmtS(v) }),
-        slider({ label: "Spätestens nach", path: "cglitch.max", min: 2, max: 30, step: 0.5, unit: " s", fmt: (v) => fmtS(v) }),
-        segCtl("Richtung", "cglitch.dir", [["h", GL_DIR.h, "Waagerecht"], ["v", GL_DIR.v, "Senkrecht"], ["both", GL_DIR.both, "Beide"], ["wind", GL_DIR.wind, "Folgt dem Wind"]], true),
-        slider({ label: "Stärke", path: "cglitch.strength", min: 0.1, max: 1.5, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
-        slider({ label: "Menge", path: "cglitch.amount", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Balkenbreite", path: "cglitch.barW", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Feinheit", path: "cglitch.fine", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Nähe zur Form", path: "cglitch.near", min: 0, max: 1, step: 0.05, unit: "%" }),
-        colorCtl("Farbe 1", "cglitch.colorA", { colors: ["#FF4A5C", "#E8461E", "#ECE6DB"] }),
-        colorCtl("Farbe 2", "cglitch.colorB", { colors: ["#3D8BFF", "#5FD4FF", "#1A1816"] }),
-        button("Jetzt auslösen", () => cglFire()),
-        note("Erfasst Form, Schlieren und HUD – der Hintergrund bleibt ruhig. Menge = wie viel passiert · Balkenbreite = Haarlinie bis Fläche · Feinheit = wie fein die Streifen geschnitten sind · Nähe zur Form = um die Form oder über die ganze Fläche. Läuft im Video mit (nie auf der Loop-Naht). Standbild: anhalten, „Jetzt auslösen“ – Balken kommen als Vektor ins SVG, der Streifenversatz nur ins PNG. Mit „Bewegung reduzieren“ im System gibt es keine Bursts."),
+      fold("cgl", tx("ui.ueber_alles"), ["cglitch"], () => (S.cglitch.on ? tx("ed.cgl.bursts_alle_s", { min: fmtS(S.cglitch.min), v: fmtS(Math.max(S.cglitch.max, S.cglitch.min + 0.5)) }) : tx("ui.aus")), [
+        toggle(tx("ui.bursts"), "cglitch.on", () => cglWatch()),
+        slider({ label: tx("ui.fruehestens_nach"), path: "cglitch.min", min: 1.5, max: 20, step: 0.5, unit: " s", fmt: (v) => fmtS(v) }),
+        slider({ label: tx("ui.spaetestens_nach"), path: "cglitch.max", min: 2, max: 30, step: 0.5, unit: " s", fmt: (v) => fmtS(v) }),
+        segCtl(tx("ui.richtung"), "cglitch.dir", [["h", GL_DIR.h, tx("ui.waagerecht")], ["v", GL_DIR.v, tx("ui.senkrecht")], ["both", GL_DIR.both, tx("ui.beide")], ["wind", GL_DIR.wind, tx("ui.folgt_dem_wind")]], true),
+        slider({ label: tx("ui.staerke"), path: "cglitch.strength", min: 0.1, max: 1.5, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
+        slider({ label: tx("ui.menge"), path: "cglitch.amount", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.balkenbreite"), path: "cglitch.barW", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.feinheit"), path: "cglitch.fine", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.naehe_zur_form"), path: "cglitch.near", min: 0, max: 1, step: 0.05, unit: "%" }),
+        colorCtl(tx("ui.farbe_1"), "cglitch.colorA", { colors: ["#FF4A5C", "#E8461E", "#ECE6DB"] }),
+        colorCtl(tx("ui.farbe_2"), "cglitch.colorB", { colors: ["#3D8BFF", "#5FD4FF", "#1A1816"] }),
+        button(tx("ui.jetzt_ausloesen"), () => cglFire()),
+        note(tx("ed.cgl.erfasst_form_schlieren_und")),
       ]),
     ] },
-  scan: { title: "SCAN", sub: "HUD-Aussehen · an/aus unter Berührung", keys: ["hud.style", "hud.frame", "hud.count", "hud.colors", "hud.hero"],
+  scan: { title: tx("ui.scan"), sub: tx("ed.x.hud_aussehen_an_aus"), keys: ["hud.style", "hud.frame", "hud.count", "hud.colors", "hud.hero"],
     build: () => [
-      segCtl("Stil", "hud.style", [["tech", ICN.scan.tech, "Tech"], ["brackets", ICN.scan.brackets, "Klammern"], ["minimal", ICN.scan.minimal, "Minimal"]], true),
-      segCtl("Rahmen", "hud.frame", [["square", frameIcon("square")], ["circle", frameIcon("circle")], ["hexagon", frameIcon("hexagon")], ["diamond", frameIcon("diamond")], ["mix", "Mix"]], true),
-      slider({ label: "Ziele", path: "hud.count", min: 3, max: 24, step: 1 }),
-      fold("farben", "FARBEN", ["hud.colors"], () => (changed(["hud.colors"]) ? "eigene Farben" : "Standard"), [
-        segCtl("", null, [["frame", HUD_ICONS.frame, "Rahmen"], ["line", HUD_ICONS.line, "Linien"], ["text", HUD_ICONS.text, "Schrift"], ["mark", HUD_ICONS.mark, "Zeichen (Fadenkreuz, Dingbats)"]], true, { get: () => hudEl, pick: (v) => { hudEl = v; renderPanel() } }),
+      segCtl(tx("ui.stil"), "hud.style", [["tech", ICN.scan.tech, tx("ui.tech")], ["brackets", ICN.scan.brackets, tx("ui.klammern")], ["minimal", ICN.scan.minimal, tx("ui.minimal")]], true),
+      segCtl(tx("ui.rahmen"), "hud.frame", [["square", frameIcon("square")], ["circle", frameIcon("circle")], ["hexagon", frameIcon("hexagon")], ["diamond", frameIcon("diamond")], ["mix", tx("ui.mix")]], true),
+      slider({ label: tx("ui.ziele"), path: "hud.count", min: 3, max: 24, step: 1 }),
+      fold("farben", tx("ui.farben"), ["hud.colors"], () => (changed(["hud.colors"]) ? tx("ui.eigene_farben") : tx("ui.standard")), [
+        segCtl("", null, [["frame", HUD_ICONS.frame, tx("ui.rahmen")], ["line", HUD_ICONS.line, tx("ui.linien")], ["text", HUD_ICONS.text, tx("ui.schrift")], ["mark", HUD_ICONS.mark, tx("ui.zeichen_fadenkreuz_dingbats")]], true, { get: () => hudEl, pick: (v) => { hudEl = v; renderPanel() } }),
         colorCtl("", "hud.colors." + hudEl, { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#3E9B5C"] }),
       ]),
-      fold("strich", "STRICH & FLÄCHE", ["hud.stroke", "hud.lineWidth", "hud.fill", "hud.fillGrad", "hud.fillColor2", "hud.fillBlend"], () => `Rahmen ${String(S.hud.stroke).replace(".", ",")} · Füllung ${pc(S.hud.fill)}${S.hud.fillGrad ? " · Verlauf" : ""}${S.hud.fillBlend && S.hud.fillBlend !== "normal" ? " · " + BLEND_NAMES[S.hud.fillBlend] : ""}`, [
-        slider({ label: "Rahmen", path: "hud.stroke", min: 0.25, max: 4, step: 0.25 }),
-        slider({ label: "Linien", path: "hud.lineWidth", min: 0.25, max: 4, step: 0.25 }),
-        slider({ label: "Füllung", path: "hud.fill", min: 0, max: 1, step: 0.05, unit: "%" }),
+      fold("strich", tx("ui.strich_flaeche"), ["hud.stroke", "hud.lineWidth", "hud.fill", "hud.fillGrad", "hud.fillColor2", "hud.fillBlend"], () => tx("ed.strich.rahmen_fuellung", { v: String(S.hud.stroke).replace(".", ","), fill: pc(S.hud.fill), v2: S.hud.fillGrad ? tx("ed.strich.verlauf") : "", v3: S.hud.fillBlend && S.hud.fillBlend !== "normal" ? " · " + BLEND_NAMES[S.hud.fillBlend] : "" }), [
+        slider({ label: tx("ui.rahmen"), path: "hud.stroke", min: 0.25, max: 4, step: 0.25 }),
+        slider({ label: tx("ui.linien"), path: "hud.lineWidth", min: 0.25, max: 4, step: 0.25 }),
+        slider({ label: tx("ui.fuellung"), path: "hud.fill", min: 0, max: 1, step: 0.05, unit: "%" }),
         ...(S.hud.fill > 0 ? [
-          toggle("Füllung als Verlauf", "hud.fillGrad", () => renderPanel()),
-          ...(S.hud.fillGrad ? [colorCtl("Verlauf nach", "hud.fillColor2", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#F2C230", "#8E5BD6"] })] : []),
-          blendChipCtl("Mischmodus", "hud.fillBlend"),
+          toggle(tx("ui.fuellung_als_verlauf"), "hud.fillGrad", () => renderPanel()),
+          ...(S.hud.fillGrad ? [colorCtl(tx("ui.verlauf_nach"), "hud.fillColor2", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#F2C230", "#8E5BD6"] })] : []),
+          blendChipCtl(tx("ui.mischmodus"), "hud.fillBlend"),
         ] : []),
-        note("Füllung färbt die Rahmen in ihrer Farbe – 0 % = nur Kontur. Gilt für Tech-Rahmen. Verlauf Auto = nach unten durchsichtig."),
+        note(tx("ed.strich.fuellung_faerbt_die_rahmen")),
       ]),
       // 19b: Hero-Tracker – große Ziele mit eigenem Bild und Label (z. B. für den Website-Hero)
-      fold("hero", "HERO-TRACKER", ["hud.hero"], () => (S.hud.hero.on ? `${S.hud.hero.count} × ${S.hud.hero.items.slice(0, S.hud.hero.count).map((x) => x.label || "–").join(" · ")}` : "aus"), [
-        toggle("Hero-Tracker", "hud.hero.on", () => renderPanel()),
+      fold("hero", tx("ui.hero_tracker"), ["hud.hero"], () => (S.hud.hero.on ? `${S.hud.hero.count} × ${S.hud.hero.items.slice(0, S.hud.hero.count).map((x) => x.label || "–").join(" · ")}` : tx("ui.aus")), [
+        toggle(tx("ui.hero_tracker2"), "hud.hero.on", () => renderPanel()),
         ...(S.hud.hero.on ? [
-          slider({ label: "Anzahl", path: "hud.hero.count", min: 1, max: 3, step: 1 }),
-          slider({ label: "Größe", path: "hud.hero.size", min: 50, max: 260, step: 5, unit: " px", fmt: (v) => Math.round(v) }),
+          slider({ label: tx("ui.anzahl"), path: "hud.hero.count", min: 1, max: 3, step: 1 }),
+          slider({ label: tx("ui.groesse"), path: "hud.hero.size", min: 50, max: 260, step: 5, unit: " px", fmt: (v) => Math.round(v) }),
           ...S.hud.hero.items.slice(0, S.hud.hero.count).flatMap((x, k) => [
-            textCtl(`Label ${k + 1}`, `hud.hero.items.${k}.label`, (v) => v.replace(/[\n<>]/g, "").slice(0, 32).toUpperCase(), (v) => v || ""),
-            button(x.img ? `Bild ${k + 1} tauschen (${escX(x.name || "Bild")})` : `Bild ${k + 1} laden`, () => pickHeroImg(k)),
-            ...(x.img ? [button(`Bild ${k + 1} entfernen`, () => { edit((p) => { p.hud.hero.items[k].img = ""; p.hud.hero.items[k].name = "" }); renderPanel() })] : []),
+            textCtl(tx("ed.hero.label", { v: k + 1 }), `hud.hero.items.${k}.label`, (v) => v.replace(/[\n<>]/g, "").slice(0, 32).toUpperCase(), (v) => v || ""),
+            button(x.img ? tx("ed.hero.bild_tauschen", { v: k + 1, v2: escX(x.name || tx("ui.bild")) }) : tx("ed.hero.bild_laden", { v: k + 1 }), () => pickHeroImg(k)),
+            ...(x.img ? [button(tx("ed.hero.bild_entfernen", { v: k + 1 }), () => { edit((p) => { p.hud.hero.items[k].img = ""; p.hud.hero.items[k].name = "" }); renderPanel() })] : []),
           ]),
-          note("Die ersten Ziele eines Scans werden groß, bleiben stehen und zeigen Label + Bild (Logo, Foto, SVG). Die übrigen Ziele laufen wie gewohnt. Bilder werden auf 480 px verkleinert und im Preset gespeichert."),
+          note(tx("ed.hero.die_ersten_ziele_eines")),
         ] : []),
       ]),
       // 19a: Zeichen statt nur Dingbats
-      fold("zeichen", "ZEICHEN", ["hud.mark", "hud.markWhere", "hud.markShare", "hud.markSize", "hud.markSvg", "hud.dingbats"], () => (hudMarkNow() === "off" ? "aus" : `${MARK_NAMES[hudMarkNow()]} · ${{ corner: "Ecke", center: "Mitte", both: "Ecke + Mitte" }[S.hud.markWhere || "corner"]}`), [
-        segCtl("Zeichen", null, MARKS.map(([k, ic, t]) => [k, ic, t]), true, { get: hudMarkNow, pick: (v) => { if (v === "svg" && !S.hud.markSvg) return pickMarkSvg(); edit((p) => { p.hud.mark = v; p.hud.dingbats = v !== "off" }); renderPanel() } }),
+      fold("zeichen", tx("ui.zeichen"), ["hud.mark", "hud.markWhere", "hud.markShare", "hud.markSize", "hud.markSvg", "hud.dingbats"], () => (hudMarkNow() === "off" ? tx("ui.aus") : `${MARK_NAMES[hudMarkNow()]} · ${{ corner: tx("ui.ecke"), center: tx("ui.mitte"), both: tx("ui.ecke_mitte") }[S.hud.markWhere || "corner"]}`), [
+        segCtl(tx("ui.zeichen2"), null, MARKS.map(([k, ic, t]) => [k, ic, t]), true, { get: hudMarkNow, pick: (v) => { if (v === "svg" && !S.hud.markSvg) return pickMarkSvg(); edit((p) => { p.hud.mark = v; p.hud.dingbats = v !== "off" }); renderPanel() } }),
         ...(hudMarkNow() !== "off" ? [
-          segCtl("Wo", "hud.markWhere", [["corner", MARK_WHERE.corner, "Ecke oben links"], ["center", MARK_WHERE.center, "Mitte"], ["both", MARK_WHERE.both, "Ecke + Mitte"]], true),
-          slider({ label: "Anteil der Ziele", path: "hud.markShare", min: 0.05, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Größe", path: "hud.markSize", min: 0.5, max: 4, step: 0.1 }),
+          segCtl("Wo", "hud.markWhere", [["corner", MARK_WHERE.corner, tx("ui.ecke_oben_links")], ["center", MARK_WHERE.center, tx("ui.mitte")], ["both", MARK_WHERE.both, tx("ui.ecke_mitte")]], true),
+          slider({ label: tx("ui.anteil_der_ziele"), path: "hud.markShare", min: 0.05, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.groesse"), path: "hud.markSize", min: 0.5, max: 4, step: 0.1 }),
         ] : []),
         ...(hudMarkNow() === "svg" ? [button(S.hud.markName ? `SVG tauschen (${escX(S.hud.markName)})` : "SVG laden", pickMarkSvg)] : []),
-        note("Farbe der Zeichen: Farben → Zeichen. Eigenes SVG wird in dieser Farbe eingefärbt."),
+        note(tx("ed.zeichen.farbe_der_zeichen_farben")),
       ]),
-      fold("schrift", "SCHRIFT", ["hud.font", "hud.fontName", "hud.size", "hud.words"], () => `${{ mono: "Mono", pixel: "Pixel", grotesk: "Grotesk", custom: S.hud.fontName || "Eigene" }[S.hud.font] || ""} · ${S.hud.size} px`, [
-        segCtl("", "hud.font", [["mono", "Mono"], ["pixel", "<span style=\"font-family:Silkscreen\">Pixel</span>"], ["grotesk", "<span style=\"font-family:'Helvetica Neue',Arial,sans-serif\">Grotesk</span>"], ["custom", "Eigene"]], true, { get: () => S.hud.font, pick: (v) => { setP("hud.font", v); renderPanel() } }),
-        ...(S.hud.font === "custom" ? [textCtl("Schriftname", "hud.fontName", (v) => v.replace(/[\n;"{}<>]/g, "").slice(0, 60), (v) => v || ""), note("Name wie im Schriftmenü, z. B. <b>Space Grotesk</b>. Die Schrift muss auf deinem Rechner installiert bzw. auf der Website geladen sein – im SVG steht der Name, Illustrator nimmt die installierte.")] : []),
-        slider({ label: "Größe", path: "hud.size", min: 6, max: 28, step: 1, unit: "px" }),
-        textCtl("Wörter", "hud.words", (v) => v.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 40), (a) => a.join(", ")),
+      fold("schrift", tx("ui.schrift2"), ["hud.font", "hud.fontName", "hud.size", "hud.words"], () => `${{ mono: tx("ui.mono"), pixel: tx("ui.pixel"), grotesk: tx("ui.grotesk"), custom: S.hud.fontName || tx("ui.eigene2") }[S.hud.font] || ""} · ${S.hud.size} px`, [
+        segCtl("", "hud.font", [["mono", tx("ui.mono")], ["pixel", "<span style=\"font-family:Silkscreen\">Pixel</span>"], ["grotesk", "<span style=\"font-family:'Helvetica Neue',Arial,sans-serif\">Grotesk</span>"], ["custom", tx("ui.eigene2")]], true, { get: () => S.hud.font, pick: (v) => { setP("hud.font", v); renderPanel() } }),
+        ...(S.hud.font === "custom" ? [textCtl(tx("ui.schriftname"), "hud.fontName", (v) => v.replace(/[\n;"{}<>]/g, "").slice(0, 60), (v) => v || ""), note(tx("ed.schrift.name_wie_im_schriftmenue"))] : []),
+        slider({ label: tx("ui.groesse"), path: "hud.size", min: 6, max: 28, step: 1, unit: "px" }),
+        textCtl(tx("ui.woerter"), "hud.words", (v) => v.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 40), (a) => a.join(", ")),
       ]),
-      note("Zum Testen: Maus auf der Form gedrückt halten."),
+      note(tx("ed.x.zum_testen_maus_auf")),
     ] },
-  hgrund: { title: "BÜHNE", sub: "Gilt für alle Ebenen · geht in den Export", keys: ["background", "floor", "room", "light", "budget"],
+  hgrund: { title: tx("ui.buehne"), sub: tx("ed.x.gilt_fuer_alle_ebenen"), keys: ["background", "floor", "room", "light", "budget"],
     build: () => {
       const b = S.background, grad = b.type === "linear" || b.type === "radial"
       // Farbe wählen schaltet den Hintergrund ein – wer eine Farbe antippt, will sie sehen
@@ -2857,124 +2858,124 @@ const MODULES = {
       const COLS = ["#0B0C0F", "#1A1816", "#3A2E26", "#ECE6DB", "#FFFFFF", "#E8461E", "#2F7BD8", "#14899B"]
       const out = [
         fmtFold(), // 27a: Format (Abkürzung bleibt in der Leiste)
-        sectionHead("HINTERGRUND"),
-        toggle("Hintergrund exportieren", "background.enabled", () => renderPanel()),
-        on(segCtl("Art", null, [["color", BG_ICN.color, "Farbe"], ["linear", BG_ICN.linear, "Verlauf linear"], ["radial", BG_ICN.radial, "Verlauf radial"]], true, { get: () => S.background.type || "color", pick: (v) => { edit((p) => { p.background.type = v; p.background.enabled = true }); renderPanel() } })),
-        ...(grad ? [] : [on(colorCtl("Farbe", "background.color", { colors: COLS }))]),
+        sectionHead(tx("ui.hintergrund2")),
+        toggle(tx("ui.hintergrund_exportieren"), "background.enabled", () => renderPanel()),
+        on(segCtl(tx("ui.art"), null, [["color", BG_ICN.color, tx("ui.farbe")], ["linear", BG_ICN.linear, tx("ui.verlauf_linear")], ["radial", BG_ICN.radial, tx("ui.verlauf_radial")]], true, { get: () => S.background.type || "color", pick: (v) => { edit((p) => { p.background.type = v; p.background.enabled = true }); renderPanel() } })),
+        ...(grad ? [] : [on(colorCtl(tx("ui.farbe"), "background.color", { colors: COLS }))]),
       ]
       if (grad) {
         // 13a: Verlauf mit bis zu 8 Farbstopps; Farbe 1/2 bleiben als erste/letzte Farbe mitgeführt (ältere Exporte, Looks)
         const setSt = (st, live) => edit((p) => { p.background.stops = st.map((x) => ({ p: x.p, c: x.c })); p.background.color = st[0].c; p.background.color2 = st[st.length - 1].c; p.background.enabled = true }, { live })
-        out.push(gradCtl("Verlauf", { get: () => bgStops(S.background), set: setSt, colors: COLS }))
-        out.push(button("Umkehren", () => { setSt(bgStops(S.background).map((x) => ({ p: +(1 - x.p).toFixed(3), c: x.c })).sort((a, c) => a.p - c.p), false); commitHistory(); renderPanel() }))
-        if (b.type === "linear") out.push(fold("verlauf", "RICHTUNG", ["background.angle"], () => `linear · ${Math.round(S.background.angle)}°`, [
-          xyCtl("Richtung", { mode: "angle", get: () => S.background.angle ?? 180, set: (a, live) => edit((p) => (p.background.angle = a), { live }), reset: () => edit((p) => (p.background.angle = 180)) }),
-          slider({ label: "Winkel", path: "background.angle", min: 0, max: 360, step: 5, unit: "°", fmt: (v) => Math.round(v) })]))
-        else out.push(fold("verlauf", "MITTE & GRÖSSE", ["background.cx", "background.cy", "background.spread"], () => `Mitte ${pc(S.background.cx)}/${pc(S.background.cy)} · ${pc(S.background.spread)} %`, [
-          xyCtl("Mitte", { mode: "point", get: () => [S.background.cx ?? 0.5, S.background.cy ?? 0.5], set: (x, y, live) => edit((p) => { p.background.cx = x; p.background.cy = y }, { live }), reset: () => edit((p) => { p.background.cx = 0.5; p.background.cy = 0.5 }) }),
-          slider({ label: "Größe", path: "background.spread", min: 0.3, max: 2, step: 0.05, fmt: (v) => Math.round(v * 100), unit: "%" })]))
+        out.push(gradCtl(tx("ui.verlauf"), { get: () => bgStops(S.background), set: setSt, colors: COLS }))
+        out.push(button(tx("ui.umkehren"), () => { setSt(bgStops(S.background).map((x) => ({ p: +(1 - x.p).toFixed(3), c: x.c })).sort((a, c) => a.p - c.p), false); commitHistory(); renderPanel() }))
+        if (b.type === "linear") out.push(fold("verlauf", tx("ui.richtung3"), ["background.angle"], () => `linear · ${Math.round(S.background.angle)}°`, [
+          xyCtl(tx("ui.richtung"), { mode: "angle", get: () => S.background.angle ?? 180, set: (a, live) => edit((p) => (p.background.angle = a), { live }), reset: () => edit((p) => (p.background.angle = 180)) }),
+          slider({ label: tx("ui.winkel"), path: "background.angle", min: 0, max: 360, step: 5, unit: "°", fmt: (v) => Math.round(v) })]))
+        else out.push(fold("verlauf", tx("ui.mitte_groesse"), ["background.cx", "background.cy", "background.spread"], () => tx("ed.verlauf.mitte", { cx: pc(S.background.cx), cy: pc(S.background.cy), spread: pc(S.background.spread) }), [
+          xyCtl(tx("ui.mitte"), { mode: "point", get: () => [S.background.cx ?? 0.5, S.background.cy ?? 0.5], set: (x, y, live) => edit((p) => { p.background.cx = x; p.background.cy = y }, { live }), reset: () => edit((p) => { p.background.cx = 0.5; p.background.cy = 0.5 }) }),
+          slider({ label: tx("ui.groesse"), path: "background.spread", min: 0.3, max: 2, step: 0.05, fmt: (v) => Math.round(v * 100), unit: "%" })]))
       }
       // Bodenschatten: unabhängig vom Hintergrund-Schalter, darum nie gedimmt
-      const sh = fold("schatten", "BODENSCHATTEN", ["floor"], () => (S.floor.shadow > 0 ? `${pc(S.floor.shadow)} % · weich ${pc(S.floor.soft)}` : "aus"), [
-        colorCtl("Farbe", "floor.color", { auto: true, colors: ["signal", "#1A1816", "#3A2E26", "#2F7BD8", "#5FD4FF", "#ECE6DB"] }), // 27a3
-        slider({ label: "Deckkraft", path: "floor.shadow", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Größe", path: "floor.size", min: 0.4, max: 2, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
-        slider({ label: "Weichheit", path: "floor.soft", min: 0, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Abstand zum Objekt", path: "floor.gap", min: 0, max: 1.5, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
-        note("Der Schatten folgt Größe und Lage des Objekts – auch im Export (PNG, SVG, Video; dort abschaltbar). Auto = neutral dunkel; mit Farbe z. B. ein farbiger Schein auf hellem Grund."),
+      const sh = fold("schatten", tx("ui.bodenschatten"), ["floor"], () => (S.floor.shadow > 0 ? `${pc(S.floor.shadow)} % · weich ${pc(S.floor.soft)}` : tx("ui.aus")), [
+        colorCtl(tx("ui.farbe"), "floor.color", { auto: true, colors: ["signal", "#1A1816", "#3A2E26", "#2F7BD8", "#5FD4FF", "#ECE6DB"] }), // 27a3
+        slider({ label: tx("ui.deckkraft"), path: "floor.shadow", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.groesse"), path: "floor.size", min: 0.4, max: 2, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
+        slider({ label: tx("ui.weichheit"), path: "floor.soft", min: 0, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.abstand_zum_objekt"), path: "floor.gap", min: 0, max: 1.5, step: 0.05, fmt: (v) => Math.round(v * 100), parse: (n) => n / 100, unit: "%" }),
+        note(tx("ed.schatten.der_schatten_folgt_groesse")),
       ])
       sh.classList.add("keepOn")
-      const RS = { raster: "Raster", lineal: "Lineal", koord: "Koordinaten" }
-      const rm = fold("raum", "RAUM", ["room"], () => (S.room.on ? `${RS[S.room.style]} · Tiefe ${pc(S.room.depth)}` : "aus"), [
-        toggle("Raum zeigen", "room.on", () => renderPanel()),
+      const RS = { raster: tx("ui.raster"), lineal: tx("ui.lineal"), koord: tx("ui.koordinaten") }
+      const rm = fold("raum", tx("ui.raum"), ["room"], () => (S.room.on ? tx("ed.raum.tiefe", { v: RS[S.room.style], depth: pc(S.room.depth) }) : tx("ui.aus")), [
+        toggle(tx("ui.raum_zeigen"), "room.on", () => renderPanel()),
         ...(S.room.on ? [
-          segCtl("Stil", "room.style", [["raster", ROOM_ICN.raster, "Raster – Gitter auf Boden, Wänden, Rückwand"], ["lineal", ROOM_ICN.lineal, "Lineal – Maßstriche mit Zahlen"], ["koord", ROOM_ICN.koord, "Koordinaten – Kreuze und Beschriftung"]], true),
-          slider({ label: "Tiefe (Rückwand)", path: "room.depth", min: 0.15, max: 0.85, step: 0.05, unit: "%", fmt: (v) => Math.round((1 - v) * 100), parse: (n) => 1 - n / 100 }),
-          slider({ label: "Horizont", path: "room.horizon", min: 0.25, max: 0.75, step: 0.01, unit: "%", fmt: (v) => Math.round((1 - v) * 100), parse: (n) => 1 - n / 100 }),
-          slider({ label: "Teilung", path: "room.cells", min: 4, max: 16, step: 2 }),
-          toggle("Decke", "room.ceiling"),
-          colorCtl("Farbe", "room.color", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#5FD4FF"] }),
-          slider({ label: "Deckkraft", path: "room.opacity", min: 0.05, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Nach hinten ausblenden", path: "room.fade", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: "Strich", path: "room.stroke", min: 0.5, max: 3, step: 0.25 }),
-          blendChipCtl("Mischmodus", "room.blend", "#roomCv"),
-          note("Feste Kulisse: dreht nicht mit, liegt über dem Hintergrund und unter den Ebenen. Im SVG als eigene Gruppe „Raum“."),
+          segCtl(tx("ui.stil"), "room.style", [["raster", ROOM_ICN.raster, tx("ed.raum.raster_gitter_auf_boden")], ["lineal", ROOM_ICN.lineal, tx("ed.raum.lineal_massstriche_mit_zahlen")], ["koord", ROOM_ICN.koord, tx("ed.raum.koordinaten_kreuze_und_beschriftung")]], true),
+          slider({ label: tx("ui.tiefe_rueckwand"), path: "room.depth", min: 0.15, max: 0.85, step: 0.05, unit: "%", fmt: (v) => Math.round((1 - v) * 100), parse: (n) => 1 - n / 100 }),
+          slider({ label: tx("ui.horizont"), path: "room.horizon", min: 0.25, max: 0.75, step: 0.01, unit: "%", fmt: (v) => Math.round((1 - v) * 100), parse: (n) => 1 - n / 100 }),
+          slider({ label: tx("ui.teilung"), path: "room.cells", min: 4, max: 16, step: 2 }),
+          toggle(tx("ui.decke"), "room.ceiling"),
+          colorCtl(tx("ui.farbe"), "room.color", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#5FD4FF"] }),
+          slider({ label: tx("ui.deckkraft"), path: "room.opacity", min: 0.05, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.nach_hinten_ausblenden"), path: "room.fade", min: 0, max: 1, step: 0.05, unit: "%" }),
+          slider({ label: tx("ui.strich"), path: "room.stroke", min: 0.5, max: 3, step: 0.25 }),
+          blendChipCtl(tx("ui.mischmodus"), "room.blend", "#roomCv"),
+          note(tx("ed.raum.feste_kulisse_dreht_nicht")),
         ] : []),
       ])
       rm.classList.add("keepOn")
       const E = S.bgEl, has = !!E.svg
-      const elf = fold("element", "ELEMENT", ["bgEl"], () => (has ? `${E.name || "SVG"}${E.on ? "" : " · aus"}${E.blend !== "normal" ? " · " + BLEND_NAMES[E.blend] : ""}` : "eigenes SVG"), has ? [
-        toggle("Element zeigen", "bgEl.on"),
+      const elf = fold("element", tx("ui.element"), ["bgEl"], () => (has ? `${E.name || "SVG"}${E.on ? "" : tx("ed.element.aus")}${E.blend !== "normal" ? " · " + BLEND_NAMES[E.blend] : ""}` : "eigenes SVG"), has ? [
+        toggle(tx("ui.element_zeigen"), "bgEl.on"),
         note(`<b>${escX(E.name || "SVG")}</b>`),
-        xyCtl("Lage", { mode: "point", get: () => [S.bgEl.x ?? 0.5, S.bgEl.y ?? 0.5], set: (x, y, live) => edit((p) => { p.bgEl.x = x; p.bgEl.y = y }, { live }), reset: () => edit((p) => { p.bgEl.x = 0.5; p.bgEl.y = 0.5 }) }),
-        slider({ label: "Größe", path: "bgEl.size", min: 0.05, max: 2.5, step: 0.01, unit: "%", fmt: (v) => Math.round(v * 100), parse: (n) => n / 100 }),
-        slider({ label: "Drehung", path: "bgEl.rot", min: -180, max: 180, step: 1, unit: "°", fmt: (v) => Math.round(v) }),
-        slider({ label: "Deckkraft", path: "bgEl.opacity", min: 0, max: 1, step: 0.05, unit: "%" }),
-        blendChipCtl("Mischmodus", "bgEl.blend", "#bgElCv"),
-        colorCtl("Einfärben", "bgEl.tint", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#5FD4FF"] }),
-        note("Auto = Originalfarben des SVG. Liegt über Hintergrund und Raum, unter den Ebenen; im SVG-Export als Gruppe „Hintergrund-Element“."),
+        xyCtl(tx("ui.lage"), { mode: "point", get: () => [S.bgEl.x ?? 0.5, S.bgEl.y ?? 0.5], set: (x, y, live) => edit((p) => { p.bgEl.x = x; p.bgEl.y = y }, { live }), reset: () => edit((p) => { p.bgEl.x = 0.5; p.bgEl.y = 0.5 }) }),
+        slider({ label: tx("ui.groesse"), path: "bgEl.size", min: 0.05, max: 2.5, step: 0.01, unit: "%", fmt: (v) => Math.round(v * 100), parse: (n) => n / 100 }),
+        slider({ label: tx("ui.drehung"), path: "bgEl.rot", min: -180, max: 180, step: 1, unit: "°", fmt: (v) => Math.round(v) }),
+        slider({ label: tx("ui.deckkraft"), path: "bgEl.opacity", min: 0, max: 1, step: 0.05, unit: "%" }),
+        blendChipCtl(tx("ui.mischmodus"), "bgEl.blend", "#bgElCv"),
+        colorCtl(tx("ui.einfaerben"), "bgEl.tint", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#5FD4FF"] }),
+        note(tx("ed.element.auto_originalfarben_des_svg")),
         button("SVG tauschen", () => $("#bgElIn").click()),
-        button("Element entfernen", () => { edit((p) => { p.bgEl.svg = ""; p.bgEl.name = ""; p.bgEl.on = false }); renderPanel() }),
-      ] : [note("Eigenes SVG in den Hintergrund legen – z. B. Logo, Muster, Typo, Rahmen. Mit Mischmodus verrechnet es sich mit Hintergrund und Raum."), button("SVG laden", () => $("#bgElIn").click(), "primary", true)])
+        button(tx("ui.element_entfernen"), () => { edit((p) => { p.bgEl.svg = ""; p.bgEl.name = ""; p.bgEl.on = false }); renderPanel() }),
+      ] : [note(tx("ed.element.eigenes_svg_in_den")), button("SVG laden", () => $("#bgElIn").click(), "primary", true)])
       elf.classList.add("keepOn")
       // 27a: Licht und Dichte gelten für alle Ebenen → auf die Bühne
-      const lf = fold("licht", "LICHT", ["light"], () => (S.light.enabled ? `an · Schatten ${pc(S.light.depth)}${S.light.back ? " · Gegenlicht" : ""}` : "aus"), [toggle("Licht", "light.enabled", () => renderPanel()), ...(S.light.enabled ? MODULES.licht.build() : [note("Licht aus: alle Partikel gleich hell.")])])
+      const lf = fold("licht", tx("ui.licht"), ["light"], () => (S.light.enabled ? tx("ed.licht.an_schatten", { depth: pc(S.light.depth), v: S.light.back ? tx("ed.licht.gegenlicht") : "" }) : tx("ui.aus")), [toggle(tx("ui.licht2"), "light.enabled", () => renderPanel()), ...(S.light.enabled ? MODULES.licht.build() : [note(tx("ed.licht.licht_aus_alle_partikel"))])])
       lf.classList.add("keepOn")
-      const BN = { normal: "Normal", fein: "Fein", max: "Sehr fein" }
-      const df = fold("dichte", "DICHTE", ["budget"], () => `${BN[S.budget] || "Normal"} · ${curBudget().toLocaleString("de-DE")} Partikel`, [
-        segCtl("", null, [["normal", "Normal"], ["fein", "Fein"], ["max", "Sehr fein"]], true, { get: () => S.budget, pick: (v) => { if (v === S.budget) return; edit((p) => (p.budget = v)); scheduleRebalance(60); const n = curBudget(); toast(`Dichte <b>${BN[v]}</b> · ${n.toLocaleString("de-DE")} Partikel gesamt – Ebenen werden neu aufgebaut`); renderPanel() } }),
-        note(`${curBudget().toLocaleString("de-DE")} Partikel für alle Ebenen, geteilt nach Größe.` + (S.budget !== "normal" ? ` Am schönsten mit Form <b>Korn</b> und kleiner Partikelgröße. Kostet Rechenleistung – Fell bleibt bei ${(smallDev() ? 12000 : 24000).toLocaleString("de-DE")} Haaren.` : "")),
+      const BN = { normal: tx("ui.normal"), fein: tx("ui.fein"), max: tx("ui.sehr_fein") }
+      const df = fold("dichte", tx("ui.dichte2"), ["budget"], () => tx("ed.dichte.partikel", { v: BN[S.budget] || tx("ui.normal"), v2: curBudget().toLocaleString("de-DE") }), [
+        segCtl("", null, [["normal", tx("ui.normal")], ["fein", tx("ui.fein")], ["max", tx("ui.sehr_fein")]], true, { get: () => S.budget, pick: (v) => { if (v === S.budget) return; edit((p) => (p.budget = v)); scheduleRebalance(60); const n = curBudget(); toast(tx("ed.dichte.dichte_partikel_gesamt_ebenen", { v: BN[v], v2: n.toLocaleString("de-DE") })); renderPanel() } }),
+        note(tx("ed.dichte.partikel_fuer_alle_ebenen", { v: curBudget().toLocaleString("de-DE") }) + (S.budget !== "normal" ? tx("ed.dichte.am_schoensten_mit_form", { v: (smallDev() ? 12000 : 24000).toLocaleString("de-DE") }) : "")),
       ])
       df.classList.add("keepOn")
-      out.push(elf, rm, lf, sh, df, note("Bühne = alles, was für alle Ebenen gilt und mit exportiert wird. Hintergrund aus heißt: Export transparent."))
+      out.push(elf, rm, lf, sh, df, note(tx("ed.x.buehne_alles_was_fuer")))
       return out
     } },
-  anord: { title: "FORM", sub: "Anordnen & kombinieren", keys: [],
+  anord: { title: tx("ui.form"), sub: tx("ui.anordnen_kombinieren"), keys: [],
     build: () => {
       const i = Math.min(selForm, formCount() - 1), tp = i === 0 ? "form.t" : `forms.${i - 1}.t`, out = [sectionHead(`${i + 1} · ${formLabel(i)}`)]
       if (i > 0) {
-        out.push(segCtl("Operation", `forms.${i - 1}.op`, [["union", OP_ICONS.union, "Vereinen"], ["subtract", OP_ICONS.subtract, "Abziehen"], ["intersect", OP_ICONS.intersect, "Schneiden"], ["diff", OP_ICONS.diff, "Differenz (ohne Überlappung)"]], true))
-        if (S.forms[i - 1].source.type === "text") out.push(sectionHead("TEXT"), ...textSourceCtls(`forms.${i - 1}.source`, null), sectionHead("LAGE"))
-        if (S.forms[i - 1].source.type === "flat") out.push(sectionHead("FLACHE FORM"), ...flatSourceCtls(`forms.${i - 1}.source`), sectionHead("LAGE"))
-        if (S.forms[i - 1].source.type === "primitive") out.push(segCtl("Form", `forms.${i - 1}.source.shape`, [["sphere", SHAPE_ICONS.sphere, "Kugel"], ["cube", SHAPE_ICONS.cube, "Würfel"], ["torus", SHAPE_ICONS.torus, "Torus"]], true))
-      } else out.push(note("Die erste Form ist die Basis – weitere Formen werden mit ihr kombiniert. Ihre Quelle änderst du unter „Quelle“."))
+        out.push(segCtl(tx("ui.operation"), `forms.${i - 1}.op`, [["union", OP_ICONS.union, tx("ui.vereinen")], ["subtract", OP_ICONS.subtract, tx("ui.abziehen")], ["intersect", OP_ICONS.intersect, tx("ui.schneiden")], ["diff", OP_ICONS.diff, tx("ui.differenz_ohne_ueberlappung")]], true))
+        if (S.forms[i - 1].source.type === "text") out.push(sectionHead(tx("ui.text2")), ...textSourceCtls(`forms.${i - 1}.source`, null), sectionHead(tx("ui.lage2")))
+        if (S.forms[i - 1].source.type === "flat") out.push(sectionHead(tx("ui.flache_form2")), ...flatSourceCtls(`forms.${i - 1}.source`), sectionHead(tx("ui.lage2")))
+        if (S.forms[i - 1].source.type === "primitive") out.push(segCtl(tx("ui.form2"), `forms.${i - 1}.source.shape`, [["sphere", SHAPE_ICONS.sphere, tx("ui.kugel")], ["cube", SHAPE_ICONS.cube, tx("ui.wuerfel2")], ["torus", SHAPE_ICONS.torus, tx("ui.torus2")]], true))
+      } else out.push(note(tx("ed.x.die_erste_form_ist")))
       out.push(
-        slider({ label: "Links ↔ rechts", path: tp + ".x", min: -2.5, max: 2.5, step: 0.02 }),
-        slider({ label: "Unten ↔ oben", path: tp + ".y", min: -2.5, max: 2.5, step: 0.02 }),
-        slider({ label: "Hinten ↔ vorn", path: tp + ".z", min: -2.5, max: 2.5, step: 0.02 }),
-        slider({ label: "Größe", path: tp + ".s", min: 0.2, max: 2.5, step: 0.02 }),
+        slider({ label: tx("ui.links_rechts"), path: tp + ".x", min: -2.5, max: 2.5, step: 0.02 }),
+        slider({ label: tx("ui.unten_oben"), path: tp + ".y", min: -2.5, max: 2.5, step: 0.02 }),
+        slider({ label: tx("ui.hinten_vorn"), path: tp + ".z", min: -2.5, max: 2.5, step: 0.02 }),
+        slider({ label: tx("ui.groesse"), path: tp + ".s", min: 0.2, max: 2.5, step: 0.02 }),
       )
       // Lage-Werte vergleichen sich mit der Standard-Lage (auch bei weiteren Formen), Zurücksetzen ebenso
       const T = () => getT(S, i), tChg = (ks) => () => ks.some((k) => (T()[k] ?? DEFAULT.form.t[k]) !== DEFAULT.form.t[k]), tReset = (ks) => () => edit((p) => { const t = getT(p, i); ks.forEach((k) => (t[k] = DEFAULT.form.t[k])) })
       out.push(
-        fold("strecken", "STRECKEN", [], () => `${pc(T().sx ?? 1)} · ${pc(T().sy ?? 1)} · ${pc(T().sz ?? 1)}`, [
-          slider({ label: "Breite (X)", path: tp + ".sx", min: 0.1, max: 4, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
-          slider({ label: "Höhe (Y)", path: tp + ".sy", min: 0.1, max: 4, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
-          slider({ label: "Tiefe (Z)", path: tp + ".sz", min: 0.1, max: 4, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
+        fold("strecken", tx("ui.strecken"), [], () => `${pc(T().sx ?? 1)} · ${pc(T().sy ?? 1)} · ${pc(T().sz ?? 1)}`, [
+          slider({ label: tx("ui.breite_x"), path: tp + ".sx", min: 0.1, max: 4, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
+          slider({ label: tx("ui.hoehe_y"), path: tp + ".sy", min: 0.1, max: 4, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
+          slider({ label: tx("ui.tiefe_z"), path: tp + ".sz", min: 0.1, max: 4, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
         ], { changed: tChg(["sx", "sy", "sz"]), reset: tReset(["sx", "sy", "sz"]) }),
-        fold("drehen", "LAGE", [], () => `${Math.round(T().rx || 0)}° · ${Math.round(T().ry || 0)}° · ${Math.round(T().rz || 0)}°`, [
-          slider({ label: "Drehung X", path: tp + ".rx", min: -180, max: 180, step: 1, unit: "°", fmt: (v) => Math.round(v) }),
-          slider({ label: "Drehung Y", path: tp + ".ry", min: -180, max: 180, step: 1, unit: "°", fmt: (v) => Math.round(v) }),
-          slider({ label: "Drehung Z", path: tp + ".rz", min: -180, max: 180, step: 1, unit: "°", fmt: (v) => Math.round(v) }),
-          note("Die feste Lage der Form – wird exportiert. Dauernd drehen: Animation → Eigendrehung."),
+        fold("drehen", tx("ui.lage2"), [], () => `${Math.round(T().rx || 0)}° · ${Math.round(T().ry || 0)}° · ${Math.round(T().rz || 0)}°`, [
+          slider({ label: tx("ui.drehung_x"), path: tp + ".rx", min: -180, max: 180, step: 1, unit: "°", fmt: (v) => Math.round(v) }),
+          slider({ label: tx("ui.drehung_y"), path: tp + ".ry", min: -180, max: 180, step: 1, unit: "°", fmt: (v) => Math.round(v) }),
+          slider({ label: tx("ui.drehung_z"), path: tp + ".rz", min: -180, max: 180, step: 1, unit: "°", fmt: (v) => Math.round(v) }),
+          note(tx("ed.drehen.die_feste_lage_der")),
         ], { changed: tChg(["rx", "ry", "rz"]), reset: tReset(["rx", "ry", "rz"]) }),
       )
       const row = document.createElement("div"); row.className = "vbtns"
-      row.appendChild(button("Lage zurücksetzen", () => { edit((p) => Object.assign(getT(p, i), clone(DEFAULT.form.t))); renderPanel(); renderFormRows() }))
-      row.appendChild(button("Proportional", () => { edit((p) => { const t = getT(p, i); t.sx = 1; t.sy = 1; t.sz = 1 }); renderPanel() }))
-      if (i > 0) row.appendChild(button("Form entfernen", () => { edit((p) => p.forms.splice(i - 1, 1)); selForm = 0; renderPanel(); renderFormRows() }))
+      row.appendChild(button(tx("ui.lage_zuruecksetzen"), () => { edit((p) => Object.assign(getT(p, i), clone(DEFAULT.form.t))); renderPanel(); renderFormRows() }))
+      row.appendChild(button(tx("ui.proportional"), () => { edit((p) => { const t = getT(p, i); t.sx = 1; t.sy = 1; t.sz = 1 }); renderPanel() }))
+      if (i > 0) row.appendChild(button(tx("ui.form_entfernen"), () => { edit((p) => p.forms.splice(i - 1, 1)); selForm = 0; renderPanel(); renderFormRows() }))
       out.push(row)
-      if (formCount() > 1) out.push(fold("komb", "KOMBINIEREN", ["form.smooth"], () => `Weichheit ${pc(S.form.smooth)}`, [slider({ label: "Weichheit", path: "form.smooth", min: 0, max: 1, step: 0.05, unit: "%" }), note("0 = harte Kanten. Höher = die Formen fließen ineinander (Blobs).")]))
-      out.push(note("Auf der Bühne: Form antippen = auswählen, ziehen = verschieben. Ecken = Größe, Kanten = strecken (Breite/Höhe), oberer Knopf ◯ dreht in der Bildebene, unterer Knopf ◉ kippt nach vorn/hinten und zur Seite. <b>⇧</b> rastet in 15°. Trackpad-Pinch = Größe. <b>A</b> = Anordnen."))
+      if (formCount() > 1) out.push(fold("komb", tx("ui.kombinieren"), ["form.smooth"], () => tx("ed.komb.weichheit", { smooth: pc(S.form.smooth) }), [slider({ label: tx("ui.weichheit"), path: "form.smooth", min: 0, max: 1, step: 0.05, unit: "%" }), note(tx("ed.komb.0_harte_kanten_hoeher"))]))
+      out.push(note(tx("ed.x.auf_der_buehne_form")))
       return out
     } },
-  xfer: { title: "EFFEKTE ÜBERNEHMEN", sub: "Von einer anderen Ebene auf diese", keys: [],
+  xfer: { title: tx("ui.effekte_uebernehmen"), sub: tx("ed.x.von_einer_anderen_ebene"), keys: [],
     build: () => {
       const i = S.layer, others = S.layers.map((l, j) => ({ l, j })).filter((o) => o.j !== i && !o.l.empty)
-      if (!others.length) return [note("Dafür braucht es eine zweite Ebene. Dann lassen sich Glow, Fell, Wind, Farben, Verformer und Animation von ihr auf diese Ebene übertragen.")]
+      if (!others.length) return [note(tx("ed.x.dafuer_braucht_es_eine"))]
       UIST.xfer = UIST.xfer || {}
       if (!others.some((o) => o.l.id === UIST.xferFrom)) UIST.xferFrom = others[0].l.id
-      const box = document.createElement("div"); box.innerHTML = '<div class="label">Von Ebene</div>'
+      const box = document.createElement("div"); box.innerHTML = tx("ui.von_ebene")
       const list = document.createElement("div"); list.className = "hlist"; box.appendChild(list)
       others.forEach(({ l, j }) => {
         const b = document.createElement("button"); b.className = "sh fr" + (UIST.xferFrom === l.id ? " on" : "")
@@ -2982,98 +2983,98 @@ const MODULES = {
         b.addEventListener("click", () => { UIST.xferFrom = l.id; saveUI(); tick(6); renderPanel() }); list.appendChild(b)
       })
       const out = [box, ...XFER.map(([k, name]) => { if (UIST.xfer[k] === undefined) UIST.xfer[k] = true; return toggle(name, "ui.xfer." + k) })]
-      out.push(button(`Auf „${escX(layerLabel(i))}“ übernehmen`, doXfer, "primary"))
-      out.push(note("Überschreibt die angehakten Einstellungen dieser Ebene – Rückgängig geht. Gemaltes und Hülle bleiben, weil sie an der Form hängen. Form, Lage und Größe bleiben ebenfalls."))
+      out.push(button(tx("ed.x.auf_uebernehmen", { v: escX(layerLabel(i)) }), doXfer, "primary"))
+      out.push(note(tx("ed.x.ueberschreibt_die_angehakten_einstellungen")))
       return out
     } },
-  huelle: { title: "BEGRENZEN", sub: "Form einer anderen Ebene als Hülle", keys: [],
+  huelle: { title: tx("ui.begrenzen"), sub: tx("ed.x.form_einer_anderen_ebene"), keys: [],
     build: () => {
       const i = S.layer, L = S.layers[i], h = L.hull || null, out = []
       const others = S.layers.map((l, j) => ({ l, j })).filter((o) => o.j !== i && !o.l.empty)
-      if (!others.length) return [note("Dafür braucht es eine zweite Ebene mit Form, SVG oder Text. Deren Form begrenzt dann die Partikel dieser Ebene – z. B. eine Kugel mit Wind, die nur innerhalb eines Schriftzugs weht.")]
-      const box = document.createElement("div"); box.innerHTML = '<div class="label">Hülle</div>'
+      if (!others.length) return [note(tx("ed.x.dafuer_braucht_es_eine2"))]
+      const box = document.createElement("div"); box.innerHTML = tx("ui.huelle2")
       const list = document.createElement("div"); list.className = "hlist"; box.appendChild(list)
       const mk = (id, label, color) => {
         const b = document.createElement("button"); b.className = "sh fr" + ((h ? h.id : "") === id ? " on" : "")
         b.innerHTML = (color ? `<i style="background:${color}"></i>` : '<i class="none"></i>') + `<span>${escX(label)}</span>`
         b.addEventListener("click", () => {
           tick(6); edit((p) => { const c = p.layers[p.layer]; c.hull = id ? { mode: "mask", soft: 0.12, gap: 0.02, ...(c.hull || {}), id } : null })
-          syncLayerDom(); renderPanel(); renderStack(); renderMixer(); if (id) toast(`Begrenzt durch <b>${escX(label)}</b>`)
+          syncLayerDom(); renderPanel(); renderStack(); renderMixer(); if (id) toast(tx("ed.mk.begrenzt_durch", { label: escX(label) }))
         })
         return b
       }
-      list.appendChild(mk("", "Keine", null))
+      list.appendChild(mk("", tx("ui.keine2"), null))
       others.forEach(({ l, j }) => list.appendChild(mk(l.id, layerLabel(j), lcolOf(l))))
       out.push(box)
       if (h) {
         const j = S.layers.findIndex((l) => l.id === h.id)
-        if (j < 0) { out.push(note("Die Hüllen-Ebene gibt es nicht mehr – bitte neu wählen.")); return out }
-        out.push(segCtl("Wirkung", `layers.${i}.hull.mode`, [["mask", ICN.hull.mask, "Maske – außerhalb unsichtbar"], ["wall", ICN.hull.wall, "Grenze – Partikel bleiben drin, stauen sich an der Wand"]], true,
+        if (j < 0) { out.push(note(tx("ed.x.die_huellen_ebene_gibt"))); return out }
+        out.push(segCtl(tx("ui.wirkung"), `layers.${i}.hull.mode`, [["mask", ICN.hull.mask, tx("ed.x.maske_ausserhalb_unsichtbar")], ["wall", ICN.hull.wall, tx("ed.x.grenze_partikel_bleiben_drin")]], true,
           { get: () => h.mode, pick: (v) => { setP(`layers.${i}.hull.mode`, v); renderPanel(); renderStack() } }))
-        out.push(h.mode === "wall" ? slider({ label: "Abstand zur Wand", path: `layers.${i}.hull.gap`, min: 0, max: 0.2, step: 0.01 }) : slider({ label: "Weicher Rand", path: `layers.${i}.hull.soft`, min: 0, max: 0.5, step: 0.01 }))
-        out.push(toggle("Hülle selbst sichtbar", `layers.${j}.visible`, () => { syncLayerDom(); renderStack(); renderMixer() }))
+        out.push(h.mode === "wall" ? slider({ label: tx("ui.abstand_zur_wand"), path: `layers.${i}.hull.gap`, min: 0, max: 0.2, step: 0.01 }) : slider({ label: tx("ui.weicher_rand"), path: `layers.${i}.hull.soft`, min: 0, max: 0.5, step: 0.01 }))
+        out.push(toggle(tx("ui.huelle_selbst_sichtbar"), `layers.${j}.visible`, () => { syncLayerDom(); renderStack(); renderMixer() }))
         out.push(note(h.mode === "wall"
-          ? "Was nach draußen will – Wind, Wabern, die eigene Form –, wird an die Innenwand der Hülle gelegt und gleitet dort entlang. So staut sich Wind wie Rauch im Glas, und die Partikel bilden die Hülle nach."
-          : "Außerhalb der Hülle verschwinden die Partikel, der weiche Rand blendet sie aus. Die Hülle dreht und bewegt sich mit ihrer Ebene."))
+          ? tx("ed.x.was_nach_draussen_will")
+          : tx("ed.x.ausserhalb_der_huelle_verschwinden")))
       }
       return out
     } },
-  malen: { title: "MALEN", sub: "Auf die Form malen", keys: ["paint"],
+  malen: { title: tx("ui.malen"), sub: tx("ed.x.auf_die_form_malen"), keys: ["paint"],
     build: () => {
       const B = UIST.brush, ch = B.chan || "dens", isFur = ch.startsWith("fur") || ch === "comb"
       const painted = !!(S.paint && (S.paint.v1 || S.paint.d))
-      const NAMES = { dens: "Dichte", size: "Größe", color: "Farbe", relief: "Relief", furLen: "Fell-Länge", furThick: "Fell-Dicke", furCol: "Fellfarbe", comb: "Kämmen" }
+      const NAMES = { dens: tx("ui.dichte"), size: tx("ui.groesse"), color: tx("ui.farbe"), relief: tx("ui.relief"), furLen: tx("ui.fell_laenge"), furThick: tx("ui.fell_dicke"), furCol: tx("ui.fellfarbe"), comb: tx("ui.kaemmen") }
       const pickChan = (v) => { B.chan = v; if (v.startsWith("fur") || v === "comb") B.furLast = v; B.mode = PCH_MODES[v][0][0]; syncBrush(); saveUI(); renderPanel() }
       const furOff = isFur && !S.fur.enabled
       const pw = painted ? paintWhat(S.layer) : "" // 26a2
-      const head = pw ? [note(`Auf dieser Ebene gemalt: <b>${pw}</b>${S.fx && S.fx.paint === false ? " (gerade ausgeblendet)" : ""}`), button("Alles Gemalte löschen", () => { savePaint(""); setP("paint.inv.dens", false); renderPanel(); renderStack(); toast("Alles Gemalte gelöscht", () => undo(-1)) })] : []
+      const head = pw ? [note(tx("ed.x.auf_dieser_ebene_gemalt", { pw: pw, v: S.fx && S.fx.paint === false ? " (gerade ausgeblendet)" : "" })), button(tx("ui.alles_gemalte_loeschen"), () => { savePaint(""); setP("paint.inv.dens", false); renderPanel(); renderStack(); toast(tx("ui.alles_gemalte_geloescht"), () => undo(-1)) })] : []
       return [...head,
-        segCtl("Kanal", null, [["dens", ICN.paint.dens, "Dichte – ausdünnen und zurückholen"], ["size", ICN.paint.size, "Größe – Partikel größer oder kleiner malen"], ["color", ICN.paint.color, "Farbe – auf die Form malen"], ["relief", ICN.paint.relief, "Relief – Form aufblasen, eindrücken, glätten"], ["fur", ICN.paint.fur, "Fell – Länge, Dicke und Farbe malen"]], true,
+        segCtl(tx("ui.kanal"), null, [["dens", ICN.paint.dens, tx("ed.x.dichte_ausduennen_und_zurueckholen")], ["size", ICN.paint.size, tx("ed.x.groesse_partikel_groesser_oder")], ["color", ICN.paint.color, tx("ed.x.farbe_auf_die_form")], ["relief", ICN.paint.relief, tx("ed.x.relief_form_aufblasen_eindruecken")], ["fur", ICN.paint.fur, tx("ed.x.fell_laenge_dicke_und")]], true,
           { get: () => (isFur ? "fur" : ch), pick: (v) => pickChan(v === "fur" ? B.furLast || "furLen" : v) }),
         // 16c: Fell – Eigenschaft wählen, dann Pinsel
-        ...(isFur ? [segCtl("Fell", null, [["furLen", ICN.paint.longer, "Länge"], ["furThick", ICN.paint.thick, "Dicke"], ["furCol", ICN.paint.color, "Farbe"], ["comb", ICN.paint.comb, "Kämmen"]], true, { get: () => ch, pick: pickChan })] : []),
-        ...(furOff ? [note("Das Fell ist aus. Einschalten, dann siehst du beim Malen, was passiert."), button("Fell einschalten", () => { setP("fur.enabled", true); renderPanel() })] : []),
-        ...(ch === "furLen" ? [toggle("Fell nur wo gemalt", "paint.furOnly", () => { if (S.paint.furOnly) { B.mode = "here"; if (!S.fur.enabled) setP("fur.enabled", true) } else if (B.mode === "here") B.mode = "paint"; syncBrush(); saveUI(); renderPanel() })] : []),
-        segCtl("Pinsel", null, PCH_MODES[ch].map(([v, ic, t]) => [v, ICN.paint[ic], t + " (X wechselt)"]), true, { get: () => B.mode, pick: (v) => { B.mode = v; syncBrush(); saveUI(); renderPanel() } }),
-        ...(ch === "color" ? [colorCtl("Pinselfarbe", "paint.color", { colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#F2C230", "#3E9B5C", "#8E5BD6"] })] : []),
-        ...(ch === "furCol" ? [colorCtl("Fellfarbe", "paint.furColor", { colors: ["#1A1816", "signal", "#ECE6DB", "#2F7BD8", "#F2C230", "#3E9B5C", "#8E5BD6"] })] : []),
-        slider({ label: "Größe", path: "ui.brush.r", min: 8, max: 240, step: 1, unit: " px", fmt: (v) => Math.round(v) }),
-        slider({ label: "Stärke", path: "ui.brush.str", min: 0.05, max: 1, step: 0.05, unit: "%" }),
-        slider({ label: "Härte", path: "ui.brush.hard", min: 0, max: 0.95, step: 0.05, unit: "%" }),
-        ...(ch === "dens" ? [toggle("Maske umkehren", "paint.inv.dens")] : []),
-        ...(painted ? [button(`${NAMES[ch]} zurücksetzen`, () => { if (!engine) return; savePaint(engine.paintClear(PCH[ch])); if (ch === "dens") setP("paint.inv.dens", false); renderPanel(); toast(`${NAMES[ch]} zurückgesetzt`, () => undo(-1)) })] : []),
-        note(ch === "dens" ? "Der Pinsel trifft die Oberfläche unter dem Zeiger und malt räumlich – beim Drehen bleibt alles auf der Form. Umgekehrt: nur wo gemalt ist, bleiben Partikel. Am Tablet zählt der Stiftdruck."
-          : ch === "size" ? "Größer bis zum Dreifachen, kleiner bis auf 15 %. Zurücksetzen nimmt beides weg – der Rest bleibt."
-          : ch === "relief" ? "Aufblasen hebt die Oberfläche an, Eindrücken drückt sie hinein – bis etwa ein Drittel der Formgröße. Glätten nimmt Beulen und Kanten weich. Die Verformer wirken danach obendrauf."
-          : ch === "furLen" ? (S.paint.furOnly ? "Das Fell wächst nur dort, wo du es hinmalst – zum Rand hin kürzer. Länger bis zum Dreifachen, Kürzer bis kahl, Wegnehmen löscht. Wie dicht es steht, regelt „Anteil mit Haar“ im Fell-Panel." : "Länger bis zum Dreifachen, Kürzer bis ganz kahl. Mit „Fell nur wo gemalt“ wächst es nur dort, wo du malst.")
-          : ch === "comb" ? "In die Richtung streichen, in die das Fell liegen soll – die Haare legen sich flach in Strichrichtung. Mehrmals streichen = fester gekämmt. Zurücksetzen lässt sie wieder normal wachsen."
-          : ch === "furThick" ? "Dicker bis zum Dreifachen, dünner bis auf 15 % – zusätzlich zur Dicke im Fell-Panel."
-          : ch === "furCol" ? "Die Fellfarbe gilt nur für die Haare, die Partikel behalten ihre Farbe. So gehen z. B. dunkle Haare auf heller Form oder einzelne farbige Strähnen."
-          : "Die gemalte Farbe ersetzt die Partikelfarbe (auch einen Verlauf). Glitch, Nebel und Leuchten liegen weiter darüber. Wegnehmen bringt die Grundfarbe zurück."),
+        ...(isFur ? [segCtl(tx("ui.fell2"), null, [["furLen", ICN.paint.longer, tx("ui.laenge")], ["furThick", ICN.paint.thick, tx("ui.dicke")], ["furCol", ICN.paint.color, tx("ui.farbe")], ["comb", ICN.paint.comb, tx("ui.kaemmen")]], true, { get: () => ch, pick: pickChan })] : []),
+        ...(furOff ? [note(tx("ed.x.das_fell_ist_aus")), button(tx("ui.fell_einschalten"), () => { setP("fur.enabled", true); renderPanel() })] : []),
+        ...(ch === "furLen" ? [toggle(tx("ed.x.fell_nur_wo_gemalt"), "paint.furOnly", () => { if (S.paint.furOnly) { B.mode = "here"; if (!S.fur.enabled) setP("fur.enabled", true) } else if (B.mode === "here") B.mode = "paint"; syncBrush(); saveUI(); renderPanel() })] : []),
+        segCtl(tx("ui.pinsel"), null, PCH_MODES[ch].map(([v, ic, t]) => [v, ICN.paint[ic], t + " (X wechselt)"]), true, { get: () => B.mode, pick: (v) => { B.mode = v; syncBrush(); saveUI(); renderPanel() } }),
+        ...(ch === "color" ? [colorCtl(tx("ui.pinselfarbe"), "paint.color", { colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#F2C230", "#3E9B5C", "#8E5BD6"] })] : []),
+        ...(ch === "furCol" ? [colorCtl(tx("ui.fellfarbe"), "paint.furColor", { colors: ["#1A1816", "signal", "#ECE6DB", "#2F7BD8", "#F2C230", "#3E9B5C", "#8E5BD6"] })] : []),
+        slider({ label: tx("ui.groesse"), path: "ui.brush.r", min: 8, max: 240, step: 1, unit: " px", fmt: (v) => Math.round(v) }),
+        slider({ label: tx("ui.staerke"), path: "ui.brush.str", min: 0.05, max: 1, step: 0.05, unit: "%" }),
+        slider({ label: tx("ui.haerte"), path: "ui.brush.hard", min: 0, max: 0.95, step: 0.05, unit: "%" }),
+        ...(ch === "dens" ? [toggle(tx("ui.maske_umkehren"), "paint.inv.dens")] : []),
+        ...(painted ? [button(tx("ed.x.zuruecksetzen", { v: NAMES[ch] }), () => { if (!engine) return; savePaint(engine.paintClear(PCH[ch])); if (ch === "dens") setP("paint.inv.dens", false); renderPanel(); toast(tx("ed.x.zurueckgesetzt", { v: NAMES[ch] }), () => undo(-1)) })] : []),
+        note(ch === "dens" ? tx("ed.x.der_pinsel_trifft_die")
+          : ch === "size" ? tx("ed.x.groesser_bis_zum_dreifachen")
+          : ch === "relief" ? tx("ed.x.aufblasen_hebt_die_oberflaeche")
+          : ch === "furLen" ? (S.paint.furOnly ? tx("ed.x.das_fell_waechst_nur2") : tx("ed.x.laenger_bis_zum_dreifachen"))
+          : ch === "comb" ? tx("ed.x.in_die_richtung_streichen")
+          : ch === "furThick" ? tx("ed.x.dicker_bis_zum_dreifachen")
+          : ch === "furCol" ? tx("ed.x.die_fellfarbe_gilt_nur")
+          : tx("ed.x.die_gemalte_farbe_ersetzt")),
       ]
     } },
-  formen: { title: "VERFORMEN", sub: "Verformer-Stapel · Ziehen auf der Form", keys: ["deform"],
+  formen: { title: tx("ui.verformen"), sub: tx("ed.x.verformer_stapel_ziehen_auf"), keys: ["deform"],
     build: () => [
       ...deformCtl(),
-      button("Mit dem Pinsel modellieren", () => { UIST.brush.chan = "relief"; UIST.brush.mode = "paint"; saveUI(); setTool("paint"); syncBrush(); mod = "malen"; renderPanel(true) }),
-      fold("griff", "ZIEHEN AUF DER FORM", [], () => `Radius ${(+UIST.shapeRadius || 0.7).toFixed(2).replace(".", ",")}`, [
-      slider({ label: "Radius", path: "ui.shapeRadius", min: 0.3, max: 1.6, step: 0.05 }),
-      slider({ label: "Härte", path: "ui.shapeHard", min: 0, max: 1, step: 0.05, unit: "%" }),
-      slider({ label: "Rückfedern", path: "ui.shapeKeep", min: 0, max: 1, step: 0.05, fmt: (v) => (v < 0.01 ? "Elastisch" : v > 0.99 ? "Bleibt" : Math.round(v * 100)), parse: (n) => n / 100 }),
-      note("Rückfedern: links federt die Beule zurück, rechts bleibt sie stehen – dazwischen kriecht sie langsam zurück. Mehrere Beulen addieren sich."),
-      note("Form greifen und ziehen – sie federt zurück. Zwei Finger bzw. Trackpad-Pinch staucht und dehnt. Im Standbild bleibt die Verformung stehen und geht mit in den Export. <b>D</b> = Ansicht drehen, <b>V</b> = Verformen."),
+      button(tx("ed.x.mit_dem_pinsel_modellieren"), () => { UIST.brush.chan = "relief"; UIST.brush.mode = "paint"; saveUI(); setTool("paint"); syncBrush(); mod = "malen"; renderPanel(true) }),
+      fold("griff", tx("ed.griff.ziehen_auf_der_form"), [], () => tx("ed.griff.radius", { v: (+UIST.shapeRadius || 0.7).toFixed(2).replace(".", ",") }), [
+      slider({ label: tx("ui.radius"), path: "ui.shapeRadius", min: 0.3, max: 1.6, step: 0.05 }),
+      slider({ label: tx("ui.haerte"), path: "ui.shapeHard", min: 0, max: 1, step: 0.05, unit: "%" }),
+      slider({ label: tx("ui.rueckfedern"), path: "ui.shapeKeep", min: 0, max: 1, step: 0.05, fmt: (v) => (v < 0.01 ? tx("ui.elastisch") : v > 0.99 ? tx("ui.bleibt") : Math.round(v * 100)), parse: (n) => n / 100 }),
+      note(tx("ed.griff.rueckfedern_links_federt_die")),
+      note(tx("ed.griff.form_greifen_und_ziehen")),
       ], { changed: () => false }),
     ] },
   plus: { action: () => toggleMixer() },
   // 12b: Looks + Zufall als eigenes Panel (statt Platzhaltern auf der Ebenen-Karte)
-  wuerfel: { title: "LOOKS", sub: "Startpunkte & Zufall · nur die aktive Ebene", keys: [],
+  wuerfel: { title: tx("ui.looks"), sub: tx("ed.x.startpunkte_zufall_nur_die"), keys: [],
     build: () => {
       const d = document.createElement("div")
       d.innerHTML = `<div class="dice"></div>`
       const dice = $(".dice", d)
       diceCfg()
       DICE_CATS.forEach(([k, t]) => {
-        const c = document.createElement("button"); c.className = "dchip sh" + (UIST.dice[k] ? " on" : ""); c.textContent = t; c.title = `${t} mitwürfeln`
+        const c = document.createElement("button"); c.className = "dchip sh" + (UIST.dice[k] ? " on" : ""); c.textContent = t; c.title = tx("ed.x.mitwuerfeln", { t: t })
         c.addEventListener("click", () => { UIST.dice[k] = !UIST.dice[k]; saveUI(); c.classList.toggle("on", UIST.dice[k]); tick(6) })
         dice.appendChild(c)
       })
@@ -3087,12 +3088,12 @@ const MODULES = {
         g.appendChild(b)
       })
       const tip = document.createElement("div"); tip.className = "ltip"
-      const showCur = () => { const L = LOOKS.find((x) => x.id === curLook); tip.innerHTML = L ? `<b>${L.name}</b> · ${L.tip}` : "Antippen setzt den Look – Zeiger drauf zeigt, was er kann." }
+      const showCur = () => { const L = LOOKS.find((x) => x.id === curLook); tip.innerHTML = L ? `<b>${L.name}</b> · ${L.tip}` : tx("ed.showCur.antippen_setzt_den_look") }
       showCur()
       g._sync = () => { $$("button", g).forEach((b) => b.classList.toggle("cur", b.dataset.id === curLook)); showCur() }
-      return [button("Zufall würfeln", () => randomize(), "primary", true), ...diceHistCtl(), sectionHead("WAS MITGEWÜRFELT WIRD"), d, sectionHead("LOOKS"), g, tip,
-        note("Ein Look setzt die aktive Ebene und den Hintergrund auf einen fertigen Startpunkt – von dort weiterdrehen. <b>⌘Z</b> holt den vorigen Zustand zurück."),
-        note("Würfeln und Looks lassen dein <b>Objekt</b> stehen (Quelle, Text, Lage) – sie inszenieren es nur neu. Gewürfelt wird nur, was oben angehakt ist. Kräftiger Kontrast, eine Farbwelt, höchstens zwei Effekte; ist ein Look gesetzt, kommen <b>Varianten</b> davon. Hintergrund und Raum gelten für alle Ebenen; der Schalter „Hintergrund exportieren“ bleibt unberührt.")]
+      return [button(tx("ui.zufall_wuerfeln"), () => randomize(), "primary", true), ...diceHistCtl(), sectionHead(tx("ui.was_mitgewuerfelt_wird")), d, sectionHead(tx("ui.looks")), g, tip,
+        note(tx("ed.x.ein_look_setzt_die")),
+        note(tx("ed.x.wuerfeln_und_looks_lassen"))]
     } },
 }
 let hudEl = "frame" // welches HUD-Element gerade umgefärbt wird (nur Ansicht)
@@ -3126,7 +3127,7 @@ const GL_DIR = {
 }
 // Icons für Schalter (Vorschlag 1, 13.11.): 16-px-Raster, Linie 1,3, Name als Tooltip + neben der Überschrift
 const ic = (b) => `<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`
-const FI = 'fill="currentColor" stroke="none"'
+const FI = tx("ui.fill_currentcolor_stroke_none")
 const ICN = {
   curve: {
     classic: ic('<path d="M1.5 13.5h13"/><path d="M2 13.3C5 13 6 3 8 3s3 10 6 10.3"/>'),
@@ -3272,11 +3273,11 @@ function flatSourceCtls(sp = "source") {
   { const c = get(S, sp); if (c) for (const k in FLAT_DEF) if (c[k] === undefined) c[k] = FLAT_DEF[k] }
   const keep = () => { if (sp === "source") lastFlat = clone(cur()) }
   const sh = cur().shape || "circle"
-  const out = [segCtl("Form", null, [["circle", FLAT_ICN.circle, "Kreis"], ["rect", FLAT_ICN.rect, "Rechteck"], ["poly", FLAT_ICN.poly, "n-Eck"], ["diamond", FLAT_ICN.diamond, "Raute"]], true,
+  const out = [segCtl(tx("ui.form2"), null, [["circle", FLAT_ICN.circle, tx("ui.kreis")], ["rect", FLAT_ICN.rect, tx("ui.rechteck")], ["poly", FLAT_ICN.poly, tx("ui.n_eck")], ["diamond", FLAT_ICN.diamond, tx("ui.raute")]], true,
     { get: () => cur().shape || "circle", pick: (v) => { edit((p) => (get(p, sp).shape = v)); keep(); renderPanel(); renderFormRows() } })]
-  if (sh === "poly") out.push(slider({ label: "Ecken", path: sp + ".sides", min: 3, max: 12, step: 1, live: false }))
-  if (sh !== "circle") out.push(slider({ label: "Rundung", path: sp + ".round", min: 0, max: 1, step: 0.05, unit: "%", live: false }))
-  out.push(slider({ label: "Breite ↔ Höhe", path: sp + ".ratio", min: 0.25, max: 4, step: 0.05, live: false, fmt: (v) => (v >= 1 ? (+v).toFixed(2).replace(".", ",") + " : 1" : "1 : " + (1 / v).toFixed(2).replace(".", ",")) }))
+  if (sh === "poly") out.push(slider({ label: tx("ui.ecken"), path: sp + ".sides", min: 3, max: 12, step: 1, live: false }))
+  if (sh !== "circle") out.push(slider({ label: tx("ui.rundung"), path: sp + ".round", min: 0, max: 1, step: 0.05, unit: "%", live: false }))
+  out.push(slider({ label: tx("ui.breite_hoehe"), path: sp + ".ratio", min: 0.25, max: 4, step: 0.05, live: false, fmt: (v) => (v >= 1 ? (+v).toFixed(2).replace(".", ",") + " : 1" : "1 : " + (1 / v).toFixed(2).replace(".", ",")) }))
   return out
 }
 // Icons statt Wörter für die HUD-Farbziele (Tooltip nennt das Element)
@@ -3288,36 +3289,36 @@ const HUD_ICONS = {
 }
 // 27a: Dock = diese Ebene, in Gruppen Objekt · Effekte · Bewegung (Licht/Hintergrund → Bühne, Looks → Ebenen-Menü). „plus“ (Ebenen) nur am Handy
 const ORDER = ["quelle", "darst", "|Effekte", "glow", "fell", "wuchs", "wind", "glitch", "scan", "|Bewegung", "pendel", "touch", "|plus", "plus"]
-const TITLES = { quelle: "Quelle", darst: "Darstellung", licht: "Licht", fell: "Fell", wuchs: "Wachstum", glow: "Glow", pendel: "Animation", touch: "Berührung", wind: "Wind", glitch: "Glitch", scan: "Scan", plus: "Ebenen (Fächern)", wuerfel: "Looks & Zufall" }
+const TITLES = { quelle: tx("ui.quelle2"), darst: tx("ui.darstellung2"), licht: tx("ui.licht2"), fell: tx("ui.fell2"), wuchs: tx("ui.wachstum2"), glow: tx("ui.glow2"), pendel: tx("ui.animation2"), touch: tx("ui.beruehrung2"), wind: tx("ui.wind2"), glitch: tx("ui.glitch2"), scan: tx("ui.scan2"), plus: tx("ui.ebenen_faechern"), wuerfel: tx("ui.looks_zufall") }
 let mod = innerWidth < 900 ? null : "wind", ctrls = []
 const dock = $("#dock")
 $$("#toolSeg svg").forEach((s) => s.setAttribute("stroke-width", "1.35")) // 27a4: 18er-Raster auf 20 px → 1,5 px wie die Effekt-Icons
 { const v = $("#vrot svg"); if (v) v.setAttribute("stroke-width", "1.35"); const r = $("#vreset svg"); if (r) r.setAttribute("stroke-width", "1.5") }
-{ const ts = $("#toolSeg"), s = document.createElement("span"); s.className = "dsep"; s.title = "Werkzeuge"; dock.append(ts, s) } // 27a2: eine Leiste – Werkzeuge vorn
+{ const ts = $("#toolSeg"), s = document.createElement("span"); s.className = "dsep"; s.title = tx("ui.werkzeuge"); dock.append(ts, s) } // 27a2: eine Leiste – Werkzeuge vorn
 ORDER.forEach((k) => {
-  if (k[0] === "|") { const s = document.createElement("span"); s.className = "dsep" + (k === "|plus" ? " dplus" : ""); s.setAttribute("role", "separator"); s.title = k.slice(1) === "plus" ? "" : k.slice(1); dock.appendChild(s); return }
+  if (k[0] === "|") { const s = document.createElement("span"); s.className = "dsep" + (k === "|plus" ? " dplus" : ""); s.setAttribute("role", "separator"); s.title = k === "|plus" ? "" : tx(k === "|Effekte" ? "ui.effekte" : "ui.bewegung"); dock.appendChild(s); return }
   const b = document.createElement("button"); b.className = "tile sh melt"; b.dataset.m = k; b.title = TITLES[k]; b.setAttribute("aria-label", TITLES[k])
   b.innerHTML = svgIcon(k) + '<span class="dot"></span>'
   let lpT = 0, lpDone = false
-  b.addEventListener("pointerdown", () => { lpDone = false; clearTimeout(lpT); if (!MOD_ON[k] || focusOn) return; lpT = setTimeout(() => { lpDone = true; const d = MOD_ON[k], v = !d.get(); d.set(v); tick(14); syncDockOn(); if (mod === k) renderPanel(); toast(`<b>${TITLES[k]}</b> ${v ? "an" : "aus"}`) }, 520) })
+  b.addEventListener("pointerdown", () => { lpDone = false; clearTimeout(lpT); if (!MOD_ON[k] || focusOn) return; lpT = setTimeout(() => { lpDone = true; const d = MOD_ON[k], v = !d.get(); d.set(v); tick(14); syncDockOn(); if (mod === k) renderPanel(); toast(`<b>${TITLES[k]}</b> ${v ? tx("ui.an") : tx("ui.aus")}`) }, 520) })
   ;["pointerup", "pointerleave", "pointercancel"].forEach((t) => b.addEventListener(t, () => clearTimeout(lpT)))
-  b.title = TITLES[k] + (MOD_ON[k] ? " · lang drücken = an/aus" : "")
+  b.title = TITLES[k] + (MOD_ON[k] ? tx("ed.x.lang_druecken_an_aus") : "")
   press(b, () => { if (lpDone) { lpDone = false; return } const M = MODULES[k]; if (M.action) return M.action(); if (mod === k && innerWidth < 900 && sheetPeek) { setPeek(false); return } if (mod === k && innerWidth < 900) { mod = null } else mod = k; renderPanel(true) })
   dock.appendChild(b)
 })
 function wireFold() { // 27b: Drahtgitter gehört zur Darstellung – eigener Schalter, „nur beim Scan“ als Option
   const on = S.hud.wire.shape !== "off"
-  return fold("wire", "DRAHTGITTER", ["hud.wire"], () => (!on ? "aus" : `${S.hud.wire.shape === "box" ? "Würfel" : "Kugel"} · ${S.hud.wire.show === "scan" ? "nur beim Scan" + (touchHas("scan") ? "" : " – Scan aus") : "immer"}`), [
-    toggleFn("Drahtgitter", () => S.hud.wire.shape !== "off", (v) => edit((p) => { const w = p.hud.wire; if (v) w.shape = w.last || "sphere"; else { if (w.shape !== "off") w.last = w.shape; w.shape = "off" } })),
+  return fold("wire", tx("ui.drahtgitter"), ["hud.wire"], () => (!on ? tx("ui.aus") : `${S.hud.wire.shape === "box" ? tx("ui.wuerfel2") : tx("ui.kugel")} · ${S.hud.wire.show === "scan" ? tx("ui.nur_beim_scan") + (touchHas("scan") ? "" : tx("ed.wire.scan_aus")) : "immer"}`), [
+    toggleFn(tx("ui.drahtgitter2"), () => S.hud.wire.shape !== "off", (v) => edit((p) => { const w = p.hud.wire; if (v) w.shape = w.last || "sphere"; else { if (w.shape !== "off") w.last = w.shape; w.shape = "off" } })),
     ...(on ? [
-      segCtl("Form", null, [["sphere", WIRE_IC.sphere, "Kugelgitter"], ["box", WIRE_IC.box, "Würfelrahmen"]], true, { get: () => S.hud.wire.shape, pick: (v) => { setP("hud.wire.shape", v); renderPanel() } }),
-      toggleFn("Nur beim Scan", () => S.hud.wire.show === "scan", (v) => setP("hud.wire.show", v ? "scan" : "always")),
-      ...(S.hud.wire.show === "scan" && !touchHas("scan") ? [note("Scan ist unter <b>Berührung</b> aus – so bleibt das Gitter unsichtbar.")] : []),
-      slider({ label: "Teilung", path: "hud.wire.div", min: 1, max: 8, step: 1 }),
-      colorCtl("Farbe", "hud.wire.color", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#3E9B5C"] }),
-      slider({ label: "Deckkraft", path: "hud.wire.opacity", min: 0.05, max: 1, step: 0.05, unit: "%" }),
-      slider({ label: "Strich", path: "hud.wire.stroke", min: 0.25, max: 4, step: 0.25 }),
-      note("Liegt um die ganze Form und dreht mit ihr, hintere Linien schwächer. Auto-Farbe = Rahmenfarbe des HUD. Geht als Vektor mit ins SVG. Je Ebene an/aus über das Gitter-Symbol auf der Ebenen-Karte."),
+      segCtl(tx("ui.form2"), null, [["sphere", WIRE_IC.sphere, tx("ui.kugelgitter")], ["box", WIRE_IC.box, tx("ui.wuerfelrahmen")]], true, { get: () => S.hud.wire.shape, pick: (v) => { setP("hud.wire.shape", v); renderPanel() } }),
+      toggleFn(tx("ui.nur_beim_scan2"), () => S.hud.wire.show === "scan", (v) => setP("hud.wire.show", v ? "scan" : "always")),
+      ...(S.hud.wire.show === "scan" && !touchHas("scan") ? [note(tx("ed.wire.scan_ist_unter_beruehrung"))] : []),
+      slider({ label: tx("ui.teilung"), path: "hud.wire.div", min: 1, max: 8, step: 1 }),
+      colorCtl(tx("ui.farbe"), "hud.wire.color", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#3E9B5C"] }),
+      slider({ label: tx("ui.deckkraft"), path: "hud.wire.opacity", min: 0.05, max: 1, step: 0.05, unit: "%" }),
+      slider({ label: tx("ui.strich"), path: "hud.wire.stroke", min: 0.25, max: 4, step: 0.25 }),
+      note(tx("ed.wire.liegt_um_die_ganze")),
     ] : []),
   ])
 }
@@ -3348,7 +3349,7 @@ const AL_ICN = {
 }
 // sp = Pfad der Text-Quelle (source bzw. forms.n.source), tp = Pfad der Lage (für „Größe“; null = Größe steht schon im Panel)
 // ---------- 22a: Schriftwahl – Liste nach Gruppen, jede Zeile in ihrer eigenen Schrift ----------
-const SYS_FONTS = [["grotesk", "Grotesk", "700 16px 'Helvetica Neue',Arial,sans-serif"], ["heavy", "Fett", "900 16px 'Arial Black',Arial,sans-serif"], ["serif", "Serif", "700 16px Georgia,serif"], ["mono", "Mono", "700 15px Menlo,monospace"]]
+const SYS_FONTS = [["grotesk", tx("ui.grotesk"), "700 16px 'Helvetica Neue',Arial,sans-serif"], ["heavy", tx("ui.fett"), "900 16px 'Arial Black',Arial,sans-serif"], ["serif", tx("ui.serif"), "700 16px Georgia,serif"], ["mono", tx("ui.mono"), "700 15px Menlo,monospace"]]
 let fpOpen = false, fpScroll = 0
 const phFace = {}
 function phPreview(id) { // Schrift für die Vorschau im Panel als CSS-Font anmelden (Regular reicht)
@@ -3360,12 +3361,12 @@ const fpName = (k) => (PH_BY_ID[k] ? PH_BY_ID[k].n : (SYS_FONTS.find((s) => s[0]
 function fontPicker(read, pick) {
   const el = document.createElement("div"); el.className = "fpick"
   const id = read() || "grotesk"
-  const groups = [["sys", "System", SYS_FONTS.map((s) => s[0])], ...PH_FONTS.groups.map(([g, n]) => [g, n, PH_FONTS.fonts.filter((f) => f.g === g).map((f) => f.id)])]
+  const groups = [["sys", tx("ui.system"), SYS_FONTS.map((s) => s[0])], ...PH_FONTS.groups.map(([g, n]) => [g, n, PH_FONTS.fonts.filter((f) => f.g === g).map((f) => f.id)])]
   const order = groups.flatMap((g) => g[2])
   el.innerHTML = `<div class="label">Schrift <span class="fpn">${order.length}</span></div>` +
     `<button class="fpCur" aria-expanded="${fpOpen}" title="Schriften zeigen"><span style="font:${fpCss(id)}">${fpName(id)}</span><i>${fpOpen ? "▴" : "▾"}</i></button>` +
     `<div class="fpList" tabindex="0"${fpOpen ? "" : " hidden"}>` + groups.map(([g, n, ids]) => `<div class="fpG">${n.toUpperCase()}</div>` +
-      ids.map((k) => `<button class="fpRow${k === id ? " on" : ""}" data-f="${k}" tabindex="-1" title="${fpName(k)}"><span style="font:${fpCss(k)}">${fpName(k)}</span>${k === "witch" ? "<small>Witch of Thebes</small>" : ""}</button>`).join("")).join("") + `</div>`
+      ids.map((k) => `<button class="fpRow${k === id ? " on" : ""}" data-f="${k}" tabindex="-1" title="${fpName(k)}"><span style="font:${fpCss(k)}">${fpName(k)}</span>${k === "witch" ? tx("ui.witch_of_thebes") : ""}</button>`).join("")).join("") + `</div>`
   const cur = $(".fpCur", el), list = $(".fpList", el)
   const warm = () => { PH_FONTS.fonts.forEach((f) => phPreview(f.id)) }
   if (PH_BY_ID[id]) phPreview(id)
@@ -3400,24 +3401,24 @@ function textSourceCtls(sp = "source", tp = "form.t") {
   el._sync()
   const pick = (k) => (v) => { edit((p) => (get(p, sp)[k] = v)); keep(); renderPanel() }
   const fonts = fontPicker(() => cur().font || "grotesk", pick("font"))
-  const cut = segCtl("Schnitt", null, [["regular", '<span style="font-weight:400">Regular</span>'], ["bold", '<span style="font-weight:700">Bold</span>'], ["italic", '<i style="font-weight:700">Kursiv</i>']], true,
+  const cut = segCtl(tx("ui.schnitt"), null, [["regular", '<span style="font-weight:400">Regular</span>'], ["bold", '<span style="font-weight:700">Bold</span>'], ["italic", '<i style="font-weight:700">Kursiv</i>']], true,
     { get: () => (cur().italic ? "italic" : cur().weight === "regular" ? "regular" : "bold"), pick: (v) => { edit((p) => { const q = get(p, sp); if (v === "italic") q.italic = !q.italic; else { q.weight = v; q.italic = false } }); keep(); renderPanel() } })
   const out = [el, fonts, cut]
   { const ph = PH_BY_ID[cur().font]
-    if (ph) { const s = ph.s, n = [s.b ? "" : "kein Bold", s.i ? "" : "Kursiv wird schräg gestellt"].filter(Boolean).join(" · "); if (n) out.push(note(n))
+    if (ph) { const s = ph.s, n = [s.b ? "" : tx("ui.kein_bold"), s.i ? "" : tx("ed.textSourceCtls.kursiv_wird_schraeg_gestellt")].filter(Boolean).join(" · "); if (n) out.push(note(n))
       const m = phMissing[cur().font]; if (m) out.push(note(`<span style="color:var(--signal)">Fehlt in dieser Schrift: ${m.replace(/[<>&]/g, "")}</span> – wird ausgelassen.`)) } }
-  if (tp) out.push(slider({ label: "Schriftgröße", path: tp + ".s", min: 0.2, max: 2.5, step: 0.02, fmt: (v) => Math.round(v * 100), unit: "%" }))
+  if (tp) out.push(slider({ label: tx("ui.schriftgroesse"), path: tp + ".s", min: 0.2, max: 2.5, step: 0.02, fmt: (v) => Math.round(v * 100), unit: "%" }))
   out.push(
-    slider({ label: "Laufweite", path: sp + ".tracking", min: -0.1, max: 0.5, step: 0.01, live: false, fmt: (v) => (Math.abs(v) < 0.001 ? "0" : (v > 0 ? "+" : "−") + Math.round(Math.abs(v) * 100)) }),
-    slider({ label: "Zeilenabstand", path: sp + ".leading", min: 0.7, max: 1.6, step: 0.05, live: false }),
-    slider({ label: "Breite", path: sp + ".width", min: 0.6, max: 1.6, step: 0.02, live: false, fmt: (v) => Math.round((v || 1) * 100), unit: "%" }),
+    slider({ label: tx("ui.laufweite"), path: sp + ".tracking", min: -0.1, max: 0.5, step: 0.01, live: false, fmt: (v) => (Math.abs(v) < 0.001 ? "0" : (v > 0 ? "+" : "−") + Math.round(Math.abs(v) * 100)) }),
+    slider({ label: tx("ui.zeilenabstand"), path: sp + ".leading", min: 0.7, max: 1.6, step: 0.05, live: false }),
+    slider({ label: tx("ui.breite"), path: sp + ".width", min: 0.6, max: 1.6, step: 0.02, live: false, fmt: (v) => Math.round((v || 1) * 100), unit: "%" }),
   )
-  if (!cur().fit) out.push(segCtl("Ausrichtung", null, [["left", AL_ICN.left, "Links"], ["center", AL_ICN.center, "Mittig"], ["right", AL_ICN.right, "Rechts"]], false, { get: () => cur().align || "center", pick: pick("align") }))
+  if (!cur().fit) out.push(segCtl(tx("ui.ausrichtung"), null, [["left", AL_ICN.left, tx("ui.links")], ["center", AL_ICN.center, tx("ui.mittig")], ["right", AL_ICN.right, tx("ui.rechts")]], false, { get: () => cur().align || "center", pick: pick("align") }))
   out.push(
-    toggle("Gleiche Breite (Plakat)", sp + ".fit", () => renderPanel()),
-    toggle("Versalien", sp + ".caps"),
-    toggle("Kerning", sp + ".kern"),
-    note("Gleiche Breite: jede Zeile wird so groß, dass alle bündig stehen. Die Phasik-Schriften stecken in der Datei und werden zu Pfaden – nichts wird nachgeladen, im Export landet nur die Form."))
+    toggle(tx("ui.gleiche_breite_plakat"), sp + ".fit", () => renderPanel()),
+    toggle(tx("ui.versalien"), sp + ".caps"),
+    toggle(tx("ui.kerning"), sp + ".kern"),
+    note(tx("ed.textSourceCtls.gleiche_breite_jede_zeile")))
   return out
 }
 function pickSource(v) {
@@ -3433,7 +3434,7 @@ function pickSource(v) {
   } else if (v === "svg") {
     if (S.source.type === "svg") return
     const last = lastSvg
-    edit((p) => (p.source = last ? clone(last) : { type: "svg", builtin: "as-logo", name: "AS-Logo", mode: "all" }))
+    edit((p) => (p.source = last ? clone(last) : { type: "svg", builtin: "as-logo", name: tx("ui.as_logo"), mode: "all" }))
   } else edit((p) => (p.source = { type: "primitive", shape: v }))
   renderPanel()
 }
@@ -3449,12 +3450,12 @@ function setFocus(b, quiet) {
   $$(".ppin").forEach((x) => { x.classList.toggle("on", focusOn); x.setAttribute("aria-pressed", focusOn) })
   if (focusOn) setPeek(false)
   tick(focusOn ? 12 : 8)
-  if (!quiet) toast(focusOn ? `<b>Fokus</b> · nur ${MODULES[mod].title.toLowerCase()} – Pin lösen zum Wechseln` : "Fokus gelöst")
+  if (!quiet) toast(focusOn ? tx("ed.setFocus.fokus_nur_pin_loesen", { v: MODULES[mod].title.toLowerCase() }) : tx("ui.fokus_geloest"))
 }
 const focusBlock = (e) => {
   if (!focusOn) return
   e.stopPropagation(); e.preventDefault(); tick(6)
-  toast(`<b>Fokus</b> ist an`, () => setFocus(false), "Lösen")
+  toast(tx("ui.fokus_ist_an"), () => setFocus(false), tx("ui.loesen"))
 }
 ;["#dockW", "#toolW", "#stampSeg", "#glAnchorSeg", "#lstack", "#mixer"].forEach((q) => { const el = $(q); if (el) { el.addEventListener("pointerdown", focusBlock, true); el.addEventListener("click", focusBlock, true) } })
 // ---------- Handy: Panel als Sheet ----------
@@ -3541,12 +3542,12 @@ function syncUI() {
   const emp = isEmptyL(S.layer)
   $("#layerCard").classList.toggle("empty", emp)
   document.body.classList.toggle("lempty", emp)
-  $("#emptyHintT").textContent = S.layers.length > 1 ? `EBENE ${S.layer + 1} IST LEER` : "LEERE EBENE"
-  if ($("#layerName").contentEditable !== "true") $("#layerName").textContent = S.layers[S.layer].name ? S.layers[S.layer].name.toUpperCase() : emp ? "LEER" : name
-  let meta = s.type === "text" ? "Text" : "Grundform"
-  if (s.type === "svg") meta = s.builtin ? "SVG · eingebaut" : s.inline ? `SVG · ${fmtKB(s.inline.length)} · eingebettet` : `SVG · ${fmtKB(s.link ? s.link.size : 0)} · verknüpft`
-  if (missingLink) meta = "Verknüpfung fehlt"
-  if (emp) meta = "Noch kein Objekt"
+  $("#emptyHintT").textContent = S.layers.length > 1 ? tx("ed.syncUI.ebene_ist_leer", { v: S.layer + 1 }) : tx("ui.leere_ebene")
+  if ($("#layerName").contentEditable !== "true") $("#layerName").textContent = S.layers[S.layer].name ? S.layers[S.layer].name.toUpperCase() : emp ? tx("ui.leer") : name
+  let meta = s.type === "text" ? tx("ui.text") : tx("ui.grundform")
+  if (s.type === "svg") meta = s.builtin ? "SVG · eingebaut" : s.inline ? `SVG · ${fmtKB(s.inline.length)} · eingebettet` : tx("ed.syncUI.svg_verknuepft", { v: fmtKB(s.link ? s.link.size : 0) })
+  if (missingLink) meta = tx("ui.verknuepfung_fehlt")
+  if (emp) meta = tx("ui.noch_kein_objekt")
   $("#layerMeta").textContent = meta
   $("#layerCard").classList.toggle("missing", !!missingLink)
   if (!formsDragging) renderFormRows()
@@ -3555,12 +3556,12 @@ function syncUI() {
   if (stSig !== lastStSig) { lastStSig = stSig; renderStack() }
   // Ausgabe-Leiste
   const narrow = innerWidth < 900 // 11a: am Handy kurze Beschriftung, damit die Leiste ohne Scrollen passt
-  $("#aspectBtn").textContent = narrow ? (FMT_BY_ID[S.output.format] ? FMT_BY_ID[S.output.format][1] : `${S.output.w}×${S.output.h}`) : "Ausgabe " + fmtName(S.output) // 11d: am Handy nur der Name
+  $("#aspectBtn").textContent = narrow ? (FMT_BY_ID[S.output.format] ? FMT_BY_ID[S.output.format][1] : `${S.output.w}×${S.output.h}`) : tx("ed.syncUI.ausgabe") + fmtName(S.output) // 11d: am Handy nur der Name
   $("#bgMeta").textContent = stageMeta()
   const bp = $("#bgPrev"); bp.style.background = bgCss(S.background); bp.classList.toggle("off", !S.background.enabled)
   $("#bgEye").innerHTML = S.background.enabled ? EYE_ON : EYE_OFF; $("#bgCard").classList.toggle("on", mod === "hgrund")
   const cz = Math.round(S.camera.zoom * 100), moved = S.camera.x || S.camera.y
-  $("#cropBtn").textContent = narrow ? `${cz} %${moved ? " ·⇄" : ""}` : `Ausschnitt ${cz} %${moved ? " · versetzt" : ""}`
+  $("#cropBtn").textContent = narrow ? `${cz} %${moved ? " ·⇄" : ""}` : tx("ed.syncUI.ausschnitt", { cz: cz, v: moved ? " · versetzt" : "" })
   $("#cropBtn").classList.toggle("dimmed", cz === 100 && !moved)
   $("#bgSw").classList.toggle("on", S.background.enabled)
   $$("#bgSwatches .swatch[data-v]").forEach((b) => b.classList.toggle("on", S.background.enabled && b.dataset.v === S.background.color))
@@ -3582,18 +3583,18 @@ function updateFrame() {
   const on = frameOn
   $("#frame").classList.toggle("on", on); $("#frameBtn").classList.toggle("on", on); $("#frame").classList.toggle("lines", UIST.frameMode === "lines")
   $("#frame").style.setProperty("--fop", UIST.frameOpacity)
-  { const fl = $("#frameLbl"); if (fl) fl.textContent = on ? (UIST.frameMode === "lines" ? "Rahmen: Linien" : "Rahmen: Umfeld") : "Rahmen aus" } // 27a3
-  const ob = $("#frameOpBtn"); ob.title = "Rahmen-Optionen · " + (on ? (UIST.frameMode === "lines" ? "Rahmen: Linien" : "Rahmen: Umfeld") : "Rahmen aus") + (UIST.guides === false ? " · ohne Griffe" : ""); ob.classList.toggle("dimmed", !on && UIST.guides !== false)
-  const vf = $("#visFrame"); if (vf) vf.textContent = on ? "Rahmen aus" : "Rahmen an"
+  { const fl = $("#frameLbl"); if (fl) fl.textContent = on ? (UIST.frameMode === "lines" ? tx("ui.rahmen_linien") : tx("ui.rahmen_umfeld")) : tx("ui.rahmen_aus") } // 27a3
+  const ob = $("#frameOpBtn"); ob.title = tx("ed.updateFrame.rahmen_optionen") + (on ? (UIST.frameMode === "lines" ? tx("ui.rahmen_linien") : tx("ui.rahmen_umfeld")) : tx("ui.rahmen_aus")) + (UIST.guides === false ? tx("ed.updateFrame.ohne_griffe") : ""); ob.classList.toggle("dimmed", !on && UIST.guides !== false)
+  const vf = $("#visFrame"); if (vf) vf.textContent = on ? tx("ui.rahmen_aus") : tx("ui.rahmen_an")
 }
 // 23a: Griffe & Hilfslinien – sichtbarer Schalter (statt nur Taste G im Ansicht-Menü)
 function syncGuideBtn() {
   const b = $("#guideBtn"); if (!b) return
   const on = UIST.guides !== false
   b.classList.toggle("off", !on); b.setAttribute("aria-pressed", String(!on))
-  b.innerHTML = (on ? EYE_ON : EYE_OFF) + `<span class="gl">${on ? "Griffe" : "Griffe aus"}</span><kbd>G</kbd>`
+  b.innerHTML = (on ? EYE_ON : EYE_OFF) + `<span class="gl">${on ? tx("ui.griffe") : tx("ui.griffe_aus")}</span><kbd>G</kbd>`
 }
-function toggleGuides() { UIST.guides = UIST.guides === false; uiChanged(); tick(8); toast(UIST.guides ? "Griffe & Hilfslinien <b>an</b> · G" : "Griffe & Hilfslinien <b>aus</b> – nur zum Arbeiten, Export bleibt gleich · G") }
+function toggleGuides() { UIST.guides = UIST.guides === false; uiChanged(); tick(8); toast(UIST.guides ? tx("ed.toggleGuides.griffe_hilfslinien_an_g") : tx("ed.toggleGuides.griffe_hilfslinien_aus_nur")) }
 function guideRow() {
   const el = document.createElement("div"); el.className = "row"
   el.innerHTML = `<span class="grow">Griffe zeigen <span class="gtag">G</span></span><button class="sw sh fr" role="switch" aria-label="Griffe auf der Bühne"></button>`
@@ -3614,8 +3615,8 @@ function uiChanged() {
 }
 // 11d: am Handy öffnet der Rahmen-Knopf das Ansicht-Menü (Rahmen an/aus, Deckkraft, Griffe) – die Textzeile dafür passt dort nicht in die Leiste
 function cycleFrame() {
-  if (!frameOn) { UIST.frameMode = "dim"; setFrame(true); toast("Rahmen · <b>Umfeld zurückgenommen</b> – F = nur Linien") }
-  else if (UIST.frameMode !== "lines") { UIST.frameMode = "lines"; saveUI(); updateFrame(); frameCtls.forEach((c) => c._sync && c._sync()); toast("Rahmen · <b>nur Linien</b> – F = aus") }
+  if (!frameOn) { UIST.frameMode = "dim"; setFrame(true); toast(tx("ed.cycleFrame.rahmen_umfeld_zurueckgenommen_f")) }
+  else if (UIST.frameMode !== "lines") { UIST.frameMode = "lines"; saveUI(); updateFrame(); frameCtls.forEach((c) => c._sync && c._sync()); toast(tx("ed.cycleFrame.rahmen_nur_linien_f")) }
   else { setFrame(false) }
 }
 press($("#guideBtn"), () => toggleGuides())
@@ -3629,13 +3630,13 @@ let frameCtls = []
 ;(() => {
   const box = $("#framePopBox")
   frameCtls = [
-    sectionHead("ANSICHT"),
-    toggle("Rahmen zeigen", "ui.frame"),
-    segCtl("Rahmen", "ui.frameMode", [["dim", "Umfeld zurück", "Außerhalb des Rahmens abgedunkelt (dunkel) bzw. aufgehellt (hell)"], ["lines", "Nur Linien", "Nur Linien und Ecken"]], true),
-    slider({ label: "Deckkraft", path: "ui.frameOpacity", min: 0.2, max: 1, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
-    toggle("Hintergrund über den Rahmen hinaus", "ui.infinite"),
-    toggle("Griffe & Hilfslinien", "ui.guides"),
-    note("Nur was du beim Arbeiten siehst – ändert weder Szene noch Export. <b>F</b> schaltet durch: Umfeld zurück → nur Linien → aus. <b>G</b> = Griffe. Effekte an/aus: Schalter im Panel oder Dock-Kachel lang drücken."),
+    sectionHead(tx("ui.ansicht")),
+    toggle(tx("ui.rahmen_zeigen"), "ui.frame"),
+    segCtl(tx("ui.rahmen"), "ui.frameMode", [["dim", tx("ui.umfeld_zurueck"), tx("ed.x.ausserhalb_des_rahmens_abgedunkelt")], ["lines", tx("ui.nur_linien"), tx("ed.x.nur_linien_und_ecken")]], true),
+    slider({ label: tx("ui.deckkraft"), path: "ui.frameOpacity", min: 0.2, max: 1, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
+    toggle(tx("ed.x.hintergrund_ueber_den_rahmen"), "ui.infinite"),
+    toggle(tx("ui.griffe_hilfslinien"), "ui.guides"),
+    note(tx("ed.x.nur_was_du_beim")),
   ]
   frameCtls.forEach((c) => box.appendChild(c))
 })()
@@ -3644,7 +3645,7 @@ $("#visFrame").addEventListener("click", (e) => { e.stopPropagation(); setFrame(
 $("#frameOpBtn").addEventListener("click", (e) => { e.stopPropagation(); $("#bgPop").classList.remove("open"); $("#framePop").classList.toggle("open") })
 
 // ---------- Ausgabe & Hintergrund ----------
-$("#cropBtn").addEventListener("click", () => { if (S.camera.zoom !== 1 || S.camera.x || S.camera.y) { resetView(); toast("Ausschnitt zurückgesetzt") } })
+$("#cropBtn").addEventListener("click", () => { if (S.camera.zoom !== 1 || S.camera.x || S.camera.y) { resetView(); toast(tx("ui.ausschnitt_zurueckgesetzt")) } })
 function setFormat(id, w, h) {
   tick(8)
   edit((p) => { Object.assign(p.output, { format: id, w, h, aspect: ratioLabel(w, h) }) })
@@ -3654,7 +3655,7 @@ function fmtFold() { // 27a: Format als Abschnitt der Bühne – gleiche Chips w
   const w = document.createElement("div"); w.className = "fmtIn"
   const draw = () => { const box = $("#fmtBox"), keep = box.innerHTML; renderFmt(); w.innerHTML = ""; while (box.firstChild) w.appendChild(box.firstChild); box.innerHTML = keep }
   draw(); w.addEventListener("click", (e) => { if (e.target.closest(".fchip")) setTimeout(() => { if (mod === "hgrund") renderPanel() }, 0) })
-  const f = fold("format", "FORMAT", ["output"], () => fmtName(S.output), [w]); f.classList.add("keepOn"); return f
+  const f = fold("format", tx("ui.format"), ["output"], () => fmtName(S.output), [w]); f.classList.add("keepOn"); return f
 }
 function renderFmt() {
   const box = $("#fmtBox"), o = S.output
@@ -3668,7 +3669,7 @@ function renderFmt() {
     e.stopPropagation()
     if (e.key !== "Enter") return
     const fc = inp.closest(".fcustom"), w = Math.round(+$("input", fc).value), h = Math.round(+$$("input", fc)[1].value)
-    if (w >= 16 && h >= 16 && w <= 8000 && h <= 8000) setFormat("custom", w, h); else toast("Breite und Höhe zwischen <b>16</b> und <b>8000</b> px")
+    if (w >= 16 && h >= 16 && w <= 8000 && h <= 8000) setFormat("custom", w, h); else toast(tx("ed.renderFmt.breite_und_hoehe_zwischen"))
   }))
 }
 $("#aspectBtn").addEventListener("click", (e) => { e.stopPropagation(); $("#bgPop").classList.remove("open"); $("#framePop").classList.remove("open"); renderFmt(); $("#fmtPop").classList.toggle("open") })
@@ -3677,9 +3678,9 @@ $("#aspectBtn").addEventListener("click", (e) => { e.stopPropagation(); $("#bgPo
   b.addEventListener("click", () => { tick(8); edit((p) => { p.background.enabled = true; p.background.color = c }) })
   $("#bgSwatches").appendChild(b)
 })
-function stageMeta() { return [FMT_BY_ID[S.output.format] ? FMT_BY_ID[S.output.format][1] : `${S.output.w}×${S.output.h}`, S.background.enabled ? bgName(S.background) : "transparent", S.room.on && "Raum", S.light.enabled && "Licht"].filter(Boolean).join(" · ") } // 27a
+function stageMeta() { return [FMT_BY_ID[S.output.format] ? FMT_BY_ID[S.output.format][1] : `${S.output.w}×${S.output.h}`, S.background.enabled ? bgName(S.background) : "transparent", S.room.on && tx("ui.raum2"), S.light.enabled && tx("ui.licht2")].filter(Boolean).join(" · ") } // 27a
 function openBg() { tick(8); $("#framePop").classList.remove("open"); $("#fmtPop").classList.remove("open"); if (mod === "hgrund" && !sheetPeek) closePanel(); else { mod = "hgrund"; renderPanel(true) } syncUI() }
-$("#bgCard").addEventListener("click", (e) => { if (e.target.closest("#bgEye")) { e.stopPropagation(); tick(8); edit((p) => (p.background.enabled = !p.background.enabled)); toast(S.background.enabled ? "Hintergrund <b>an</b> – wird exportiert" : "Hintergrund <b>aus</b> – Export transparent"); if (mod === "hgrund") renderPanel(); return } openBg() })
+$("#bgCard").addEventListener("click", (e) => { if (e.target.closest("#bgEye")) { e.stopPropagation(); tick(8); edit((p) => (p.background.enabled = !p.background.enabled)); toast(S.background.enabled ? tx("ed.x.hintergrund_an_wird_exportiert") : tx("ed.x.hintergrund_aus_export_transparent")); if (mod === "hgrund") renderPanel(); return } openBg() })
 $("#bgSw").addEventListener("click", () => { tick(8); edit((p) => (p.background.enabled = !p.background.enabled)) })
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest("#bgPop,#bgBtn")) $("#bgPop").classList.remove("open")
@@ -3734,11 +3735,11 @@ try { theme = localStorage.getItem(LS + "-theme") || (matchMedia("(prefers-color
 function setTheme(t) { theme = t; document.body.classList.toggle("dark", t === "dark"); try { localStorage.setItem(LS + "-theme", t) } catch (e) {} apply(); drawMini() }
 seg($("#themeSeg"), theme, (v) => setTheme(v))
 $("#projName").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); e.target.blur() } })
-$("#projName").addEventListener("blur", (e) => { const n = e.target.textContent.trim() || "Unbenannt"; edit((p) => (p.meta.name = n.slice(0, 40))) })
+$("#projName").addEventListener("blur", (e) => { const n = e.target.textContent.trim() || tx("ui.unbenannt"); edit((p) => (p.meta.name = n.slice(0, 40))) })
 
 // ---------- Formen der Ebene: Auswahl, Anordnen, Kombinieren ----------
 let selForm = 0, arrT0 = null, arrWheelT = 0
-const OPS = { union: ["∪", "Vereinen"], subtract: ["−", "Abziehen"], intersect: ["∩", "Schneiden"], diff: ["⊕", "Differenz"] }
+const OPS = { union: ["∪", tx("ui.vereinen")], subtract: ["−", tx("ui.abziehen")], intersect: ["∩", tx("ui.schneiden")], diff: ["⊕", tx("ui.differenz")] }
 const formCount = () => 1 + S.forms.length
 const getT = (p, i) => (i === 0 ? p.form.t : p.forms[i - 1].t)
 const r3 = (n) => Math.round(n * 1000) / 1000
@@ -3751,10 +3752,10 @@ function renderFormRows() {
   for (let i = 0; i < formCount(); i++) {
     const op = i === 0 ? "" : OPS[S.forms[i - 1].op][0], on = tool === "arrange" && i === selForm
     const hid = formHidden(i)
-    h += `<div class="frow sh${on ? " on" : ""}${hid ? " hid" : ""}" data-i="${i}" role="button" tabindex="0" title="${i === 0 ? "Basis" : OPS[S.forms[i - 1].op][1]}"><span class="op">${op || "●"}</span><span class="fn">${escX(formLabel(i))}</span><span class="ft">${i === 0 ? "Basis" : OPS[S.forms[i - 1].op][1]}</span>` +
-      (one ? "" : `<span class="fx"><button class="feye" aria-label="${hid ? "Einblenden" : "Ausblenden"}" title="${hid ? "Einblenden" : "Ausblenden"}">${(hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="Form entfernen" title="Form entfernen"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>`) + `</div>`
+    h += `<div class="frow sh${on ? " on" : ""}${hid ? " hid" : ""}" data-i="${i}" role="button" tabindex="0" title="${i === 0 ? tx("ui.basis") : OPS[S.forms[i - 1].op][1]}"><span class="op">${op || "●"}</span><span class="fn">${escX(formLabel(i))}</span><span class="ft">${i === 0 ? tx("ui.basis") : OPS[S.forms[i - 1].op][1]}</span>` +
+      (one ? "" : `<span class="fx"><button class="feye" aria-label="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}" title="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="Form entfernen" title="Form entfernen"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>`) + `</div>`
   }
-  if (formCount() < 6) h += `<button class="frow add" id="addForm"><span class="op">+</span><span class="fn">Form hinzufügen</span></button><div class="fmenu" id="formMenu">${[["sphere", "Kugel"], ["cube", "Würfel"], ["torus", "Torus"], ["flat", "Flache Form"], ["text", "Text"], ["svg", "SVG laden …"]].map(([k, n]) => `<button class="sh" data-k="${k}" title="${n}" aria-label="${n}">${SHAPE_ICONS[k]}</button>`).join("")}</div>`
+  if (formCount() < 6) h += `<button class="frow add" id="addForm"><span class="op">+</span><span class="fn">Form hinzufügen</span></button><div class="fmenu" id="formMenu">${[["sphere", tx("ui.kugel")], ["cube", tx("ui.wuerfel2")], ["torus", tx("ui.torus2")], ["flat", tx("ui.flache_form")], ["text", tx("ui.text")], ["svg", "SVG laden …"]].map(([k, n]) => `<button class="sh" data-k="${k}" title="${n}" aria-label="${n}">${SHAPE_ICONS[k]}</button>`).join("")}</div>`
   box.innerHTML = one && tool !== "arrange" ? h.replace(/<div class="frow sh[^"]*" data-i="0"[\s\S]*?<\/div>/, "") : h
   $$(".frow[data-i]", box).forEach((b) => {
     const i = +b.dataset.i
@@ -3770,12 +3771,12 @@ function renderFormRows() {
 const formHidden = (i) => (i === 0 ? !!S.form.hidden : !!S.forms[i - 1].hidden)
 function toggleFormVis(i) {
   const visible = formCount() - [...Array(formCount()).keys()].filter(formHidden).length
-  if (!formHidden(i) && visible <= 1) return toast("Eine Form bleibt sichtbar – sonst wäre die Ebene leer")
+  if (!formHidden(i) && visible <= 1) return toast(tx("ed.toggleFormVis.eine_form_bleibt_sichtbar"))
   tick(8); edit((p) => { if (i === 0) p.form.hidden = !p.form.hidden; else p.forms[i - 1].hidden = !p.forms[i - 1].hidden })
   renderFormRows(); renderPanel(); renderMixer()
 }
 function removeForm(i) {
-  if (formCount() < 2) return toast("Die einzige Form löschst du mit der Ebene")
+  if (formCount() < 2) return toast(tx("ed.removeForm.die_einzige_form_loeschst"))
   tick(10)
   const name = formLabel(i)
   edit((p) => {
@@ -3784,13 +3785,13 @@ function removeForm(i) {
     if (p.form.hidden && p.forms.every((f) => f.hidden)) p.form.hidden = false // eine Form bleibt immer sichtbar
   })
   selForm = 0; refreshCustomShape(); renderFormRows(); renderPanel(); renderMixer(); syncUI()
-  toast(`<b>${escX(name)}</b> entfernt` + (i === 0 ? " – nächste Form ist jetzt Basis" : ""), () => undo(-1))
+  toast(`<b>${escX(name)}</b> entfernt` + (i === 0 ? tx("ed.removeForm.naechste_form_ist_jetzt") : ""), () => undo(-1))
 }
 function addForm(k) {
   if (k === "svg") { pendingFormSvg = Date.now(); $("#fileIn").click(); return }
   const n = S.forms.length, txt = k === "text", flat = k === "flat"
   edit((p) => p.forms.push({ source: txt ? clone(lastText || TEXT_DEF) : flat ? clone(lastFlat || FLAT_DEF) : { type: "primitive", shape: k }, op: "union", t: { ...clone(DEFAULT.form.t), x: 0.9 - n * 0.3, y: 0.35 - n * 0.25, s: 0.6 } }))
-  selForm = n + 1; setTool("arrange"); toast(`<b>${txt ? "Text" : flat ? "Flache Form" : NAMES[k]}</b> hinzugefügt – ziehen zum Verschieben, unter „Form“ die Operation wählen`)
+  selForm = n + 1; setTool("arrange"); toast(tx("ed.addForm.hinzugefuegt_ziehen_zum_verschieben", { v: txt ? tx("ui.text") : flat ? tx("ui.flache_form") : NAMES[k] }))
 }
 let pendingFormSvg = false
 function arrangeEvent(kind, fi, v) {
@@ -3811,7 +3812,7 @@ function arrangeEvent(kind, fi, v) {
   const fb = $("#formBox")
   const center = () => { const r = fb.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } }
   const start = (el, kind) => el.addEventListener("pointerdown", (e) => {
-    if (isLocked()) return toast("Ebene ist <b>gesperrt</b>")
+    if (isLocked()) return toast(tx("ui.ebene_ist_gesperrt"))
     e.stopPropagation(); e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add("on"); tick(6)
     const i = Math.min(selForm, formCount() - 1), t0 = clone(getT(S, i)), c = center()
     const d0 = Math.max(8, Math.hypot(e.clientX - c.x, e.clientY - c.y)), a0 = Math.atan2(e.clientY - c.y, e.clientX - c.x)
@@ -3825,7 +3826,7 @@ function arrangeEvent(kind, fi, v) {
         const d0 = kind === "sx" ? e.clientX - c.x : e.clientY - c.y, d1 = kind === "sx" ? ev.clientX - c.x : ev.clientY - c.y
         const a = Math.max(0.02, (d1 * Math.sign(d0 || 1)) / Math.max(8, Math.abs(d0)))
         const v = Math.round(Math.max(0.1, Math.min(4, (t0[kind] ?? 1) * a)) * 100) / 100
-        edit((p) => { getT(p, i)[kind] = v }, { live: true }); info.textContent = (kind === "sx" ? "Breite " : "Höhe ") + Math.round(v * 100) + " %"; syncUI(); return
+        edit((p) => { getT(p, i)[kind] = v }, { live: true }); info.textContent = (kind === "sx" ? tx("ed.mv.breite") : tx("ed.mv.hoehe")) + Math.round(v * 100) + " %"; syncUI(); return
       }
       if (kind === "tilt") {
         // Kipp-Knopf wie ein Kugelkopf: waagerecht ziehen dreht um Y, senkrecht um X (0,5° je Pixel)
@@ -3837,7 +3838,7 @@ function arrangeEvent(kind, fi, v) {
       if (kind === "scale") { const k = Math.hypot(ev.clientX - c.x, ev.clientY - c.y) / d0; edit((p) => { getT(p, i).s = Math.round(Math.max(0.2, Math.min(2.5, t0.s * k)) * 100) / 100 }, { live: true }) }
       else { let da = ((Math.atan2(ev.clientY - c.y, ev.clientX - c.x) - a0) * 180) / Math.PI; if (ev.shiftKey) da = Math.round(da / 15) * 15
         edit((p) => { getT(p, i).rz = Math.round((((t0.rz || 0) - da + 540) % 360) - 180) }, { live: true }); info.textContent = `Z ${getT(S, i).rz}°` }
-      if (kind === "scale") info.textContent = "Größe " + Math.round(getT(S, i).s * 100) + " %"
+      if (kind === "scale") info.textContent = tx("ed.mv.groesse") + Math.round(getT(S, i).s * 100) + " %"
       syncUI()
     }
     const up = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); el.classList.remove("on"); fb.classList.remove("drag"); formsDragging = false; apply(); commitHistory(); syncUI(); tick(8) }
@@ -3866,14 +3867,14 @@ function savePaint(url) { const box = engine && engine.paintBoxGet(); edit((p) =
 const PCH = { dens: 0, size: 1, color: 2, furLen: 3, furThick: 4, furCol: 5, relief: 6, comb: 7 }
 const PCH_MODES = {
   // 16c: Fell – „Hinmalen“ nur, wenn das Fell nur dort wachsen soll, wo gemalt ist
-  get furLen() { return S.paint && S.paint.furOnly ? [["here", "here", "Fell hinmalen"], ["paint", "longer", "Länger"], ["shrink", "shorter", "Kürzer"], ["erase", "rub", "Wegnehmen"]] : [["paint", "longer", "Länger"], ["shrink", "shorter", "Kürzer (bis kahl)"], ["erase", "reset", "Zurücksetzen"]] },
-  relief: [["paint", "inflate", "Aufblasen"], ["shrink", "dent", "Eindrücken"], ["smooth", "smooth", "Glätten"], ["erase", "reset", "Zurücksetzen"]],
-  furThick: [["paint", "grow", "Dicker"], ["shrink", "shrink", "Dünner"], ["erase", "reset", "Zurücksetzen"]],
-  furCol: [["paint", "color", "Fellfarbe auftragen"], ["erase", "rub", "Fellfarbe wegnehmen"]],
-  comb: [["paint", "comb", "Kämmen – Haare folgen dem Strich"], ["erase", "reset", "Zurücksetzen – Haare wachsen wieder normal"]],
-  dens: [["paint", "thin", "Ausdünnen"], ["erase", "back", "Zurückholen"]],
-  size: [["paint", "grow", "Größer"], ["shrink", "shrink", "Kleiner"], ["erase", "reset", "Zurücksetzen"]],
-  color: [["paint", "color", "Farbe auftragen"], ["erase", "rub", "Farbe wegnehmen"]],
+  get furLen() { return S.paint && S.paint.furOnly ? [["here", "here", tx("ui.fell_hinmalen")], ["paint", "longer", tx("ui.laenger")], ["shrink", "shorter", tx("ui.kuerzer")], ["erase", "rub", tx("ui.wegnehmen")]] : [["paint", "longer", tx("ui.laenger")], ["shrink", "shorter", tx("ui.kuerzer_bis_kahl")], ["erase", "reset", tx("ui.zuruecksetzen")]] },
+  relief: [["paint", "inflate", tx("ui.aufblasen")], ["shrink", "dent", tx("ui.eindruecken")], ["smooth", "smooth", tx("ui.glaetten")], ["erase", "reset", tx("ui.zuruecksetzen")]],
+  furThick: [["paint", "grow", tx("ui.dicker")], ["shrink", "shrink", tx("ui.duenner")], ["erase", "reset", tx("ui.zuruecksetzen")]],
+  furCol: [["paint", "color", tx("ui.fellfarbe_auftragen")], ["erase", "rub", tx("ui.fellfarbe_wegnehmen")]],
+  comb: [["paint", "comb", tx("ed.x.kaemmen_haare_folgen_dem")], ["erase", "reset", tx("ed.x.zuruecksetzen_haare_wachsen_wieder")]],
+  dens: [["paint", "thin", tx("ui.ausduennen")], ["erase", "back", tx("ui.zurueckholen")]],
+  size: [["paint", "grow", tx("ui.groesser")], ["shrink", "shrink", tx("ui.kleiner")], ["erase", "reset", tx("ui.zuruecksetzen")]],
+  color: [["paint", "color", tx("ui.farbe_auftragen")], ["erase", "rub", tx("ui.farbe_wegnehmen")]],
 }
 // 16a: Pinsel – Größe am Handy nie zu klein, Ring folgt dem Zeiger
 let lastBrushR
@@ -3887,9 +3888,9 @@ function syncBrush() {
   lastBrushR = b.r
   const ring = $("#brushRing"); if (ring) { ring.style.width = ring.style.height = b.r * 2 + "px"; ring.classList.toggle("erase", b.mode === "erase"); ring.style.borderColor = b.mode === "erase" ? "" : b.chan === "color" ? pc : b.chan === "furCol" ? fc : "" }
 }
-const HINTS = { paint: "Malen auf der Form · [ ] Pinselgröße · X Ausdünnen/Zurückholen · Alt+Ziehen dreht", rotate: "Ziehen dreht die Ansicht · Mausrad zoomt · Leertaste verschiebt · K Standbild", shape: "Ziehen verformt · Pinch staucht/dehnt · Mausrad zoomt · D = Ansicht", arrange: "Form antippen · ziehen verschiebt · Ecken skalieren · Kanten strecken · ◯ dreht · ◉ kippt (⇧ = 15°) · D = Ansicht" }
+const HINTS = { paint: tx("ed.x.malen_auf_der_form"), rotate: tx("ed.x.ziehen_dreht_die_ansicht"), shape: tx("ed.x.ziehen_verformt_pinch_staucht"), arrange: tx("ed.x.form_antippen_ziehen_verschiebt") }
 // Hinweis bricht zwischen den Teilen um (nie mitten im Teil); Platz = bis kurz vor den Werkzeug-Schalter
-function setHint(t) { $("#hint").innerHTML = t.split(" · ").map((x) => `<span>${x}</span>`).join(" · ") + ' · <button id="keysBtn" title="Navigation & Tastenkürzel (?)">? Kürzel</button>'; placeTool() }
+function setHint(t) { $("#hint").innerHTML = t.split(" · ").map((x) => `<span>${x}</span>`).join(" · ") + tx("ed.setHint.kuerzel"); placeTool() }
 // Übersicht Navigation & Tastenkürzel (später Teil der How-to-Seite) + Notausgang fürs Scrollrad
 function toggleKeys(on) { const k = $("#keys"); if (on === undefined) on = !k.classList.contains("open"); k.classList.toggle("open", on); if (on) requestAnimationFrame(() => $("#wheelSeg")._place && $("#wheelSeg")._place()) }
 $("#hint").addEventListener("click", (e) => { if (e.target.closest("#keysBtn")) { tick(8); toggleKeys(true) } })
@@ -3899,7 +3900,7 @@ let toolPrevMod = null // 12a: Panel, das vor Anordnen/Verformen offen war
 function setTool(t, quiet) {
   if (mod !== "formen" && mod !== "anord" && mod !== "malen") toolPrevMod = mod
   tool = t === "shape" || t === "arrange" || t === "paint" ? t : "rotate"
-  if (tool !== "rotate" && isLocked()) { toast("Ebene ist <b>gesperrt</b> – nur drehen"); tool = "rotate" }
+  if (tool !== "rotate" && isLocked()) { toast(tx("ed.setTool.ebene_ist_gesperrt_nur")); tool = "rotate" }
   if (engine) engine.setTool(tool)
   $("#toolSeg")._set(tool); { const vr = $("#vrot"); if (vr) vr.classList.toggle("on", tool === "rotate") } stage.classList.toggle("shape", tool === "shape"); stage.classList.toggle("arrange", tool === "arrange"); stage.classList.toggle("paint", tool === "paint"); setHint(HINTS[tool])
   if (tool !== "paint") $("#brushRing").classList.remove("on", "ghost", "pv")
@@ -3950,7 +3951,7 @@ $("#vrot").addEventListener("click", (e) => { e.stopPropagation(); setTool("rota
     if (!isPhone() && k && !focusOn && before === tool && tool === b.dataset.v) { setTool("rotate"); return } // 27a2
     if (!isPhone() || !k || focusOn || tool !== b.dataset.v) return
     if (before === tool) { if (mod === k && !sheetPeek) setPeek(true); else { mod = k; renderPanel(true) } tick(6) }
-    else if (!sessionStorageGet("tool-hint")) { sessionStorageSet("tool-hint", 1); toast("Nochmal antippen öffnet die <b>Einstellungen</b> des Werkzeugs") }
+    else if (!sessionStorageGet("tool-hint")) { sessionStorageSet("tool-hint", 1); toast(tx("ed.x.nochmal_antippen_oeffnet_die")) }
   }))
 })()
 function placeTool() {
@@ -3997,12 +3998,12 @@ addEventListener("resize", () => { if (!isPhone()) setPeek(false); placeTool(); 
 // ---------- Kamera ----------
 let camView = "front", camFree = false, pickView = null
 // Ansicht frei gedreht: Name zeigt „Frei“, keine Würfelfläche mehr aktiv
-function setCamFree() { if (camFree) return; camFree = true; $("#vname").textContent = "Frei"; $("#vname").classList.add("free"); $$("#vcube .vf").forEach((f) => f.classList.remove("on")); syncVReset() }
+function setCamFree() { if (camFree) return; camFree = true; $("#vname").textContent = tx("ui.frei"); $("#vname").classList.add("free"); $$("#vcube .vf").forEach((f) => f.classList.remove("on")); syncVReset() }
 // Reset-Knopf nur kräftig, wenn es etwas zurückzusetzen gibt
 function syncVReset() { const b = $("#vreset"); if (b) b.classList.toggle("idle", !camFree && camView === "front" && S.camera.zoom === 1 && !S.camera.x && !S.camera.y) }
 function resetHome() { setCrop({ zoom: 1, panX: 0, panY: 0 }, true); pickView ? pickView("front") : ALL.setView("front"); syncVReset() }
 // Ansichtswürfel
-const VNAMES = { front: "Vorn", back: "Hinten", side: "Rechts", left: "Links", top: "Oben", bottom: "Unten" }
+const VNAMES = { front: tx("ui.vorn"), back: tx("ui.hinten"), side: tx("ui.rechts"), left: tx("ui.links"), top: tx("ui.oben"), bottom: tx("ui.unten") }
 ;(() => {
   const cube = $("#vcube"), rot = document.createElement("div"); rot.className = "rot"
   const iso = document.createElement("div"); iso.className = "iso"
@@ -4063,7 +4064,7 @@ function renderStack(anim) {
     const i = (S.layer + k) % n, L = S.layers[i]
     const g = document.createElement("button"); g.className = "lghost sh fr" + (L.visible ? "" : " off"); g.style.setProperty("--gc", lcolOf(L))
     g.style.top = (back - k) * GHOST_P + "px"; g.style.setProperty("--s", 1 - k * 0.045); g.style.opacity = 1 - (k - 1) * 0.18; g.style.filter = `brightness(${1 - k * 0.09})`; g.style.zIndex = 4 - k
-    g.setAttribute("aria-label", `Ebene ${i + 1} nach vorn holen`)
+    g.setAttribute("aria-label", tx("ed.renderStack.ebene_nach_vorn_holen", { v: i + 1 }))
     g.innerHTML = `<span class="sh fr"><b>${escX(layerLabel(i))}</b><em style="font-style:normal">${i + 1}/${n}${L.blend !== "normal" ? " · " + BLEND_NAMES[L.blend] : ""}</em></span>`
     g.addEventListener("click", () => { stackDir = 1; switchLayer(i) })
     box.appendChild(g)
@@ -4073,7 +4074,7 @@ function renderStack(anim) {
   if (canAdd) {
     $$(".lghost", box).forEach((g) => (g.style.top = parseFloat(g.style.top) + ADD_P + "px"))
     const a = document.createElement("button"); a.className = "lghost addg sh fr"; a.style.top = "0px"; a.style.setProperty("--s", 1 - (back + 1) * 0.045); a.style.zIndex = 0
-    a.setAttribute("aria-label", "Neue leere Ebene"); a.title = "Neue leere Ebene – Grundform, Text oder SVG wählen (Kopie: Menü der Ebene)"
+    a.setAttribute("aria-label", tx("ui.neue_leere_ebene")); a.title = tx("ed.renderStack.neue_leere_ebene_grundform")
     a.innerHTML = `<span class="sh fr"><b>+</b><em style="font-style:normal">Neue Ebene</em></span>`
     a.addEventListener("click", (e) => { e.stopPropagation(); tick(8); addLayer() })
     box.insertBefore(a, box.firstChild)
@@ -4098,10 +4099,10 @@ const LOCK_OFF = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" st
 const EYE_S = (on) => (on ? EYE_ON : EYE_OFF).replace('width="16" height="16"', 'width="15" height="15"')
 // 18a: Effekt-Schalter je Ebene – auf der Karte (Desktop) und im Ebenen-Blatt (Handy). Werte bleiben erhalten
 const FX = [
-  ["glow", "glow.enabled", "Glow"], ["fur", "fur.enabled", "Fell"], ["wind", "wind.enabled", "Wind"],
-  ["deform", "fx.deform", "Verformer", (d) => (d.deform || []).length > 0], ["paint", "fx.paint", "Gemaltes", (d) => !!(d.paint && (d.paint.d || d.paint.v1))],
-  ["wuchs", "grow.on", "Wachstum", (d) => !!(d.grow && (d.grow.seeds || []).length)], // 26a
-  ["wire", "fx.wire", "Drahtgitter", () => S.hud.wire.shape !== "off" && (S.hud.wire.show !== "scan" || touchHas("scan"))], // 26a3 · 27b
+  ["glow", "glow.enabled", tx("ui.glow2")], ["fur", "fur.enabled", tx("ui.fell2")], ["wind", "wind.enabled", tx("ui.wind2")],
+  ["deform", "fx.deform", tx("ui.verformer"), (d) => (d.deform || []).length > 0], ["paint", "fx.paint", tx("ui.gemaltes"), (d) => !!(d.paint && (d.paint.d || d.paint.v1))],
+  ["wuchs", "grow.on", tx("ui.wachstum2"), (d) => !!(d.grow && (d.grow.seeds || []).length)], // 26a
+  ["wire", "fx.wire", tx("ui.drahtgitter2"), () => S.hud.wire.shape !== "off" && (S.hud.wire.show !== "scan" || touchHas("scan"))], // 26a3 · 27b
 ]
 const fxData = (i) => (i === S.layer ? S : { ...S, ...(S.layers[i].data || {}) })
 const fxGet = (i, path) => { const v = get(fxData(i), path); return path.startsWith("fx.") ? v !== false : !!v }
@@ -4113,21 +4114,21 @@ function fxIcon(k) {
   return svgIcon(k === "fur" ? "fell" : k)
 }
 function fxToggle(i, path) {
-  if (S.layers[i].locked) return toast("Ebene ist <b>gesperrt</b>")
+  if (S.layers[i].locked) return toast(tx("ui.ebene_ist_gesperrt"))
   const v = !fxGet(i, path); tick(8)
   if (i === S.layer) setP(path, v)
   else { edit((p) => { const L = p.layers[i]; L.data = L.data || {}; set(L.data, path, v) }); const x = LE[i]; if (x) x.eng.update(flatFor(i)) }
   syncDockOn(); renderStack(); renderMixer(); if (mod) renderPanel()
 }
 // 26a2: was auf einer Ebene gemalt ist – als lesbare Liste
-const PAINT_NAMES = { dens: "Dichte", size: "Größe", color: "Farbe", fur: "Fell", relief: "Relief", comb: "Kämmen" }
+const PAINT_NAMES = { dens: tx("ui.dichte"), size: tx("ui.groesse"), color: tx("ui.farbe"), fur: tx("ui.fell2"), relief: tx("ui.relief"), comb: tx("ui.kaemmen") }
 function paintWhat(i) { const x = LE[i]; if (!x || !x.eng.paintUsage) return ""; const u = x.eng.paintUsage(); return Object.keys(PAINT_NAMES).filter((k) => u[k]).map((k) => PAINT_NAMES[k]).join(" · ") }
 function fxRow(i) {
   const d = fxData(i), el = document.createElement("div"); el.className = "fxrow"
   FX.filter((f) => !f[3] || f[3](d)).forEach(([k, path, name]) => {
     const on = fxGet(i, path), b = document.createElement("button")
-    b.className = "fxb sh" + (on ? " on" : ""); b.title = `${name} ${on ? "aus" : "ein"}schalten – Einstellungen bleiben`
-    if (k === "paint") { const w = paintWhat(i); b.title = `Gemaltes${w ? ": " + w : ""} – ${on ? "ausblenden" : "einblenden"} (bleibt erhalten). Löschen im Panel Malen` } // 26a2
+    b.className = "fxb sh" + (on ? " on" : ""); b.title = tx("ed.fxRow.schalten_einstellungen_bleiben", { name: name, v: on ? tx("ui.aus") : tx("ui.ein") })
+    if (k === "paint") { const w = paintWhat(i); b.title = tx("ed.fxRow.gemaltes_bleibt_erhalten_loeschen", { v: w ? ": " + w : "", v2: on ? "ausblenden" : "einblenden" }) } // 26a2
     b.setAttribute("aria-label", b.title)
     b.innerHTML = fxIcon(k); b.addEventListener("click", (e) => { e.stopPropagation(); fxToggle(i, path) }); el.appendChild(b)
   })
@@ -4135,31 +4136,31 @@ function fxRow(i) {
 }
 // 18b: Effekte von einer anderen Ebene übernehmen – Gruppen wählbar; Gemaltes und Hülle bleiben (hängen an der Form)
 const XFER = [
-  ["glow", "Glow", ["glow"]], ["fur", "Fell", ["fur"]], ["wind", "Wind", ["wind"]],
-  ["look", "Farbe & Darstellung", ["form.color", "form.grad", "form.pointSize", "form.particle", "form.depth", "form.core", "form.fog", "form.edge", "form.back"]],
-  ["deform", "Verformer", ["deform"]], ["grow", "Wachstum", ["grow"]], ["motion", "Animation & Tempo", ["motion"]],
+  ["glow", tx("ui.glow2"), ["glow"]], ["fur", tx("ui.fell2"), ["fur"]], ["wind", tx("ui.wind2"), ["wind"]],
+  ["look", tx("ui.farbe_darstellung"), ["form.color", "form.grad", "form.pointSize", "form.particle", "form.depth", "form.core", "form.fog", "form.edge", "form.back"]],
+  ["deform", tx("ui.verformer"), ["deform"]], ["grow", tx("ui.wachstum2"), ["grow"]], ["motion", tx("ui.animation_tempo"), ["motion"]],
 ]
 function openXfer(i) { if (i !== S.layer) { stackDir = 1; switchLayer(i) } if (isPhone()) toggleMixer(false); mod = "xfer"; renderPanel(true); tick(6) }
 function doXfer() {
   const j = S.layers.findIndex((l) => l.id === UIST.xferFrom), X = UIST.xfer || {}
-  if (j < 0 || j === S.layer) return toast("Erst eine Ebene wählen, von der übernommen wird")
-  const groups = XFER.filter(([k]) => X[k] !== false); if (!groups.length) return toast("Nichts angehakt")
+  if (j < 0 || j === S.layer) return toast(tx("ed.doXfer.erst_eine_ebene_waehlen"))
+  const groups = XFER.filter(([k]) => X[k] !== false); if (!groups.length) return toast(tx("ui.nichts_angehakt"))
   const src = fxData(j), tempo = S.layers[j].motion
   edit((p) => {
     groups.forEach(([k, , paths]) => paths.forEach((q) => { const v = get(src, q); if (v !== undefined) set(p, q, clone(v)) }))
     if (X.motion !== false) p.layers[p.layer].motion = tempo
   })
   tick(12); renderStack(); renderMixer(); renderPanel()
-  toast(`${groups.length > 2 ? groups.length + " Bereiche" : groups.map((g) => g[1]).join(" + ")} von <b>${escX(layerLabel(j))}</b> übernommen`)
+  toast(tx("ed.doXfer.von_uebernommen", { v: groups.length > 2 ? groups.length + tx("ed.doXfer.bereiche") : groups.map((g) => g[1]).join(" + "), v2: escX(layerLabel(j)) }))
 }
 function syncCard() {
   { const old = $("#cFx"), row = fxRow(S.layer); row.id = "cFx"; if (old) old.replaceWith(row); else $("#lyrTag").after(row) }
   const L = S.layers[S.layer], c = $("#layerCard")
-  $("#cEye").innerHTML = EYE_S(L.visible); $("#cEye").classList.toggle("on", !L.visible); $("#cEye").title = $("#cEye").ariaLabel = L.visible ? "Ausblenden" : "Einblenden"
-  $("#cLock").innerHTML = L.locked ? LOCK_ON : LOCK_OFF; $("#cLock").classList.toggle("on", L.locked); $("#cLock").title = $("#cLock").ariaLabel = L.locked ? "Entsperren" : "Sperren"
+  $("#cEye").innerHTML = EYE_S(L.visible); $("#cEye").classList.toggle("on", !L.visible); $("#cEye").title = $("#cEye").ariaLabel = L.visible ? tx("ui.ausblenden") : tx("ui.einblenden")
+  $("#cLock").innerHTML = L.locked ? LOCK_ON : LOCK_OFF; $("#cLock").classList.toggle("on", L.locked); $("#cLock").title = $("#cLock").ariaLabel = L.locked ? tx("ui.entsperren") : tx("ui.sperren")
   c.classList.toggle("locked", L.locked)
   $("#cDel").style.display = S.layers.length < 2 ? "none" : ""
-  $("#cDup").disabled = S.layers.length >= MAX_LAYERS; $("#cDup").title = S.layers.length >= MAX_LAYERS ? `Höchstens ${MAX_LAYERS} Ebenen` : "Duplizieren"
+  $("#cDup").disabled = S.layers.length >= MAX_LAYERS; $("#cDup").title = S.layers.length >= MAX_LAYERS ? tx("ed.syncCard.hoechstens_ebenen", { MAXLAYERS: MAX_LAYERS }) : tx("ui.duplizieren")
   const ln = $("#layerName"); if (ln.contentEditable !== "true") ln.textContent = layerLabel(S.layer)
   applyLock()
 }
@@ -4170,7 +4171,7 @@ function applyLock() {
   if (engine) engine.setTool(lk || document.body.classList.contains("visitor") ? "rotate" : tool)
   const P = $("#panel"); P.classList.toggle("locked", lk && !!mod && !["plus", "wuerfel", "hgrund"].includes(mod))
 }
-function toggleLock() { tick(8); edit((p) => (p.layers[p.layer].locked = !p.layers[p.layer].locked)); syncCard(); renderMixer(); toast(isLocked() ? "Ebene <b>gesperrt</b>" : "Ebene entsperrt") }
+function toggleLock() { tick(8); edit((p) => (p.layers[p.layer].locked = !p.layers[p.layer].locked)); syncCard(); renderMixer(); toast(isLocked() ? tx("ui.ebene_gesperrt") : tx("ui.ebene_entsperrt")) }
 $("#cEye").addEventListener("click", () => { tick(8); edit((p) => (p.layers[p.layer].visible = !p.layers[p.layer].visible)); renderStack(); renderMixer() })
 $("#cLock").addEventListener("click", toggleLock)
 $("#cDup").addEventListener("click", () => { if (S.layers.length >= MAX_LAYERS) return; tick(8); addLayer("dup") })
@@ -4245,14 +4246,14 @@ function renderMixer() {
   const el = $("#mixer"); if (!el.classList.contains("open")) return
   const box = $("#mixRows"), n = S.layers.length
   box.innerHTML = ""; mixCtls = []
-  $("#mixSub").textContent = n > 1 ? `${n} Ebenen · oben = vorn` : "eine Ebene · + Ebene legt eine weitere an"
+  $("#mixSub").textContent = n > 1 ? tx("ed.renderMixer.ebenen_oben_vorn", { n: n }) : tx("ed.renderMixer.eine_ebene_ebene_legt")
   for (let i = n - 1; i >= 0; i--) {
     const L = S.layers[i], act = i === S.layer
     const r = document.createElement("div"); r.className = "mrow sh fr" + (act ? " on" : "") + (L.visible ? "" : " off")
     r.innerHTML = `<div class="mtop"><canvas class="sh fr" width="128" height="96" data-i="${i}"></canvas>
-      <div class="mname"><b><button class="lcdot" style="--dc:${lcolOf(L)}" title="Ebenenfarbe" aria-label="Ebenenfarbe"></button>${escX(layerLabel(i))}</b><span>Ebene ${i + 1}${act ? " · <i>aktiv</i>" : " · antippen zum Bearbeiten"}</span></div>
-      <div class="mbtns"><button class="eye sh${L.visible ? "" : " off"}" aria-label="${L.visible ? "Ausblenden" : "Einblenden"}" title="${L.visible ? "Ausblenden" : "Einblenden"}">${L.visible ? EYE_ON : EYE_OFF}</button>
-      <button class="lock sh${L.locked ? " on" : ""}" aria-label="${L.locked ? "Entsperren" : "Sperren"}" title="${L.locked ? "Entsperren" : "Sperren"}">${L.locked ? LOCK_ON : LOCK_OFF}</button>
+      <div class="mname"><b><button class="lcdot" style="--dc:${lcolOf(L)}" title="Ebenenfarbe" aria-label="Ebenenfarbe"></button>${escX(layerLabel(i))}</b><span>Ebene ${i + 1}${act ? " · <i>aktiv</i>" : tx("ed.renderMixer.antippen_zum_bearbeiten")}</span></div>
+      <div class="mbtns"><button class="eye sh${L.visible ? "" : " off"}" aria-label="${L.visible ? tx("ui.ausblenden") : tx("ui.einblenden")}" title="${L.visible ? tx("ui.ausblenden") : tx("ui.einblenden")}">${L.visible ? EYE_ON : EYE_OFF}</button>
+      <button class="lock sh${L.locked ? " on" : ""}" aria-label="${L.locked ? tx("ui.entsperren") : tx("ui.sperren")}" title="${L.locked ? tx("ui.entsperren") : tx("ui.sperren")}">${L.locked ? LOCK_ON : LOCK_OFF}</button>
       <button class="up sh" aria-label="Nach vorn" title="Nach vorn"${i === n - 1 || L.locked ? " disabled" : ""}>↑</button><button class="dn sh" aria-label="Nach hinten" title="Nach hinten"${i === 0 || L.locked ? " disabled" : ""}>↓</button>
       <button class="del sh" aria-label="Löschen" title="Löschen"${n < 2 || L.locked ? " disabled" : ""}>×</button></div></div>
       <div class="mctl"></div>`
@@ -4261,26 +4262,26 @@ function renderMixer() {
     if (LD.forms && LD.forms.length) {
       const sub = document.createElement("div"); sub.className = "msub"
       const rows = [{ src: LD.source, hid: !!LD.form.hidden, op: "" }].concat(LD.forms.map((f) => ({ src: f.source, hid: !!f.hidden, op: f.op })))
-      sub.innerHTML = rows.map((f, k) => `<div class="frow${f.hid ? " hid" : ""}" data-k="${k}"><span class="op">${k ? OPS[f.op][0] : "●"}</span><span class="fn">${escX(f.src.type === "svg" ? (f.src.name || "SVG").replace(/\.svg$/i, "").toUpperCase() : NAMES[f.src.shape] || "FORM")}</span><span class="ft">${k ? OPS[f.op][1] : "Basis"}</span>` +
-        (act ? `<span class="fx"><button class="feye" aria-label="${f.hid ? "Einblenden" : "Ausblenden"}">${(f.hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="Form entfernen"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>` : "") + `</div>`).join("")
+      sub.innerHTML = rows.map((f, k) => `<div class="frow${f.hid ? " hid" : ""}" data-k="${k}"><span class="op">${k ? OPS[f.op][0] : "●"}</span><span class="fn">${escX(f.src.type === "svg" ? (f.src.name || "SVG").replace(/\.svg$/i, "").toUpperCase() : NAMES[f.src.shape] || tx("ui.form"))}</span><span class="ft">${k ? OPS[f.op][1] : tx("ui.basis")}</span>` +
+        (act ? `<span class="fx"><button class="feye" aria-label="${f.hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(f.hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="Form entfernen"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>` : "") + `</div>`).join("")
       if (act) $$(".frow", sub).forEach((b) => { const k = +b.dataset.k; $(".feye", b).addEventListener("click", () => toggleFormVis(k)); $(".fdel", b).addEventListener("click", () => removeForm(k)) })
-      else sub.title = "Ebene antippen, um ihre Formen zu bearbeiten"
+      else sub.title = tx("ed.renderMixer.ebene_antippen_um_ihre")
       $(".mtop", r).after(sub)
     }
     const ctl = $(".mctl", r)
-    const op = slider({ label: "Deckkraft", path: `layers.${i}.opacity`, min: 0, max: 1, step: 0.01, unit: "%" })
+    const op = slider({ label: tx("ui.deckkraft"), path: `layers.${i}.opacity`, min: 0, max: 1, step: 0.01, unit: "%" })
     // 11d: „Tempo“ statt „Bewegung“ – bremst Wind, Böen, Drehen … dieser Ebene, steht aber nie ganz still (min. 5 %)
-    const mo = slider({ label: "Tempo", path: `layers.${i}.motion`, min: 0.05, max: 2, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) })
-    mo.title = "Tempo der Ebene: wirkt auf Wind, Böen, Turbulenz, Drift, Drehen und Fell-Wabern (5–200 %)"
+    const mo = slider({ label: tx("ui.tempo"), path: `layers.${i}.motion`, min: 0.05, max: 2, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) })
+    mo.title = tx("ed.renderMixer.tempo_der_ebene_wirkt")
     const bl = document.createElement("div"); bl.className = "mblend"
     bl.innerHTML = `<div class="label">Mischmodus</div><button class="bchip sh${L.blend !== "normal" ? " set" : ""}">${ICN.lblend[L.blend] || ""}${BLEND_NAMES[L.blend]}</button>` +
       (n > 1 ? `<span class="mhull"><span class="label">Hülle</span>${hullChip(L)}</span>` : "") +
       (n > 1 ? `<span class="mhull"><span class="label">Kette</span>${linkChip(i)}</span>` : "")
     $(".bchip", bl).addEventListener("click", (e) => { e.stopPropagation(); openBlend(e.currentTarget, i) })
-    if (n > 1) { $$(".mhull .lkc", bl).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (b.dataset.a === "align") return linkAlign(); if (L.locked) return toast("Ebene ist <b>gesperrt</b>"); linkToggle(i) })) }
-    if (n > 1) $(".mhull .bchip:not(.lkc)", bl).addEventListener("click", (e) => { e.stopPropagation(); if (L.locked) return toast("Ebene ist <b>gesperrt</b>"); openHull(i) })
+    if (n > 1) { $$(".mhull .lkc", bl).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (b.dataset.a === "align") return linkAlign(); if (L.locked) return toast(tx("ui.ebene_ist_gesperrt")); linkToggle(i) })) }
+    if (n > 1) $(".mhull .bchip:not(.lkc)", bl).addEventListener("click", (e) => { e.stopPropagation(); if (L.locked) return toast(tx("ui.ebene_ist_gesperrt")); openHull(i) })
     const fxw = document.createElement("div"); fxw.className = "mfx"; fxw.innerHTML = '<div class="label">Effekte</div>'; fxw.appendChild(fxRow(i))
-    if (n > 1) { const xb = document.createElement("button"); xb.className = "bchip sh xfb"; xb.textContent = "übernehmen …"; xb.title = "Effekte von einer anderen Ebene übernehmen"; xb.addEventListener("click", (e) => { e.stopPropagation(); if (L.locked) return toast("Ebene ist <b>gesperrt</b>"); openXfer(i) }); fxw.appendChild(xb) }
+    if (n > 1) { const xb = document.createElement("button"); xb.className = "bchip sh xfb"; xb.textContent = tx("ui.uebernehmen"); xb.title = tx("ed.renderMixer.effekte_von_einer_anderen"); xb.addEventListener("click", (e) => { e.stopPropagation(); if (L.locked) return toast(tx("ui.ebene_ist_gesperrt")); openXfer(i) }); fxw.appendChild(xb) }
     ctl.append(op, mo, bl, fxw); mixCtls.push(op, mo)
     const go = (e) => { if (e && e.target.closest(".lcdot")) return; if (!act) { stackDir = 1; switchLayer(i) } }
     $("canvas", r).addEventListener("click", go); $(".mname", r).addEventListener("click", go)
@@ -4300,7 +4301,7 @@ function renderMixer() {
   }
   requestAnimationFrame(() => $$(".segx", box).forEach((s) => s._place && s._place()))
   const tot = LE.reduce((a, x) => a + x.eng.count, 0)
-  $("#mixBudget").textContent = `${tot.toLocaleString("de-DE")} Partikel gesamt` + (n > 1 ? ` · geteilt nach Größe` : "") + (n >= MAX_LAYERS ? ` · max. ${MAX_LAYERS} Ebenen` : "")
+  $("#mixBudget").textContent = tx("ed.renderMixer.partikel_gesamt", { v: tot.toLocaleString("de-DE") }) + (n > 1 ? tx("ed.renderMixer.geteilt_nach_groesse") : "") + (n >= MAX_LAYERS ? tx("ed.renderMixer.max_ebenen", { MAXLAYERS: MAX_LAYERS }) : "")
   $("#mixAdd").style.display = n >= MAX_LAYERS ? "none" : ""
   drawMixMinis()
 }
@@ -4364,7 +4365,7 @@ function openBlend(anchor, i) {
     b.addEventListener("click", () => {
       const v = b.dataset.b; tick(8)
       edit((p) => (p.layers[i].blend = v)); closePops(); renderStack(); renderMixer()
-      if (S.layers.length < 2) toast("Mischmodus wirkt erst mit einer <b>zweiten Ebene</b> dahinter")
+      if (S.layers.length < 2) toast(tx("ed.openBlend.mischmodus_wirkt_erst_mit"))
     })
   })
   pop.classList.add("open"); placePop(pop, anchor, true); tick(6)
@@ -4392,47 +4393,47 @@ $("#emptyText").addEventListener("click", () => { tick(8); pickSource("text"); m
 $("#emptySvg").addEventListener("click", () => { tick(8); $("#fileIn").click() })
 // ---------- Looks: fertige Startpunkte – jeder zeigt eine Stärke von Phasik. Gelten für die aktive Ebene + Hintergrund. ----------
 const LOOKS = [
-  { id: "typo", name: "Typo", tip: "Text mit Fell · wächst aus dem Boden",
+  { id: "typo", name: tx("ui.typo"), tip: tx("ed.x.text_mit_fell_waechst"),
     icon: '<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 5V4h12v1M11 4v14M8.5 18h5"/></g>',
-    set: { source: { type: "text", text: "PHASIK", font: "heavy", weight: "bold", italic: false, tracking: 0.04, leading: 1, width: 1, align: "center", fit: false, caps: true, kern: true },
+    set: { source: { type: "text", text: tx("ui.phasik"), font: "heavy", weight: "bold", italic: false, tracking: 0.04, leading: 1, width: 1, align: "center", fit: false, caps: true, kern: true },
       form: { extrusion: 0.45, pointSize: 0.85, depth: 0.75 }, fur: { enabled: true, length: 0.14, share: 0.3, waber: 0.45, thickness: 0.8 },
       wind: { strength: 0.25, turbulence: 0.25, trails: 0.4 },
       motion: { introStyle: "grow", spin: 0.08, drift: 0.4 },
       background: { enabled: true, type: "radial", color: "#2A211C", color2: "#0E0C0B", cx: 0.5, cy: 0.45, spread: 1.1 } } },
-  { id: "specimen", name: "Specimen", tip: "Scan & HUD-Tracker · Tech-Look",
+  { id: "specimen", name: tx("ui.specimen"), tip: tx("ed.x.scan_hud_tracker_tech"),
     icon: '<g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 8V4h4M14 4h4v4M18 14v4h-4M8 18H4v-4"/><circle cx="11" cy="11" r="2.6"/><path d="M11 6v2.4M11 13.6V16M6 11h2.4M13.6 11H16" opacity=".6"/></g>',
     set: { source: { type: "primitive", shape: "sphere" }, form: { fill: "volume", pointSize: 0.85, depth: 0.85, core: 0.35, fog: 0.3 },
       wind: { strength: 0.15, gust: 0.2, trails: 0.3 }, motion: { introStyle: "scan", spin: 0.25, drift: 0.3 },
       interaction: { touch: "scan" }, hud: { style: "tech" },
       background: { enabled: true, type: "radial", color: "#1C2226", color2: "#07090B", cx: 0.5, cy: 0.5, spread: 1.15 } } },
-  { id: "pelz", name: "Pelz", tip: "Fell im Wind · hell wie Papier",
+  { id: "pelz", name: tx("ui.pelz"), tip: tx("ed.x.fell_im_wind_hell"),
     icon: '<g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><ellipse cx="11" cy="12" rx="6" ry="4"/><path d="M6 9l-1.5-3M9 8l-.5-3.5M13 8l.5-3.5M16 9l1.5-3M5 14l-2 2M17 14l2 2"/></g>',
     set: { source: { type: "primitive", shape: "torus" }, form: { pointSize: 0.9 }, fur: { enabled: true, mode: "fur", length: 0.55, share: 0.6, waber: 0.55 },
       wind: { strength: 0.35, turbulence: 0.35, trails: 0.4 }, motion: { introStyle: "grow", spin: 0.12 },
       background: { enabled: true, type: "linear", angle: 180, color: "#F3EEE6", color2: "#D8CFC2" } } },
-  { id: "glut", name: "Glut", tip: "Glow & Funkenflug · dunkel",
+  { id: "glut", name: tx("ui.glut"), tip: tx("ed.x.glow_funkenflug_dunkel"),
     icon: '<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M11 18c-3.3 0-5-2.2-5-4.6 0-3.4 3.5-4.6 3.5-8.4 2.8 1.6 6.5 4.3 6.5 8.4 0 2.4-1.7 4.6-5 4.6z"/><path d="M15.5 4.5l.8-1.2M18 7.5l1.2-.6M6 4l-.6-1" opacity=".6"/></g>',
     set: { source: { type: "primitive", shape: "sphere" }, form: { color: "#FF7A3A", fill: "volume", core: 0.4 },
       glow: { enabled: true, outer: 0.6, inner: 0.45, radius: 0.6, color: "#FF6A2A" }, wind: { strength: 0.45, turbulence: 0.3, trails: 0.6, spark: 0.65, sparkLife: 0.6 },
       motion: { introStyle: "cloud", spin: 0.1 }, background: { enabled: true, type: "radial", color: "#3A1A0E", color2: "#080606", cx: 0.5, cy: 0.6, spread: 1 } } },
-  { id: "signal", name: "Signal", tip: "SVG & Glitch · hell",
+  { id: "signal", name: tx("ui.signal"), tip: tx("ed.x.svg_glitch_hell"),
     icon: '<g fill="currentColor"><rect x="3" y="5" width="10" height="2.2"/><rect x="7" y="9.5" width="12" height="2.2"/><rect x="4" y="14" width="9" height="2.2"/><rect x="15" y="5" width="3" height="2.2" opacity=".45"/></g>',
-    set: { source: { type: "svg", builtin: "as-logo", name: "AS-Logo", mode: "all" }, form: { extrusion: 0.6, color: "#1A1816", pointSize: 0.9 },
+    set: { source: { type: "svg", builtin: "as-logo", name: tx("ui.as_logo"), mode: "all" }, form: { extrusion: 0.6, color: "#1A1816", pointSize: 0.9 },
       wind: { strength: 0.2, trails: 0.35 }, motion: { introStyle: "scan", spin: 0 },
       interaction: { touch: "glitch", glitch: { look: "kanal", colorA: "#E8461E", colorB: "#2F7BD8" } },
       background: { enabled: true, type: "color", color: "#ECE6DB" } } },
-  { id: "stroemung", name: "Strömung", tip: "Kraftfelder & lange Trails",
+  { id: "stroemung", name: tx("ui.stroemung2"), tip: tx("ed.x.kraftfelder_lange_trails"),
     icon: '<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 8c4-3 8 3 12 0s3-2 4-2M3 13c4-3 8 3 12 0s3-2 4-2M3 18c4-3 8 3 12 0" /></g>',
     set: { source: { type: "primitive", shape: "sphere" }, form: { particle: { shape: "line", spin: 0.5, follow: true }, pointSize: 1.1 },
       wind: { strength: 0.6, turbulence: 0.2, trails: 0.85, vortices: [{ type: "swirl", x: 1.2, y: 0.4, z: 0, r: 0.9, s: 0.8, a: [0, 0, 1], len: 4 }, { type: "flow", x: -1.1, y: -0.4, z: 0, r: 0.8, s: 0.7, a: [0, 1, 0], len: 2 }] },
       motion: { introStyle: "swirl", spin: 0.15 }, background: { enabled: true, type: "linear", angle: 160, color: "#13202E", color2: "#05070B" } } },
   // 12b: neu
-  { id: "galaxie", name: "Galaxie", tip: "Gestreckte Scheibe · gekippt, leuchtender Kern",
+  { id: "galaxie", name: tx("ui.galaxie"), tip: tx("ed.x.gestreckte_scheibe_gekippt_leuchtender"),
     icon: '<g fill="none" stroke="currentColor" stroke-width="1.3"><ellipse cx="11" cy="11" rx="8.5" ry="3.2" transform="rotate(-18 11 11)"/><circle cx="11" cy="11" r="1.8" fill="currentColor" stroke="none"/><ellipse cx="11" cy="11" rx="5" ry="1.8" transform="rotate(-18 11 11)" opacity=".55"/></g>',
     set: { source: { type: "primitive", shape: "sphere" }, form: { fill: "volume", pointSize: 0.75, depth: 0.8, core: 0.7, fog: 0.2, color: "#DCE4FF", t: { s: 0.85, sx: 2.1, sy: 2.1, sz: 0.14, rx: 62, rz: -16 } },
       glow: { enabled: true, outer: 0.5, inner: 0.55, radius: 0.55, color: "#8FA6FF" }, wind: { strength: 0.12, gust: 0.15, trails: 0.45, turbulence: 0.2 },
       motion: { introStyle: "swirl", spin: 0, drift: 0.35 }, background: { enabled: true, type: "radial", color: "#141A2E", color2: "#04050A", cx: 0.5, cy: 0.5, spread: 1.2 } } },
-  { id: "tusche", name: "Tusche", tip: "Kleckse auf Papier · weicher Hof",
+  { id: "tusche", name: tx("ui.tusche"), tip: tx("ed.x.kleckse_auf_papier_weicher"),
     icon: '<g fill="currentColor"><circle cx="8" cy="9" r="3.4"/><circle cx="13.5" cy="12.5" r="2.4" opacity=".7"/><circle cx="15.5" cy="6.5" r="1.3" opacity=".5"/><circle cx="6" cy="15" r="1.1" opacity=".5"/></g>',
     set: { source: { type: "primitive", shape: "sphere" }, form: { fill: "volume", color: "#1A1816", pointSize: 1.35, core: -0.35, depth: 0.6, particle: { shape: "blob", spin: 0.9, follow: false } },
       glow: { enabled: true, outer: 0.45, inner: 0.25, radius: 0.7, color: "#1A1816", curve: "haze" }, wind: { strength: 0.2, turbulence: 0.45, trails: 0.5 },
@@ -4442,7 +4443,7 @@ const LOOKS = [
 const deepMerge = (a, b) => { if (!b || typeof b !== "object" || Array.isArray(b)) return b === undefined ? a : clone(b); const o = { ...(a || {}) }; for (const k in b) o[k] = deepMerge(a ? a[k] : undefined, b[k]); return o }
 let curLook = null
 function applyLook(L) {
-  if (isLocked()) return toast("Ebene ist <b>gesperrt</b>")
+  if (isLocked()) return toast(tx("ui.ebene_ist_gesperrt"))
   const empty = isEmptyL(S.layer) // 27c2: ein Look legt Farbe & Effekte über dein Objekt – eigene Form nur auf leerer Ebene
   edit((p) => {
     const keep = empty ? null : { t: clone(p.form.t), extrusion: p.form.extrusion, relief: p.form.relief, edge: p.form.edge, back: p.form.back, smooth: p.form.smooth, fill: p.form.fill }
@@ -4455,7 +4456,7 @@ function applyLook(L) {
   })
   curLook = L.id; lookBase = clone(S); renderLooks(); renderPanel(); renderStack() // 27c: Grundlage für Varianten
   setTimeout(() => ALL.intro(), 60)
-  toast(`Look <b>${L.name}</b> · ${L.tip} – rückgängig mit ⌘Z`, () => undo(-1))
+  toast(tx("ed.applyLook.look_rueckgaengig_mit_z", { name: L.name, tip: L.tip }), () => undo(-1))
 }
 function renderLooks() { $$(".lgrid button").forEach((b) => b.classList.toggle("cur", b.dataset.id === curLook)) }
 // leere Ebene: nur der Ausgabe-Rahmen, gestrichelt
@@ -4507,7 +4508,7 @@ function svgAnalyse(text) {
       let bb = { width: 0, height: 0 }; try { bb = el.getBBox() } catch (e) {}
       // Illustrator-Ebene = oberste Gruppe unter dem Wurzelelement
       let top = el; while (top.parentNode && top.parentNode !== svg) top = top.parentNode
-      const layerName = top !== el && top.nodeName.toLowerCase() === "g" ? (top.getAttribute("data-name") || top.getAttribute("id") || "Ebene").replace(/_/g, " ") : ""
+      const layerName = top !== el && top.nodeName.toLowerCase() === "g" ? (top.getAttribute("data-name") || top.getAttribute("id") || tx("ui.ebene")).replace(/_/g, " ") : ""
       el.setAttribute("data-pk", i)
       return { i, el, fill, stroke, area: Math.max(1, bb.width * bb.height), name: (el.getAttribute("data-name") || el.getAttribute("id") || "").replace(/_/g, " "), layer: layerName, layerEl: top !== el ? top : null }
     }).filter((x) => x.fill || x.stroke)
@@ -4553,7 +4554,7 @@ function svgGroups(an, split, stroke) {
     const pnt = x.fill || x.stroke, key = split === "layers" ? "l:" + (x.layer || "–") : split === "shapes" ? "s:" + x.i : x.fill ? x.fill.key : stroke === "fill" ? x.stroke.key : "kontur"
     if (!groups.has(key)) groups.set(key, { keep: new Set(), area: 0, z: 0, colors: [], stops: null, name: "" })
     const g = groups.get(key); g.keep.add(x.i); g.area += x.area; g.z = Math.max(g.z, x.i); g.colors.push(pnt.color); if (pnt.stops && !g.stops) g.stops = pnt.stops
-    if (!g.name) g.name = split === "layers" ? x.layer || "Ohne Ebene" : x.name || (!x.fill && stroke === "line" ? "Kontur" : "")
+    if (!g.name) g.name = split === "layers" ? x.layer || tx("ui.ohne_ebene") : x.name || (!x.fill && stroke === "line" ? tx("ui.kontur") : "")
   }
   let list = Array.from(groups.values())
   // zu viele Teile: die größten bleiben, der Rest wird ein Teil „Rest“
@@ -4561,12 +4562,12 @@ function svgGroups(an, split, stroke) {
   if (list.length > lim) {
     list.sort((a, b) => b.area - a.area)
     const rest = list.slice(lim - 1), keep = list.slice(0, lim - 1)
-    const r = { keep: new Set(), area: 0, z: 0, colors: [], stops: null, name: "Rest" }
+    const r = { keep: new Set(), area: 0, z: 0, colors: [], stops: null, name: tx("ui.rest") }
     rest.forEach((g) => { g.keep.forEach((k) => r.keep.add(k)); r.area += g.area; r.z = Math.max(r.z, g.z); r.colors.push(...g.colors) })
     list = keep.concat([r])
   }
   list.sort((a, b) => a.z - b.z) // Malreihenfolge: hinten zuerst
-  list.forEach((g, k) => { g.color = avgHex(g.colors); if (!g.name) g.name = (split === "shapes" ? "Form " : "Fläche ") + (k + 1) })
+  list.forEach((g, k) => { g.color = avgHex(g.colors); if (!g.name) g.name = (split === "shapes" ? tx("ed.svgGroups.form") : tx("ed.svgGroups.flaeche")) + (k + 1) })
   return { list, outline }
 }
 const IMP = { split: "color", look: "card", stroke: "line" }
@@ -4592,27 +4593,27 @@ function svgImportDialog(text, name, an) {
     const room = MAX_LAYERS - S.layers.length + 1
     const render = () => {
       box.innerHTML = ""
-      const h = document.createElement("div"); h.className = "imphead"; h.innerHTML = `<b class="px">SVG AUFTEILEN</b><span>${escX(name)} · ${an.nShapes} Formen${an.nStroke ? ` · ${an.nStroke} ohne Füllung` : ""}</span>`; box.appendChild(h)
+      const h = document.createElement("div"); h.className = "imphead"; h.innerHTML = `<b class="px">SVG AUFTEILEN</b><span>${escX(name)} · ${an.nShapes} Formen${an.nStroke ? tx("ed.render.ohne_fuellung", { nStroke: an.nStroke }) : ""}</span>`; box.appendChild(h)
       const one = IMP.look === "front"
-      box.appendChild(segCtl("Darstellung", null, [["card", IMP_ICN.card, "Pappen – jede Fläche wird eine flache Ebene mit ihren Originalfarben"], ["front", IMP_ICN.front, "Nur Front – Phasik baut das Volumen, Flanken per Verlauf Front ↔ Flanke"]], true, { get: () => IMP.look, pick: (v) => { IMP.look = v; render() } }))
+      box.appendChild(segCtl(tx("ui.darstellung2"), null, [["card", IMP_ICN.card, tx("ed.render.pappen_jede_flaeche_wird")], ["front", IMP_ICN.front, tx("ed.render.nur_front_phasik_baut")]], true, { get: () => IMP.look, pick: (v) => { IMP.look = v; render() } }))
       if (!one) {
-        const opts = [["one", IMP_ICN.one, "Als eine Ebene (wie bisher)"], ...(an.nLayers > 1 ? [["layers", IMP_ICN.layers, `Nach Illustrator-Ebenen (${an.nLayers})`]] : []), ["shapes", IMP_ICN.shapes, `Nach Einzelformen (${an.nShapes})`], ["color", IMP_ICN.color, `Nach Farbe (${an.nColors})`]]
+        const opts = [["one", IMP_ICN.one, tx("ed.render.als_eine_ebene_wie")], ...(an.nLayers > 1 ? [["layers", IMP_ICN.layers, tx("ed.render.nach_illustrator_ebenen", { nLayers: an.nLayers })]] : []), ["shapes", IMP_ICN.shapes, tx("ed.render.nach_einzelformen", { nShapes: an.nShapes })], ["color", IMP_ICN.color, tx("ed.render.nach_farbe", { nColors: an.nColors })]]
         if (IMP.split === "layers" && an.nLayers < 2) IMP.split = "color"
-        box.appendChild(segCtl("Aufteilen", null, opts, true, { get: () => IMP.split, pick: (v) => { IMP.split = v; render() } }))
-        if (an.nStroke) box.appendChild(segCtl("Kontur ohne Füllung", null, [["line", IMP_ICN.line, "Als Linie"], ["fill", IMP_ICN.fill, "Füllen"], ["ignore", IMP_ICN.ignore, "Ignorieren"]], true, { get: () => IMP.stroke, pick: (v) => { IMP.stroke = v; render() } }))
+        box.appendChild(segCtl(tx("ui.aufteilen"), null, opts, true, { get: () => IMP.split, pick: (v) => { IMP.split = v; render() } }))
+        if (an.nStroke) box.appendChild(segCtl(tx("ui.kontur_ohne_fuellung"), null, [["line", IMP_ICN.line, tx("ui.als_linie")], ["fill", IMP_ICN.fill, tx("ui.fuellen")], ["ignore", IMP_ICN.ignore, tx("ui.ignorieren")]], true, { get: () => IMP.stroke, pick: (v) => { IMP.stroke = v; render() } }))
       }
       let info = ""
-      if (one) info = an.front ? `Nur die vorderste Fläche wird importiert, Phasik extrudiert sie. Fläche vorn in Originalfarben, Partikel mit Verlauf <b>Front ↔ Flanke</b>.` : "Keine gefüllte Fläche gefunden."
-      else if (IMP.split === "one") info = "Alles in einer Ebene – wie bisher."
+      if (one) info = an.front ? tx("ed.render.nur_die_vorderste_flaeche") : tx("ed.render.keine_gefuellte_flaeche_gefunden")
+      else if (IMP.split === "one") info = tx("ed.render.alles_in_einer_ebene")
       else {
         const { list } = svgGroups({ ...an, room }, IMP.split, IMP.stroke)
         info = `<div class="impparts">${list.map((g) => `<span><i style="background:${g.color}"></i>${escX(g.name)}</span>`).join("")}</div>`
-          + (room < 2 ? `Es ist nur noch Platz für <b>eine</b> Ebene – erst Ebenen löschen oder „eine Ebene“ wählen.` : `Wird <b>${list.length} Ebene${list.length > 1 ? "n" : ""}</b> (max. ${room}) und ersetzt die aktuelle. Jede Fläche flach mit Originalfarben – beim Drehen der „Pappen“-Look.`)
+          + (room < 2 ? tx("ed.render.es_ist_nur_noch") : tx("ed.render.wird_ebene_max_und", { length: list.length, v: list.length > 1 ? "n" : "", room: room }))
       }
       box.appendChild(note(info))
       const row = document.createElement("div"); row.className = "improw"
-      row.appendChild(button("Abbrechen", () => close(null)))
-      row.appendChild(button("Importieren", () => close({ ...IMP }), "primary"))
+      row.appendChild(button(tx("ui.abbrechen"), () => close(null)))
+      row.appendChild(button(tx("ui.importieren"), () => close({ ...IMP }), "primary"))
       box.appendChild(row)
     }
     render(); document.body.appendChild(wrap)
@@ -4628,14 +4629,14 @@ async function importSplit(text, name, an, o) {
     const sides = an.shapes.filter((x) => x !== fr && x.fill), flank = sides.length ? avgHex(sides.sort((a, b) => b.area - a.area).slice(0, 3).map((x) => x.fill.color)) : "#77716A"
     const fcol = fr.fill.stops ? fr.fill.stops[0].c : fr.fill.color
     edit((p) => {
-      p.source = svgSrcOf(ftext, base + " · Front.svg"); p.forms = []; p.form.hidden = false
+      p.source = svgSrcOf(ftext, base + tx("ed.importSplit.front_svg")); p.forms = []; p.form.hidden = false
       p.form.face = faceOn15("front"); p.form.extrusion = Math.max(0.5, p.form.extrusion || 0); p.form.fill = "shell"; p.form.edge = Math.max(0.4, p.form.edge || 0)
       p.form.grad = { on: true, mode: "flank", angle: 0, stops: [{ p: 0, c: fcol }, { p: 1, c: flank }] }
     })
-    toast(`<b>${escX(base)}</b>: Front importiert · Verlauf <b>Front ↔ Flanke</b>`); return true
+    toast(tx("ed.importSplit.front_importiert_verlauf_front", { base: escX(base) })); return true
   }
   const room = MAX_LAYERS - S.layers.length + 1
-  if (room < 2) { toast(`Kein Platz für weitere Ebenen (max. ${MAX_LAYERS}) – erst Ebenen löschen`); return false }
+  if (room < 2) { toast(tx("ed.importSplit.kein_platz_fuer_weitere", { MAXLAYERS: MAX_LAYERS })); return false }
   const { list, outline } = svgGroups({ ...an, room }, o.split, o.stroke)
   if (list.length < 2) return false
   const all = new Set(); list.forEach((g) => g.keep.forEach((k) => all.add(k)))
@@ -4655,14 +4656,14 @@ async function importSplit(text, name, an, o) {
   S.layer = -1; loadLayer(at)
   selForm = 0; reconcileEngines(true); sceneSig = ""
   apply(); layout(); refreshCustomShape(); renderPanel(); renderStack(true); renderMixer(); commitHistory()
-  toast(`<b>${escX(base)}</b> aufgeteilt in <b>${n} Ebenen</b> · Budget je Ebene ≈ <b>${Math.round(engine.count / 100) * 100}</b> Partikel`)
+  toast(tx("ed.importSplit.aufgeteilt_in_ebenen_budget", { base: escX(base), n: n, v: Math.round(engine.count / 100) * 100 }))
   return true
 }
 async function loadSvgFile(file) {
   if (!file) return
-  if (!/svg/i.test(file.type) && !/\.svg$/i.test(file.name)) return toast("Bitte eine <b>SVG</b>-Datei – Fotos kommen später")
+  if (!/svg/i.test(file.type) && !/\.svg$/i.test(file.name)) return toast(tx("ed.loadSvgFile.bitte_eine_svg_datei"))
   const text = await file.text()
-  if (!/<svg[\s>]/i.test(text)) return toast("Das ist kein lesbares SVG")
+  if (!/<svg[\s>]/i.test(text)) return toast(tx("ed.loadSvgFile.das_ist_kein_lesbares"))
   const name = file.name, size = new Blob([text]).size
   const relink = missingLink && S.source.type === "svg" && S.source.link
   // 15d: mehrteilig? → fragen, wie aufgeteilt wird (nicht beim Neu-Verknüpfen)
@@ -4676,8 +4677,8 @@ async function loadSvgFile(file) {
   }
   svgCache[name] = text
   const src = size <= INLINE_MAX ? { type: "svg", name, inline: text, mode: S.source.mode || "all" } : { type: "svg", name, link: { name, size, hash: hashStr(text) }, mode: S.source.mode || "all" }
-  if (relink && S.source.link.name !== name) toast(`Neu verknüpft: <b>${name}</b> statt ${S.source.link.name}`)
-  else toast(size <= INLINE_MAX ? `<b>${name}</b> eingebettet (${fmtKB(size)})` : `<b>${name}</b> verknüpft (${fmtKB(size)} – zu groß fürs Preset)`)
+  if (relink && S.source.link.name !== name) toast(tx("ed.loadSvgFile.neu_verknuepft_statt", { name: name, name2: S.source.link.name }))
+  else toast(size <= INLINE_MAX ? `<b>${name}</b> eingebettet (${fmtKB(size)})` : tx("ed.loadSvgFile.verknuepft_zu_gross_fuers", { name: name, size: fmtKB(size) }))
   lastSvg = clone(src)
   edit((p) => (p.source = src))
   mod = "quelle"; renderPanel(true)
@@ -4688,13 +4689,13 @@ $("#fileIn").addEventListener("change", async (e) => {
   if (pendingFormSvg && Date.now() - pendingFormSvg < 120000 && file) {
     pendingFormSvg = false
     const text = await file.text()
-    if (!/<svg[\s>]/i.test(text)) return toast("Das ist kein lesbares SVG")
+    if (!/<svg[\s>]/i.test(text)) return toast(tx("ed.x.das_ist_kein_lesbares"))
     const name = file.name, size = new Blob([text]).size
     svgCache[name] = text
     const src = size <= INLINE_MAX ? { type: "svg", name, inline: text, mode: "all" } : { type: "svg", name, link: { name, size, hash: hashStr(text) }, mode: "all" }
     const n = S.forms.length
     edit((p) => p.forms.push({ source: src, op: "union", t: { ...clone(DEFAULT.form.t), x: 0.9 - n * 0.3, y: 0.35 - n * 0.25, s: 0.6 } }))
-    selForm = n + 1; setTool("arrange"); toast(`<b>${escX(name)}</b> als Form hinzugefügt`)
+    selForm = n + 1; setTool("arrange"); toast(tx("ed.x.als_form_hinzugefuegt", { name: escX(name) }))
     return
   }
   pendingFormSvg = false
@@ -4704,10 +4705,10 @@ $("#shapeIn").addEventListener("change", async (e) => {
   const file = e.target.files[0]; e.target.value = ""
   if (!file) return
   const text = await file.text()
-  try { const pr = prepCustomShape(text); if (text.length > INLINE_MAX) return toast("Form-SVG zu groß (max. 20 KB) – bitte vereinfachen") ; if (pr.nodes > 400) toast("Sehr detailreiche Form – das Export-SVG wird groß") }
-  catch (err) { return toast("Das ist kein lesbares SVG") }
+  try { const pr = prepCustomShape(text); if (text.length > INLINE_MAX) return toast(tx("ed.x.form_svg_zu_gross")) ; if (pr.nodes > 400) toast(tx("ed.x.sehr_detailreiche_form_das")) }
+  catch (err) { return toast(tx("ed.x.das_ist_kein_lesbares")) }
   edit((p) => { p.form.particle.svg = text; p.form.particle.name = file.name.replace(/\.svg$/i, ""); p.form.particle.shape = "custom" })
-  await refreshCustomShape(); renderPanel(); toast(`<b>${escX(file.name)}</b> ist jetzt die Partikelform`)
+  await refreshCustomShape(); renderPanel(); toast(tx("ed.x.ist_jetzt_die_partikelform", { name: escX(file.name) }))
 })
 let dragDepth = 0
 addEventListener("dragenter", (e) => { e.preventDefault(); dragDepth++; $("#drop").classList.add("on") })
@@ -4717,23 +4718,23 @@ addEventListener("drop", (e) => { e.preventDefault(); dragDepth = 0; $("#drop").
 
 // ---------- Zufall ----------
 // 12b: Zufall mischt über alle Effekte – was mitgewürfelt wird, wählen die Häkchen im Looks-Panel; gilt nur für die aktive Ebene
-const DICE_CATS = [["form", "Darstellung"], ["farbe", "Farbwelt"], ["glow", "Glow"], ["fell", "Fell"], ["wuchs", "Wachstum"], ["staub", "Staub"], ["move", "Bewegung"], ["bg", "Hintergrund"], ["raum", "Raum"]] // 27c2: fein abhakbar
+const DICE_CATS = [["form", tx("ui.darstellung2")], ["farbe", tx("ui.farbwelt")], ["glow", tx("ui.glow2")], ["fell", tx("ui.fell2")], ["wuchs", tx("ui.wachstum2")], ["staub", tx("ui.staub")], ["move", tx("ui.bewegung2")], ["bg", tx("ui.hintergrund")], ["raum", tx("ui.raum2")]] // 27c2: fein abhakbar
 // ---------- 27c: Würfeln mit Regeln – Grund zuerst, Farbwelten, höchstens zwei Effekte, Rezepte, Lesbarkeit ----------
 const WORLDS = [
-  { n: "Anthrazit", dark: true, bg: ["#2A211C", "#0E0C0B"], part: ["#ECE6DB", "#E8461E", "#F3D9C4"], acc: ["#E8461E", "#F2C230"] },
-  { n: "Nacht", dark: true, bg: ["#141A2E", "#04050A"], part: ["#DCE4FF", "#5FD4FF", "#ECE6DB"], acc: ["#8FA6FF", "#5FD4FF"] },
-  { n: "Petrol", dark: true, bg: ["#13262B", "#040A0C"], part: ["#ECE6DB", "#7FE0D2"], acc: ["#5FD4FF", "#ECE6DB"] },
-  { n: "Glut", dark: true, bg: ["#3A1A0E", "#080606"], part: ["#FF7A3A", "#F2C230", "#FFD9B0"], acc: ["#FF6A2A", "#F2C230"] },
-  { n: "Gold", dark: true, bg: ["#1E1810", "#060505"], part: ["#F2C230", "#ECE6DB"], acc: ["#F2C230", "#FF9A3A"] },
-  { n: "Graphit", dark: true, bg: ["#1C2226", "#07090B"], part: ["#ECE6DB", "#9FD2FF"], acc: ["#E8461E", "#9FD2FF"] },
-  { n: "Papier", dark: false, bg: ["#F3EEE6", "#D8CFC2"], part: ["#1A1816", "#3A2E26"], acc: ["#E8461E", "#1A1816"] },
-  { n: "Signal", dark: false, bg: ["#ECE6DB", "#CFC6B8"], part: ["#E8461E", "#1A1816"], acc: ["#E8461E", "#1A1816"] },
-  { n: "Tinte", dark: false, bg: ["#F1ECE3", "#DDD5C8"], part: ["#1F3A8A", "#1A1816"], acc: ["#2F7BD8", "#1F3A8A"] },
+  { n: tx("ui.anthrazit"), dark: true, bg: ["#2A211C", "#0E0C0B"], part: ["#ECE6DB", "#E8461E", "#F3D9C4"], acc: ["#E8461E", "#F2C230"] },
+  { n: tx("ui.nacht"), dark: true, bg: ["#141A2E", "#04050A"], part: ["#DCE4FF", "#5FD4FF", "#ECE6DB"], acc: ["#8FA6FF", "#5FD4FF"] },
+  { n: tx("ui.petrol"), dark: true, bg: ["#13262B", "#040A0C"], part: ["#ECE6DB", "#7FE0D2"], acc: ["#5FD4FF", "#ECE6DB"] },
+  { n: tx("ui.glut"), dark: true, bg: ["#3A1A0E", "#080606"], part: ["#FF7A3A", "#F2C230", "#FFD9B0"], acc: ["#FF6A2A", "#F2C230"] },
+  { n: tx("ui.gold"), dark: true, bg: ["#1E1810", "#060505"], part: ["#F2C230", "#ECE6DB"], acc: ["#F2C230", "#FF9A3A"] },
+  { n: tx("ui.graphit"), dark: true, bg: ["#1C2226", "#07090B"], part: ["#ECE6DB", "#9FD2FF"], acc: ["#E8461E", "#9FD2FF"] },
+  { n: tx("ui.papier"), dark: false, bg: ["#F3EEE6", "#D8CFC2"], part: ["#1A1816", "#3A2E26"], acc: ["#E8461E", "#1A1816"] },
+  { n: tx("ui.signal"), dark: false, bg: ["#ECE6DB", "#CFC6B8"], part: ["#E8461E", "#1A1816"], acc: ["#E8461E", "#1A1816"] },
+  { n: tx("ui.tinte"), dark: false, bg: ["#F1ECE3", "#DDD5C8"], part: ["#1F3A8A", "#1A1816"], acc: ["#2F7BD8", "#1F3A8A"] },
 ]
 const relLum = (hex) => { const n = parseInt(String(hex).replace("#", "").slice(0, 6), 16), f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4) }; return 0.2126 * f((n >> 16) & 255) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255) }
 const contrast = (a, b) => { const x = relLum(a), y = relLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
 const RECIPES = { klar: [], staub: ["staub"], pelz: ["fell"], glut: ["glow"], netz: ["wuchs"], geflecht: ["wuchs"], blitz: ["wuchs"] } // Rezept → nötige Häkchen
-const RECIPE_NAMES = { klar: "Klar", staub: "Staub", pelz: "Pelz", glut: "Glut", netz: "Netz", geflecht: "Geflecht", blitz: "Blitz" }
+const RECIPE_NAMES = { klar: tx("ui.klar"), staub: tx("ui.staub"), pelz: tx("ui.pelz"), glut: tx("ui.glut"), netz: tx("ui.netz"), geflecht: tx("ui.geflecht"), blitz: tx("ui.blitz") }
 // 27c3: Wurf-Historie – letzte 5 Würfe je Ebene, Antippen springt zurück (Objekt bleibt dabei stehen)
 const DICE_KEYS = ["form", "glow", "fur", "grow", "wind", "motion", "hud", "background", "room"]
 const OBJ_KEEP = ["t", "extrusion", "relief", "edge", "back", "smooth", "fill"]
@@ -4750,10 +4751,10 @@ function pushDiceHist(label) {
   diceCur = e.id
 }
 function restoreDice(e) {
-  if (isLocked()) return toast("Ebene ist <b>gesperrt</b>")
+  if (isLocked()) return toast(tx("ui.ebene_ist_gesperrt"))
   edit((p) => { const keep = {}; OBJ_KEEP.forEach((k) => (keep[k] = clone(p.form[k]))); DICE_KEYS.forEach((k) => e.s[k] !== undefined && (p[k] = clone(e.s[k]))); OBJ_KEEP.forEach((k) => keep[k] !== undefined && (p.form[k] = keep[k])) })
   curLook = e.look; diceCur = e.id; renderLooks(); commitHistory(); renderPanel(); syncDockOn(); tick(8)
-  toast(`Zurück zu: <b>${escX(e.label)}</b>`, () => undo(-1))
+  toast(tx("ed.restoreDice.zurueck_zu", { label: escX(e.label) }), () => undo(-1))
 }
 function diceHistCtl() {
   const lid = S.layers[S.layer] && S.layers[S.layer].id, list = diceHist.filter((x) => x.lid === lid)
@@ -4762,11 +4763,11 @@ function diceHistCtl() {
   // feste Punktwolke je Kachel (gleich für alle), nur Farbe ändert sich – zeigt Grund, Partikelfarbe und Effekte auf einen Blick
   const dots = (c) => { let s = ""; for (let i = 0; i < 46; i++) { const a = i * 2.39996, rr = 13 * Math.sqrt((i + 0.5) / 46); s += `<circle cx="${(36 + rr * Math.cos(a) * 1.25).toFixed(1)}" cy="${(26 + rr * Math.sin(a)).toFixed(1)}" r="1.4"/>` } return `<svg class="dots" viewBox="0 0 72 52" fill="${c}">${s}</svg>` }
   list.forEach((e, i) => {
-    const b = document.createElement("button"); b.className = "sh" + (e.id === diceCur ? " cur" : ""); b.style.background = e.bg; b.title = e.label + " – antippen springt zurück"
-    b.innerHTML = dots(e.col) + `<span class="dfx" style="color:${e.ink}">${e.fx.map((k) => svgIcon(k)).join("")}</span><span class="dn" style="color:${e.ink}">${i === 0 ? "neu" : i + 1}</span>`
+    const b = document.createElement("button"); b.className = "sh" + (e.id === diceCur ? " cur" : ""); b.style.background = e.bg; b.title = e.label + tx("ed.diceHistCtl.antippen_springt_zurueck")
+    b.innerHTML = dots(e.col) + `<span class="dfx" style="color:${e.ink}">${e.fx.map((k) => svgIcon(k)).join("")}</span><span class="dn" style="color:${e.ink}">${i === 0 ? tx("ui.neu") : i + 1}</span>`
     b.addEventListener("click", () => restoreDice(e)); el.appendChild(b)
   })
-  return [sectionHead("LETZTE WÜRFE"), el]
+  return [sectionHead(tx("ui.letzte_wuerfe")), el]
 }
 let lookBase = null // Werte direkt nach dem letzten Look – Grundlage für Varianten
 function diceCfg() { // ältere Häkchen (27c: fx/move · davor fell/wind/glow) übernehmen
@@ -4778,9 +4779,9 @@ function diceCfg() { // ältere Häkchen (27c: fx/move · davor fell/wind/glow) 
 }
 // 27c2: Würfeln fasst nie das Objekt an (Quelle, Formen, Lage) – nur Darstellung, Farbwelt, Effekte, Bewegung und – wenn angehakt – die Bühne
 function randomize() {
-  if (isLocked()) return toast("Ebene ist <b>gesperrt</b>")
+  if (isLocked()) return toast(tx("ui.ebene_ist_gesperrt"))
   const D = diceCfg(), cats = DICE_CATS.filter(([k]) => D[k])
-  if (!cats.length) return toast("Nichts zum Würfeln – im Panel <b>Looks</b> mindestens ein Häkchen setzen")
+  if (!cats.length) return toast(tx("ed.randomize.nichts_zum_wuerfeln_im"))
   const R = Math.random, r = (a, b) => +(a + R() * (b - a)).toFixed(2), pick = (a) => a[Math.floor(R() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v))
   const vary = (v, a, b, k = 0.35) => +cl((v ?? (a + b) / 2) * (1 - k + 2 * k * R()), a, b).toFixed(2)
   const variant = !!(curLook && lookBase), base = variant ? lookBase : null
@@ -4802,13 +4803,13 @@ function randomize() {
   if (!variant && fxCats.length) {
     const ok = Object.keys(RECIPES).filter((k) => RECIPES[k].every((c) => D[c]) && !(textish && k === "blitz"))
     recipe = pick(ok)
-    const sides = [["glow", "Glow"], ["fell", "Fell"], ["staub", "Staub"]].filter(([k]) => D[k] && !RECIPES[recipe].includes(k) && !(k === "glow" && recipe === "blitz"))
+    const sides = [["glow", tx("ui.glow2")], ["fell", tx("ui.fell2")], ["staub", tx("ui.staub")]].filter(([k]) => D[k] && !RECIPES[recipe].includes(k) && !(k === "glow" && recipe === "blitz"))
     side = sides.length && R() < 0.45 ? pick(sides) : null
     info.push(RECIPE_NAMES[recipe] + (side ? " + " + side[1] : ""))
   }
   let vSide = null
   if (variant) { // Variante: Kern des Looks bleibt, Nebenrolle wechselt
-    const vs = [["fell", "kurze Haare", D.fell], ["funkeln", "Funkeln", D.glow && base.glow.enabled], ["wind", "Wind & Trails", D.move], ["staub", "Staub", D.staub], ["gitter", "Drahtgitter", D.form], ["glow", "Glow", D.glow && !base.glow.enabled]].filter((x) => x[2])
+    const vs = [["fell", tx("ui.kurze_haare"), D.fell], ["funkeln", tx("ui.funkeln"), D.glow && base.glow.enabled], ["wind", tx("ui.wind_trails"), D.move], ["staub", tx("ui.staub"), D.staub], ["gitter", tx("ui.drahtgitter2"), D.form], ["glow", tx("ui.glow2"), D.glow && !base.glow.enabled]].filter((x) => x[2])
     vSide = vs.length ? pick(vs) : null
   }
   let needSeeds = false
@@ -4830,9 +4831,9 @@ function randomize() {
         p.background.type = pick(["color", "linear", "radial", "radial"])
         if (p.background.type === "linear") p.background.angle = pick([150, 165, 180, 195, 210])
         if (p.background.type === "radial") { p.background.cx = 0.5; p.background.cy = r(0.4, 0.6); p.background.spread = r(0.9, 1.3) }
-        info.push("Hintergrund")
+        info.push(tx("ui.hintergrund"))
       }
-      if (D.raum) { p.room.on = R() < 0.6; if (p.room.on) { p.room.style = pick(["raster", "lineal", "koord"]); p.room.color = pick(["auto", acc]); p.room.opacity = r(0.2, 0.5) } info.push(p.room.on ? "Raum" : "ohne Raum") }
+      if (D.raum) { p.room.on = R() < 0.6; if (p.room.on) { p.room.style = pick(["raster", "lineal", "koord"]); p.room.color = pick(["auto", acc]); p.room.opacity = r(0.2, 0.5) } info.push(p.room.on ? tx("ui.raum2") : tx("ui.ohne_raum")) }
     } else if (D.raum && !variant) { p.room.on = R() < 0.6; if (p.room.on) p.room.style = pick(["raster", "lineal", "koord"]) }
     const glowOn = (k = 1) => { p.glow.enabled = true; if (dark) { p.glow.light = pick(["auto", "auto", "glut"]); p.glow.outer = r(0.3, 0.7) * k; p.glow.inner = r(0.15, 0.5) * k } else { p.glow.light = pick(["russ", "rauch"]); p.glow.outer = r(0.15, 0.35) * k; p.glow.inner = r(0.05, 0.25) * k } p.glow.radius = r(0.3, 0.6) }
     const furOn = (k = 1) => { p.fur.enabled = true; p.fur.mode = pick(["fur", "fur", "grass", "hair"]); p.fur.length = r(0.12, textish ? 0.35 : 0.75) * k; p.fur.share = r(0.3, 0.85); p.fur.waber = r(0.2, 0.7); p.fur.thickness = r(0.8, 1.8); p.fur.variance = r(0.3, 0.8) }
@@ -4876,16 +4877,16 @@ function randomize() {
   })
   if (needSeeds) try { growRandom(4) } catch (e) {}
   if (!variant) curLook = null
-  const label = variant ? `Variante von ${(LOOKS.find((L) => L.id === curLook) || {}).name || "Look"}${vSide ? " · " + vSide[1] : ""}` : info.join(" · ") || cats.map((c) => c[1]).join(", ")
+  const label = variant ? tx("ed.randomize.variante_von", { v: (LOOKS.find((L) => L.id === curLook) || {}).name || tx("ui.look"), v2: vSide ? " · " + vSide[1] : "" }) : info.join(" · ") || cats.map((c) => c[1]).join(", ")
   pushDiceHist(label) // 27c3
   renderLooks(); commitHistory(); renderPanel(); syncDockOn()
-  const what = variant ? `Variante von <b>${(LOOKS.find((L) => L.id === curLook) || {}).name || "Look"}</b>${vSide ? " · " + vSide[1] : ""}` : `<b>${info.join(" · ") || cats.map((c) => c[1]).join(", ")}</b>`
-  toast(`Gewürfelt: ${what}`, () => undo(-1))
+  const what = variant ? tx("ed.randomize.variante_von2", { v: (LOOKS.find((L) => L.id === curLook) || {}).name || tx("ui.look"), v2: vSide ? " · " + vSide[1] : "" }) : `<b>${info.join(" · ") || cats.map((c) => c[1]).join(", ")}</b>`
+  toast(tx("ed.randomize.gewuerfelt", { what: what }), () => undo(-1))
 }
 
 // ---------- Toast ----------
 let tt = 0
-function toast(html, action, label = "Rückgängig") {
+function toast(html, action, label = tx("ui.rueckgaengig")) {
   const t = $("#toast"); $("#toastBox").innerHTML = html
   if (action) { const b = document.createElement("button"); b.className = "tact"; b.textContent = label; b.addEventListener("click", () => { t.classList.remove("show", "act"); action() }); $("#toastBox").appendChild(b) }
   t.classList.toggle("act", !!action); t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show", "act"), action ? 5000 : 2400)
@@ -4920,7 +4921,7 @@ function applyPreset(p, msg) {
   refreshCustomShape()
   reconcileEngines(); sceneSig = ""
   apply(); ALL.setCamera(fitCam(innerWidth, innerHeight)); layout(); renderPanel(); renderStack(); renderMixer(); commitHistory()
-  if (missingLink) toast(`Verknüpfung fehlt: <b>${missingLink}</b> – links neu verknüpfen`)
+  if (missingLink) toast(tx("ed.applyPreset.verknuepfung_fehlt_links_neu", { missingLink: missingLink }))
   else if (msg) toast(msg)
   if (msg && window.PHASIK_MARK) PHASIK_MARK.breathe() // 24g: Szene geladen
 }
@@ -4979,24 +4980,24 @@ function framerCode() {
   return s
 }
 function expChips() {
-  const s = S.source, src = s.type === "svg" ? (s.builtin ? "AS-Logo" : s.name) : s.type === "text" ? "Text „" + textLines(s.text).join(" ") + "“" : NAMES[s.shape]
+  const s = S.source, src = s.type === "svg" ? (s.builtin ? tx("ui.as_logo") : s.name) : s.type === "text" ? tx("ui.text3") + textLines(s.text).join(" ") + "“" : NAMES[s.shape]
   const rows = [
-    ["Quelle", src], ["Farbe", resolved(S).particle], ["Wind", S.wind.enabled ? Math.round(S.wind.strength * 100) + " % · " + Math.round(S.wind.direction) + "°" : "aus"],
-    ["Touch", { both: "Scan + Glitch", scan: "Scan", glitch: "Glitch", none: "aus" }[S.interaction.touch]], ["Hintergrund", S.background.enabled ? S.background.color : "transparent"],
+    [tx("ui.quelle2"), src], [tx("ui.farbe"), resolved(S).particle], [tx("ui.wind2"), S.wind.enabled ? Math.round(S.wind.strength * 100) + " % · " + Math.round(S.wind.direction) + "°" : tx("ui.aus")],
+    [tx("ui.touch"), { both: tx("ui.scan_glitch"), scan: tx("ui.scan2"), glitch: tx("ui.glitch2"), none: tx("ui.aus") }[S.interaction.touch]], [tx("ui.hintergrund"), S.background.enabled ? S.background.color : "transparent"],
   ]
   const warn = []
-  if (Math.abs(S.wind.gust - DEFAULT.wind.gust) > 0.01 || Math.abs(S.wind.trails - DEFAULT.wind.trails) > 0.01) warn.push("Böen/Trails")
-  if (S.motion.direction !== 1) warn.push("Drehrichtung")
-  if (S.wind.turbulence > 0) warn.push("Turbulenz")
-  if (S.wind.flow > 0) warn.push("Umströmen")
-  if (S.wind.vortices.length) warn.push("Wirbelpunkte")
-  if (S.background.enabled && S.background.type !== "color") warn.push("Hintergrund-Verlauf (Framer nimmt Farbe 1)")
-  if (S.fur.enabled) warn.push("Fell")
-  if (S.forms.length || !isIdT(S.form.t)) warn.push("Formen kombinieren")
-  if (S.form.particle.shape !== "dot") warn.push("Partikelform")
-  if (S.glow.enabled || S.glow.pulse > 0) warn.push("Glow")
-  if ((S.floor || DEFAULT.floor).shadow > 0.001) warn.push("Bodenschatten")
-  if (S.form.depth !== DEFAULT.form.depth || S.form.core || S.form.fog) warn.push("Volumen")
+  if (Math.abs(S.wind.gust - DEFAULT.wind.gust) > 0.01 || Math.abs(S.wind.trails - DEFAULT.wind.trails) > 0.01) warn.push(tx("ui.boeen_trails"))
+  if (S.motion.direction !== 1) warn.push(tx("ui.drehrichtung"))
+  if (S.wind.turbulence > 0) warn.push(tx("ui.turbulenz"))
+  if (S.wind.flow > 0) warn.push(tx("ui.umstroemen"))
+  if (S.wind.vortices.length) warn.push(tx("ui.wirbelpunkte2"))
+  if (S.background.enabled && S.background.type !== "color") warn.push(tx("ed.expChips.hintergrund_verlauf_framer_nimmt"))
+  if (S.fur.enabled) warn.push(tx("ui.fell2"))
+  if (S.forms.length || !isIdT(S.form.t)) warn.push(tx("ui.formen_kombinieren"))
+  if (S.form.particle.shape !== "dot") warn.push(tx("ui.partikelform2"))
+  if (S.glow.enabled || S.glow.pulse > 0) warn.push(tx("ui.glow2"))
+  if ((S.floor || DEFAULT.floor).shadow > 0.001) warn.push(tx("ui.bodenschatten2"))
+  if (S.form.depth !== DEFAULT.form.depth || S.form.core || S.form.fog) warn.push(tx("ui.volumen"))
   const hcol = S.hud.colors; if (hcol.line !== hcol.frame || hcol.mark !== hcol.text) warn.push("HUD-Farben Linien/Zeichen")
   if (S.camera.zoom !== 1 || S.camera.x || S.camera.y) warn.push("Ausschnitt")
   if (Math.abs(aspectOf(S.output) - 16 / 9) > 0.01) warn.push("Format → in Framer die Größe setzen")
