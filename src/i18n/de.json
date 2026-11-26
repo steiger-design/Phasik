@@ -1435,6 +1435,5 @@
  "shape.blob": "Klecks",
  "shape.chalk": "Kreide",
  "shape.custom": "Eigene",
- "html.keys.sprache": "SPRACHE · LANGUAGE",
- "html.keys.sprache_aria": "Sprache"
+ "html.langSeg.aria": "Sprache · Language"
 }

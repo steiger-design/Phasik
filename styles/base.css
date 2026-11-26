@@ -231,6 +231,8 @@ button:focus{outline:none} button:focus-visible,[role=switch]:focus-visible,sele
 #projName:hover,#projName:focus{border-bottom-color:var(--tinte2)}
 #modeW{left:50%;top:28px;transform:translateX(-50%)}
 #themeW{right:202px;top:28px}
+#langW{right:290px;top:28px}
+#langSeg button{padding:8px 9px;font-size:11px;line-height:16px;letter-spacing:.04em}
 #exportW{right:40px;top:28px}
 #outW{min-width:0}
 #exportBtn{height:40px;width:150px;font-size:13px}
@@ -800,7 +802,7 @@ body.welcome:not(.visitor) #startCard{display:block;animation:scIn .5s cubic-bez
   #pauseChip{top:166px;max-width:calc(100vw - 32px)} #pauseChip>div{gap:8px;padding-left:10px} #pauseChip .px{display:none}
   #logo{left:16px;top:20px} #logo .px{font-size:20px}
   #modeW{top:66px;left:16px;transform:none} #modeW .segx button{padding:8px 10px;font-size:11px} .long{display:none}
-  #themeW{right:16px;top:66px} #exportW{right:16px;top:16px}
+  #themeW{right:16px;top:66px} #exportW{right:16px;top:16px} #langW{right:104px;top:66px}
   #exportBtn{width:auto;height:36px;padding:0 14px}
   #outW{top:114px;left:16px;right:16px;transform:none}
   #outBar{overflow-x:auto;scrollbar-width:none;padding:0 10px;gap:6px;max-width:100%;box-sizing:border-box;scroll-padding:0 10px} #outBar::-webkit-scrollbar{display:none}
