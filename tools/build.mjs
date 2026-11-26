@@ -37,8 +37,18 @@ function css(file) {
   })
 }
 
+// Texte: jeder Schlüssel im Gerüst muss in de.json stehen, und der Text im Gerüst muss dem Wörterbuch entsprechen
+function checkTexts(html) {
+  const de = JSON.parse(read("src/i18n/de.json")), bad = []
+  const unesc = (s) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+  for (const m of html.matchAll(/data-t(-html|-title|-aria|-ph)?="([^"]+)"/g)) if (!(m[2] in de)) bad.push("fehlt in de.json: " + m[2])
+  for (const m of html.matchAll(/<(\w+)[^<>]*\sdata-t="([^"]+)"[^<>]*>([^<]*)<\/\1>/g)) if (m[2] in de && unesc(m[3]) !== de[m[2]]) bad.push(`weicht ab: ${m[2]} „${m[3]}“ ≠ „${de[m[2]]}“`)
+  if (bad.length) console.warn("Texte:\n  " + bad.join("\n  "))
+}
+
 const gen = { phfonts: phFonts, main }
 let html = read("src/index.html")
+checkTexts(html)
 html = html.replace(/@@([^@\s]+)@@/g, (_, f) => (f.startsWith("gen:") ? gen[f.slice(4)]() : f.startsWith("css:") ? css(f.slice(4)) : read(f)))
 fs.mkdirSync(path.join(root, "dist"), { recursive: true })
 fs.writeFileSync(path.join(root, "dist/phasik.html"), html)
