@@ -1,7 +1,7 @@
 // Phasik-Editor: Preset-Schema, Bühne, Ebenen, Zustand, UI, Module, Export, Standbild, Video, Start
 import { THREE, SHAPES, SHAPE_ORDER, parseColor, prepCustomShape, createEngine } from "../engine/engine.js"
 import { hx2, toHex, bgStops, stopsAt } from "../engine/gradient.js"
-import { t as tx } from "./i18n.js"
+import { t as tx, lang, setLang } from "./i18n.js"
 
 // =====================================================================
 // PRESET-SCHEMA v1 (siehe Doc „Preset-Schema & Framer-Brücke“)
@@ -13,7 +13,7 @@ const RELEASE_LABEL = RELEASE.replace(/^(\d+\.\d+)\.\d+-beta\.\d+$/, "$1 Beta") 
 const today = new Date().toISOString().slice(0, 10)
 const DEFAULT = {
   phasik: 1, engine: ENGINE_V,
-  meta: { name: "Unbenannt", created: today, app: APP },
+  meta: { name: tx("ui.unbenannt"), created: today, app: APP },
   source: { type: "primitive", shape: "sphere" },
   form: { fill: "shell", extrusion: 0.5, relief: 0, dust: 0, dustR: 0.5, pointSize: 1, color: "auto", grad: { on: false, mode: "object", angle: 0, stops: [] }, depth: 0.7, core: 0, fog: 0,
           t: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, sx: 1, sy: 1, sz: 1 }, smooth: 0.15,
@@ -682,11 +682,11 @@ function syncHandles() { const vis = document.body.classList.contains("visitor")
 // 16d1: Hülle auch ohne ⋯-Menü erreichbar (Handy: Ebenen-Blatt) + Anzeige, dass eine Ebene begrenzt ist
 function hullName(L) { const h = L && L.hull, j = h ? S.layers.findIndex((l) => l.id === h.id) : -1; return j >= 0 ? layerLabel(j) : "" }
 function openHull(i) { if (i !== S.layer) { stackDir = 1; switchLayer(i) } if (isPhone()) toggleMixer(false); mod = "huelle"; renderPanel(true); tick(6) }
-const hullChip = (L, id) => { const nm = hullName(L); return `<button class="bchip sh${nm ? " set" : ""}"${id ? ` id="${id}"` : ""} title="Begrenzen durch eine andere Ebene (Hülle)">${(L.hull && L.hull.mode === "wall" ? ICN.hull.wall : ICN.hull.mask)}${nm ? escX(nm) : tx("ui.keine2")}</button>` }
+const hullChip = (L, id) => { const nm = hullName(L); return `<button class="bchip sh${nm ? " set" : ""}"${id ? ` id="${id}"` : ""} title="${tx("ed.html.begrenzen_durch_eine_andere")}">${L.hull && L.hull.mode === "wall" ? ICN.hull.wall : ICN.hull.mask}${nm ? escX(nm) : tx("ui.keine2")}</button>` }
 const LINK_IC = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 8.2a2.4 2.4 0 003.4 0l2-2a2.4 2.4 0 00-3.4-3.4l-.8.8"/><path d="M8 5.8a2.4 2.4 0 00-3.4 0l-2 2a2.4 2.4 0 003.4 3.4l.8-.8"/></svg>'
 function linkChip(i) {
   const a = S.layer, L = S.layers[i], m = linkMates(i).length
-  if (i === a) return m ? `<button class="bchip lkc sh set" title="Aus der Kette lösen">${LINK_IC}mit ${m} verknüpft</button><button class="bchip lkc sh" data-a="align" title="Verknüpfte Ebenen exakt auf diese ausrichten">ausrichten</button>` : `<button class="bchip lkc sh" disabled title="Bei einer anderen Ebene antippen, um sie mit dieser zu verknüpfen">${LINK_IC}keine</button>`
+  if (i === a) return m ? `<button class="bchip lkc sh set" title="${tx("ed.html.aus_der_kette_loesen")}">${tx("ed.html.mit_verknuepft", { LINKIC: LINK_IC, m: m })}</button><button class="bchip lkc sh" data-a="align" title="${tx("ed.html.verknuepfte_ebenen_exakt_auf")}">${tx("ui.ausrichten")}</button>` : `<button class="bchip lkc sh" disabled title="${tx("ed.html.bei_einer_anderen_ebene")}">${tx("ed.html.keine", { LINKIC: LINK_IC })}</button>`
   const on = !!L.link && L.link === S.layers[a].link
   return `<button class="bchip lkc sh${on ? " set" : ""}" title="${on ? tx("ui.kette_loesen") : tx("ed.linkChip.mit_der_aktiven_ebene")}">${LINK_IC}${on ? tx("ui.verknuepft") : tx("ui.verknuepfen")}</button>`
 }
@@ -1701,7 +1701,7 @@ function segCtl(label, path, opts, tiny, custom) {
 // 26f: Richtungsfeld fürs Schmieren – vom Mittelpunkt weg ziehen: Richtung + Länge
 function smearPad() {
   const el = document.createElement("div"); el.className = "spad"
-  el.innerHTML = `<div class="label">Richtung &amp; Länge <span class="lval"></span></div><div class="spadA" tabindex="0" role="slider" aria-label="Schmierrichtung"><svg viewBox="-50 -50 100 100"><circle r="46" class="r1"/><circle r="23" class="r2"/><path d="M-46 0H46M0 -46V46" class="ax"/><line class="ln" x1="0" y1="0" x2="0" y2="0"/><circle class="c0" r="2.5"/><circle class="hd" r="5.5"/></svg></div>`
+  el.innerHTML = `<div class="label">${tx("ui.richtung_laenge")} <span class="lval"></span></div><div class="spadA" tabindex="0" role="slider" aria-label="${tx("ui.schmierrichtung")}"><svg viewBox="-50 -50 100 100"><circle r="46" class="r1"/><circle r="23" class="r2"/><path d="M-46 0H46M0 -46V46" class="ax"/><line class="ln" x1="0" y1="0" x2="0" y2="0"/><circle class="c0" r="2.5"/><circle class="hd" r="5.5"/></svg></div>`
   const A = $(".spadA", el), lv = $(".lval", el), ln = $(".ln", el), hd = $(".hd", el)
   const get = () => (S.form.face && S.form.face.smear) || {}
   const draw = () => { const s = get(), a = ((s.angle || 0) * Math.PI) / 180, r = 46 * Math.min(1, s.len ?? 0.5), x = Math.cos(a) * r, y = -Math.sin(a) * r
@@ -1871,10 +1871,10 @@ let palPick = null
 function renderPal() {
   const box = $("#palBox"); if (!box) return
   const pal = UIST.palette || []
-  box.innerHTML = `<div class="palHead"><b>MEINE PALETTE</b><span>${pal.length ? pal.length + tx("ed.renderPal.farben_bleibt_in_diesem") : "noch leer"}</span></div>
+  box.innerHTML = `<div class="palHead"><b>${tx("ui.meine_palette")}</b><span>${pal.length ? pal.length + tx("ed.renderPal.farben_bleibt_in_diesem") : tx("ui.noch_leer")}</span></div>
     <div class="palGrid">${pal.map((c, i) => `<button class="swatch sh" data-i="${i}" style="--c:${c.hex}" title="${escX(c.name || c.hex)} · ${c.hex}${palPick ? "" : ""}"></button>`).join("")}</div>
     ${pal.length ? "" : tx("ed.renderPal.ase_aus_illustrator_indesign")}
-    <div class="palBtns"><button data-a="load">ASE laden …</button><button data-a="scene">Szenenfarben hinzufügen</button><button data-a="save">Szenenfarben als ASE sichern</button>${pal.length ? '<button data-a="savepal">Palette als ASE sichern</button><button data-a="clear" class="danger">Palette leeren</button>' : ""}</div>`
+    <div class="palBtns"><button data-a="load">${tx("ui.ase_laden")}</button><button data-a="scene">${tx("ui.szenenfarben_hinzufuegen")}</button><button data-a="save">${tx("ed.html.szenenfarben_als_ase_sichern")}</button>${pal.length ? `<button data-a="savepal">${tx("ed.html.palette_als_ase_sichern")}</button><button data-a="clear" class="danger">${tx("ui.palette_leeren")}</button>` : ""}</div>`
   $$(".palGrid .swatch", box).forEach((b) => b.addEventListener("click", () => { const c = pal[+b.dataset.i]; tick(8); if (palPick) palPick(c.hex); pushRecent(c.hex); closePal() }))
   $$(".palBtns button", box).forEach((b) => b.addEventListener("click", () => {
     const a = b.dataset.a; tick(6)
@@ -1931,7 +1931,7 @@ function swatchRow(colors, cur, pick, opt = {}) {
 // Streifen antippen = Farbstopp setzen · Stopp ziehen = verschieben · Stopp nach oben/unten wegziehen (oder Entf) = löschen · Stopp antippen = Farbe darunter wählen
 function gradCtl(label, o) {
   const el = document.createElement("div"); el.className = "gctl"
-  el.innerHTML = `${label ? `<div class="label">${label}<span class="lval"></span></div>` : ""}<div class="gbar"><div class="gstrip sh"></div><div class="gstops"></div></div><div class="gsel"></div><div class="ghint">Streifen antippen = Stopp setzen · wegziehen = löschen</div>`
+  el.innerHTML = `${label ? `<div class="label">${label}<span class="lval"></span></div>` : ""}<div class="gbar"><div class="gstrip sh"></div><div class="gstops"></div></div><div class="gsel"></div><div class="ghint">${tx("ed.html.streifen_antippen_stopp_setzen")}</div>`
   const strip = $(".gstrip", el), stopsBox = $(".gstops", el), selBox = $(".gsel", el), lv = $(".lval", el)
   let sel = 0, cur = o.get()
   const commit = (st, live) => { cur = st.slice().sort((a, b) => a.p - b.p); o.set(cur, live); if (!live) commitHistory() }
@@ -1972,7 +1972,7 @@ function gradCtl(label, o) {
   }
   function drawSel() {
     const s = cur[sel]; if (!s) return
-    selBox.innerHTML = `<div class="gsh2"><span>Stopp ${sel + 1}</span><b>${Math.round(s.p * 100)} %</b>${cur.length > 2 ? tx("ui.loeschen") : ""}</div>`
+    selBox.innerHTML = `<div class="gsh2"><span>${tx("ed.html.stopp", { v: sel + 1 })}</span><b>${Math.round(s.p * 100)} %</b>${cur.length > 2 ? tx("ui.loeschen") : ""}</div>`
     const row = swatchRow(o.colors || [], s.c, (v, done) => { s.c = v; strip.style.setProperty("--gcss", `linear-gradient(90deg, ${stopsCss(cur)})`); $$(".gstop", stopsBox)[sel]?.style.setProperty("--c", v); commit(cur, !done); if (done) row._sync(v) })
     selBox.appendChild(row)
     const d = $(".gdel", selBox); if (d) d.addEventListener("click", () => { cur = cur.filter((x) => x !== s); sel = Math.max(0, sel - 1); tick(8); commit(cur, false); drawStops(); drawSel() })
@@ -1991,7 +1991,7 @@ function gradCtl(label, o) {
 // mode "point": x/y 0…1 (z. B. Mitte eines radialen Verlaufs) · mode "angle": Richtung als Winkel (0° = nach oben, wie CSS)
 function xyCtl(label, o) {
   const el = document.createElement("div"); el.className = "xyctl"
-  el.innerHTML = `<div class="label">${label}<span class="lval"></span></div><div class="xy sh" title="${o.mode === "angle" ? tx("ed.xyCtl.ziehen_richtung_15_schritte") : tx("ui.ziehen_lage")} · Doppelklick = zurück"><svg class="xyl"></svg><i></i></div>`
+  el.innerHTML = `<div class="label">${label}<span class="lval"></span></div><div class="xy sh" title="${tx("ed.html.doppelklick_zurueck", { v: o.mode === "angle" ? tx("ed.xyCtl.ziehen_richtung_15_schritte") : tx("ui.ziehen_lage") })}"><svg class="xyl"></svg><i></i></div>`
   const pad = $(".xy", el), dot = $("i", pad), svg = $(".xyl", el), lv = $(".lval", el)
   const ar = () => { const a = aspectOf(S.output) || 16 / 9; return Math.min(2.2, Math.max(0.6, a)) }
   const draw = () => {
@@ -2121,7 +2121,7 @@ function vortexCtls() {
     const i = selVort, v = V[i], sw = v.type !== "push" && v.type !== "flow", fl = v.type === "flow"
     vfix(v)
     out.push(
-      segCtl(`<span class="vdot" style="--vc:${vcol(i)}"></span>Punkt ${i + 1}`, null, [["swirl", ICN.vort.swirl, tx("ui.wirbel2")], ["push", ICN.vort.push, tx("ui.kraftpunkt")], ["flow", ICN.vort.flow, tx("ui.stroemung2")]], false, { get: () => S.wind.vortices[i].type, pick: (t) => { edit((p) => (p.wind.vortices[i].type = t)); renderPanel() } }),
+      segCtl(`<span class="vdot" style="--vc:${vcol(i)}"></span>${tx("ed.html.punkt", { v: i + 1 })}`, null, [["swirl", ICN.vort.swirl, tx("ui.wirbel2")], ["push", ICN.vort.push, tx("ui.kraftpunkt")], ["flow", ICN.vort.flow, tx("ui.stroemung2")]], false, { get: () => S.wind.vortices[i].type, pick: (t) => { edit((p) => (p.wind.vortices[i].type = t)); renderPanel() } }),
       slider({ label: sw ? tx("ui.drehung") : fl ? tx("ui.stroemung2") : tx("ui.kraft2"), path: `wind.vortices.${i}.s`, min: -1, max: 1, step: 0.05,
         fmt: (x) => (Math.abs(x) < 0.001 ? "0" : (sw ? (x > 0 ? tx("ed.vortexCtls.links") : tx("ed.vortexCtls.rechts")) : fl ? (x > 0 ? tx("ed.vortexCtls.vor") : tx("ed.vortexCtls.zurueck")) : x > 0 ? tx("ed.vortexCtls.drueckt") : tx("ed.vortexCtls.zieht")) + Math.round(Math.abs(x) * 100)) }),
       slider({ label: tx("ui.groesse"), path: `wind.vortices.${i}.r`, min: 0.2, max: 2.5, step: 0.05 }),
@@ -2244,7 +2244,7 @@ function makeVortexHandles(i, lay) {
 function shapePicker() {
   const el = document.createElement("div"); el.className = "shapes"
   SHAPE_ORDER.forEach((k) => {
-    const b = document.createElement("button"); b.className = "shp sh"; b.dataset.v = k; b.title = SHAPES[k].label; b.setAttribute("aria-label", SHAPES[k].label)
+    const b = document.createElement("button"); b.className = "shp sh"; b.dataset.v = k; b.title = tx("shape." + k); b.setAttribute("aria-label", tx("shape." + k))
     const inner = k === "kugel" ? '<circle r=".34"/><circle cx="-.12" cy="-.12" r=".08" fill="var(--grund,#fff)" opacity=".85"/>' : k === "plate" ? '<ellipse rx=".36" ry=".15" transform="rotate(-24)"/><ellipse rx=".09" ry=".04" cx="-.12" cy="-.03" transform="rotate(-24)" fill="var(--grund,#fff)" opacity=".85"/>' : k === "korn" ? '<circle cx="-.2" cy="-.15" r=".06"/><circle cx=".12" cy="-.24" r=".05"/><circle cx=".22" cy=".08" r=".06"/><circle cx="-.06" cy=".1" r=".05"/><circle cx="-.24" cy=".24" r=".05"/><circle cx=".08" cy=".3" r=".04"/>' : k === "dot" ? '<circle r=".3" opacity=".55"/><circle r=".18"/>' : k === "circle" ? '<circle r=".36"/>' : k === "custom" ? '<path d="M-.3 -.05h.6M0 -.35v.6" stroke="currentColor" stroke-width=".07" fill="none"/>' : `<path d="${polyD(SHAPES[k].polys, 0, 0, SHAPES[k].size > 1.5 ? 0.92 : 0.82, 0, f3)}"/>`
     b.innerHTML = `<svg viewBox="-0.5 -0.5 1 1" fill="currentColor">${inner}</svg>`
     b.addEventListener("click", () => {
@@ -2277,7 +2277,7 @@ const DEF_MAX = 6
 function deformCtl() {
   const list = S.deform || [], out = []
   const add = document.createElement("div"); add.className = "dfadd"
-  add.innerHTML = `<div class="label">Verformer hinzufügen${list.length ? ` <i>${list.length}/${DEF_MAX}</i>` : ""}</div><div class="dfbtns">${Object.entries(DEF_T).map(([k, [n, t]]) => `<button class="sh fr" data-t="${k}" title="${t}"${list.length >= DEF_MAX || isLocked() ? " disabled" : ""}>${ICN.def[k]}<span>${n}</span></button>`).join("")}</div>`
+  add.innerHTML = `<div class="label">${tx("ed.html.verformer_hinzufuegen", { v: list.length ? ` <i>${list.length}/${DEF_MAX}</i>` : "" })}</div><div class="dfbtns">${Object.entries(DEF_T).map(([k, [n, t]]) => `<button class="sh fr" data-t="${k}" title="${t}"${list.length >= DEF_MAX || isLocked() ? " disabled" : ""}>${ICN.def[k]}<span>${n}</span></button>`).join("")}</div>`
   $$("button", add).forEach((b) => b.addEventListener("click", () => {
     const t = b.dataset.t, id = "d" + Date.now().toString(36)
     const d = { id, type: t, on: true, amt: t === "twist" ? 0.4 : t === "bend" ? 0.5 : t === "taper" ? 0.6 : t === "wave" ? 0.35 : 0.4, axis: "y", freq: t === "noise" ? 1.6 : 2, speed: t === "wave" || t === "noise" ? 0.8 : 0 }
@@ -2298,7 +2298,7 @@ function deformCtl() {
     if (d.on === false) f.classList.add("dfoff")
     // Kopf-Knöpfe: an/aus · hoch · runter · entfernen
     const tools = document.createElement("span"); tools.className = "dftools"
-    tools.innerHTML = `<button class="sh" data-a="on" title="${d.on === false ? tx("ui.einschalten") : tx("ui.ausschalten")}">${d.on === false ? EYE_OFF : EYE_ON}</button><button class="sh" data-a="up" title="Früher anwenden"${k === 0 ? " disabled" : ""}>↑</button><button class="sh" data-a="dn" title="Später anwenden"${k === list.length - 1 ? " disabled" : ""}>↓</button><button class="sh" data-a="del" title="Entfernen">×</button>`
+    tools.innerHTML = `<button class="sh" data-a="on" title="${d.on === false ? tx("ui.einschalten") : tx("ui.ausschalten")}">${d.on === false ? EYE_OFF : EYE_ON}</button><button class="sh" data-a="up" title="${tx("ui.frueher_anwenden")}"${k === 0 ? " disabled" : ""}>↑</button><button class="sh" data-a="dn" title="${tx("ui.spaeter_anwenden")}"${k === list.length - 1 ? " disabled" : ""}>↓</button><button class="sh" data-a="del" title="${tx("ui.entfernen")}">×</button>`
     $$("button", tools).forEach((b) => b.addEventListener("click", (e) => {
       e.stopPropagation(); if (isLocked()) return; tick(6); const a = b.dataset.a
       edit((p) => {
@@ -2319,7 +2319,7 @@ function deformCtl() {
 function fold(id, title, paths, sum, items, opt = {}) {
   const key = (mod || "x") + "." + id
   const el = document.createElement("div"); el.className = "fold"
-  el.innerHTML = `<button class="fhead" aria-expanded="false" title="Antippen = auf/zu · lang drücken = Abschnitt zurücksetzen"><span class="ft">${title}</span><span class="fsum"></span><i class="fdot"></i><span class="chev"></span></button><div class="fbody"></div>`
+  el.innerHTML = `<button class="fhead" aria-expanded="false" title="${tx("ed.html.antippen_auf_zu_lang")}"><span class="ft">${title}</span><span class="fsum"></span><i class="fdot"></i><span class="chev"></span></button><div class="fbody"></div>`
   const head = $(".fhead", el), body = $(".fbody", el), list = items.filter(Boolean)
   list.forEach((c) => body.appendChild(c))
   const isChg = opt.changed || (() => paths.length > 0 && changed(paths))
@@ -2843,7 +2843,7 @@ const MODULES = {
         note(tx("ed.zeichen.farbe_der_zeichen_farben")),
       ]),
       fold("schrift", tx("ui.schrift2"), ["hud.font", "hud.fontName", "hud.size", "hud.words"], () => `${{ mono: tx("ui.mono"), pixel: tx("ui.pixel"), grotesk: tx("ui.grotesk"), custom: S.hud.fontName || tx("ui.eigene2") }[S.hud.font] || ""} · ${S.hud.size} px`, [
-        segCtl("", "hud.font", [["mono", tx("ui.mono")], ["pixel", "<span style=\"font-family:Silkscreen\">Pixel</span>"], ["grotesk", "<span style=\"font-family:'Helvetica Neue',Arial,sans-serif\">Grotesk</span>"], ["custom", tx("ui.eigene2")]], true, { get: () => S.hud.font, pick: (v) => { setP("hud.font", v); renderPanel() } }),
+        segCtl("", "hud.font", [["mono", tx("ui.mono")], ["pixel", `<span style="font-family:Silkscreen">${tx("ui.pixel")}</span>`], ["grotesk", `<span style="font-family:'Helvetica Neue',Arial,sans-serif">${tx("ui.grotesk")}</span>`], ["custom", tx("ui.eigene2")]], true, { get: () => S.hud.font, pick: (v) => { setP("hud.font", v); renderPanel() } }),
         ...(S.hud.font === "custom" ? [textCtl(tx("ui.schriftname"), "hud.fontName", (v) => v.replace(/[\n;"{}<>]/g, "").slice(0, 60), (v) => v || ""), note(tx("ed.schrift.name_wie_im_schriftmenue"))] : []),
         slider({ label: tx("ui.groesse"), path: "hud.size", min: 6, max: 28, step: 1, unit: "px" }),
         textCtl(tx("ui.woerter"), "hud.words", (v) => v.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 40), (a) => a.join(", ")),
@@ -3363,8 +3363,8 @@ function fontPicker(read, pick) {
   const id = read() || "grotesk"
   const groups = [["sys", tx("ui.system"), SYS_FONTS.map((s) => s[0])], ...PH_FONTS.groups.map(([g, n]) => [g, n, PH_FONTS.fonts.filter((f) => f.g === g).map((f) => f.id)])]
   const order = groups.flatMap((g) => g[2])
-  el.innerHTML = `<div class="label">Schrift <span class="fpn">${order.length}</span></div>` +
-    `<button class="fpCur" aria-expanded="${fpOpen}" title="Schriften zeigen"><span style="font:${fpCss(id)}">${fpName(id)}</span><i>${fpOpen ? "▴" : "▾"}</i></button>` +
+  el.innerHTML = `<div class="label">${tx("ui.schrift")} <span class="fpn">${order.length}</span></div>` +
+    `<button class="fpCur" aria-expanded="${fpOpen}" title="${tx("ui.schriften_zeigen")}"><span style="font:${fpCss(id)}">${fpName(id)}</span><i>${fpOpen ? "▴" : "▾"}</i></button>` +
     `<div class="fpList" tabindex="0"${fpOpen ? "" : " hidden"}>` + groups.map(([g, n, ids]) => `<div class="fpG">${n.toUpperCase()}</div>` +
       ids.map((k) => `<button class="fpRow${k === id ? " on" : ""}" data-f="${k}" tabindex="-1" title="${fpName(k)}"><span style="font:${fpCss(k)}">${fpName(k)}</span>${k === "witch" ? tx("ui.witch_of_thebes") : ""}</button>`).join("")).join("") + `</div>`
   const cur = $(".fpCur", el), list = $(".fpList", el)
@@ -3391,7 +3391,7 @@ function textSourceCtls(sp = "source", tp = "form.t") {
   { const c = get(S, sp); if (c) for (const k in TEXT_DEF) if (c[k] === undefined) c[k] = TEXT_DEF[k] } // Texte aus 10m: fehlende Felder = Standard (sieht gleich aus)
   const keep = () => (lastText = clone(cur()))
   const el = document.createElement("div")
-  el.innerHTML = `<div class="label">Text · bis 4 Zeilen</div><textarea class="text sh fr" rows="2" spellcheck="false" maxlength="100"></textarea>`
+  el.innerHTML = `<div class="label">${tx("ed.html.text_bis_4_zeilen")}</div><textarea class="text sh fr" rows="2" spellcheck="false" maxlength="100"></textarea>`
   const t = $("textarea", el); let tm = 0
   const commit = () => { clearTimeout(tm); const v = t.value.slice(0, 100); if (v === cur().text) return; edit((p) => (get(p, sp).text = v)); keep() }
   t.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(commit, 450) })
@@ -3401,12 +3401,12 @@ function textSourceCtls(sp = "source", tp = "form.t") {
   el._sync()
   const pick = (k) => (v) => { edit((p) => (get(p, sp)[k] = v)); keep(); renderPanel() }
   const fonts = fontPicker(() => cur().font || "grotesk", pick("font"))
-  const cut = segCtl(tx("ui.schnitt"), null, [["regular", '<span style="font-weight:400">Regular</span>'], ["bold", '<span style="font-weight:700">Bold</span>'], ["italic", '<i style="font-weight:700">Kursiv</i>']], true,
+  const cut = segCtl(tx("ui.schnitt"), null, [["regular", `<span style="font-weight:400">Regular</span>`], ["bold", `<span style="font-weight:700">Bold</span>`], ["italic", `<i style="font-weight:700">${tx("ui.kursiv")}</i>`]], true,
     { get: () => (cur().italic ? "italic" : cur().weight === "regular" ? "regular" : "bold"), pick: (v) => { edit((p) => { const q = get(p, sp); if (v === "italic") q.italic = !q.italic; else { q.weight = v; q.italic = false } }); keep(); renderPanel() } })
   const out = [el, fonts, cut]
   { const ph = PH_BY_ID[cur().font]
     if (ph) { const s = ph.s, n = [s.b ? "" : tx("ui.kein_bold"), s.i ? "" : tx("ed.textSourceCtls.kursiv_wird_schraeg_gestellt")].filter(Boolean).join(" · "); if (n) out.push(note(n))
-      const m = phMissing[cur().font]; if (m) out.push(note(`<span style="color:var(--signal)">Fehlt in dieser Schrift: ${m.replace(/[<>&]/g, "")}</span> – wird ausgelassen.`)) } }
+      const m = phMissing[cur().font]; if (m) out.push(note(`<span style="color:var(--signal)">${tx("ed.html.fehlt_in_dieser_schrift", { v: m.replace(/[<>&]/g, "") })}</span> ${tx("ui.wird_ausgelassen")}`)) } }
   if (tp) out.push(slider({ label: tx("ui.schriftgroesse"), path: tp + ".s", min: 0.2, max: 2.5, step: 0.02, fmt: (v) => Math.round(v * 100), unit: "%" }))
   out.push(
     slider({ label: tx("ui.laufweite"), path: sp + ".tracking", min: -0.1, max: 0.5, step: 0.01, live: false, fmt: (v) => (Math.abs(v) < 0.001 ? "0" : (v > 0 ? "+" : "−") + Math.round(Math.abs(v) * 100)) }),
@@ -3513,7 +3513,7 @@ function renderPanelInner(anim) {
   pw.style.display = ""
   const M = MODULES[mod]
   const keepY = !anim && P.dataset.m === mod ? P.scrollTop : 0; P.dataset.m = mod // 26a: gleiches Panel neu aufgebaut → Scrollposition bleibt
-  P.innerHTML = `<div class="lockNote">Ebene gesperrt – Schloss auf der Karte lösen, um zu bearbeiten.</div><button class="grip" aria-label="Panel ein-/ausklappen"></button>${MOD_ON[mod] ? `<button class="sw sh fr ptog${MOD_ON[mod].get() ? " on" : ""}" role="switch" aria-checked="${MOD_ON[mod].get()}" aria-label="${M.title} an/aus" title="${M.title} an/aus"></button>` : ""}<button class="ppin sh${focusOn ? " on" : ""}" aria-label="Fokus" aria-pressed="${focusOn}" title="Fokus: nur dieses Werkzeug – Bühne löst nichts anderes aus, Werkzeuge springen nicht um"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5 1.5h4l-.6 4 2.6 2.4H3l2.6-2.4z"/><path d="M7 8v4.5"/></svg></button><button class="pclose sh" aria-label="Panel schließen" title="Schließen (Esc)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button><h2>${M.title}</h2><div class="sub">${M.sub}</div><div class="focusTag">FOKUS · ${M.title}</div>`; P.appendChild(P.querySelector(".focusTag")); P.appendChild(P.querySelector(".lockNote"))
+  P.innerHTML = `<div class="lockNote">${tx("ed.html.ebene_gesperrt_schloss_auf")}</div><button class="grip" aria-label="${tx("ui.panel_ein_ausklappen")}"></button>${MOD_ON[mod] ? `<button class="sw sh fr ptog${MOD_ON[mod].get() ? " on" : ""}" role="switch" aria-checked="${MOD_ON[mod].get()}" aria-label="${tx("ed.html.an_aus", { title: M.title })}" title="${tx("ed.html.an_aus", { title: M.title })}"></button>` : ""}<button class="ppin sh${focusOn ? " on" : ""}" aria-label="${tx("ui.fokus")}" aria-pressed="${focusOn}" title="${tx("ed.html.fokus_nur_dieses_werkzeug")}"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5 1.5h4l-.6 4 2.6 2.4H3l2.6-2.4z"/><path d="M7 8v4.5"/></svg></button><button class="pclose sh" aria-label="${tx("ui.panel_schliessen")}" title="${tx("ui.schliessen_esc")}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button><h2>${M.title}</h2><div class="sub">${M.sub}</div><div class="focusTag">${tx("ed.html.fokus", { title: M.title })}</div>`; P.appendChild(P.querySelector(".focusTag")); P.appendChild(P.querySelector(".lockNote"))
   { const h = $("h2", P); if (h) requestAnimationFrame(() => { let fs = 22; h.style.fontSize = ""; while (h.scrollWidth > h.clientWidth + 1 && fs > 13) h.style.fontSize = --fs + "px" }) }
   foldPhoneOpen = false
   ctrls = M.build()
@@ -3597,7 +3597,7 @@ function syncGuideBtn() {
 function toggleGuides() { UIST.guides = UIST.guides === false; uiChanged(); tick(8); toast(UIST.guides ? tx("ed.toggleGuides.griffe_hilfslinien_an_g") : tx("ed.toggleGuides.griffe_hilfslinien_aus_nur")) }
 function guideRow() {
   const el = document.createElement("div"); el.className = "row"
-  el.innerHTML = `<span class="grow">Griffe zeigen <span class="gtag">G</span></span><button class="sw sh fr" role="switch" aria-label="Griffe auf der Bühne"></button>`
+  el.innerHTML = `<span class="grow">${tx("ui.griffe_zeigen")} <span class="gtag">G</span></span><button class="sw sh fr" role="switch" aria-label="${tx("ed.html.griffe_auf_der_buehne")}"></button>`
   const b = $("button", el)
   b.addEventListener("click", () => toggleGuides())
   el._sync = () => { const on = UIST.guides !== false; b.classList.toggle("on", on); b.setAttribute("aria-checked", on) }
@@ -3662,8 +3662,8 @@ function renderFmt() {
   const ico = (w, h) => { const k = 14 / Math.max(w, h); return `<i style="width:${Math.max(4, Math.round(w * k))}px;height:${Math.max(4, Math.round(h * k))}px"></i>` }
   box.innerHTML = FORMATS.map(([g, list]) => `<div class="fgrp"><div class="label">${g.toUpperCase()}</div><div class="fchips">${list.map(([id, n, w, h]) =>
     `<button class="fchip sh${o.format === id ? " on" : ""}" data-id="${id}" title="${n} · ${w} × ${h} px">${ico(w, h)}<span>${n}<small>${w}×${h}</small></span></button>`).join("")}</div></div>`).join("") +
-    `<div class="fgrp"><div class="label">BENUTZERDEFINIERT</div><div class="fcustom"><input id="fmtW" inputmode="numeric" aria-label="Breite in Pixel" value="${o.w}"><span>×</span><input id="fmtH" inputmode="numeric" aria-label="Höhe in Pixel" value="${o.h}"><span class="sub">px</span></div>` +
-    `<div class="note" style="margin:0 0 8px">Enter übernimmt. Print-Formate bei 300 dpi. Der Standbild-Export rechnet in Formatbreite (max. 4096 px, PNG 2×/4× darüber).</div></div>`
+    `<div class="fgrp"><div class="label">${tx("ui.benutzerdefiniert")}</div><div class="fcustom"><input id="fmtW" inputmode="numeric" aria-label="${tx("ui.breite_in_pixel")}" value="${o.w}"><span>×</span><input id="fmtH" inputmode="numeric" aria-label="${tx("ui.hoehe_in_pixel")}" value="${o.h}"><span class="sub">px</span></div>` +
+    `<div class="note" style="margin:0 0 8px">${tx("ed.html.enter_uebernimmt_print_formate")}</div></div>`
   $$(".fchip", box).forEach((b) => b.addEventListener("click", () => { const f = FMT_BY_ID[b.dataset.id]; setFormat(f[0], f[2], f[3]) }))
   $$(".fcustom input", box).forEach((inp) => inp.addEventListener("keydown", (e) => {
     e.stopPropagation()
@@ -3753,9 +3753,9 @@ function renderFormRows() {
     const op = i === 0 ? "" : OPS[S.forms[i - 1].op][0], on = tool === "arrange" && i === selForm
     const hid = formHidden(i)
     h += `<div class="frow sh${on ? " on" : ""}${hid ? " hid" : ""}" data-i="${i}" role="button" tabindex="0" title="${i === 0 ? tx("ui.basis") : OPS[S.forms[i - 1].op][1]}"><span class="op">${op || "●"}</span><span class="fn">${escX(formLabel(i))}</span><span class="ft">${i === 0 ? tx("ui.basis") : OPS[S.forms[i - 1].op][1]}</span>` +
-      (one ? "" : `<span class="fx"><button class="feye" aria-label="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}" title="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="Form entfernen" title="Form entfernen"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>`) + `</div>`
+      (one ? "" : `<span class="fx"><button class="feye" aria-label="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}" title="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="${tx("ui.form_entfernen")}" title="${tx("ui.form_entfernen")}"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>`) + `</div>`
   }
-  if (formCount() < 6) h += `<button class="frow add" id="addForm"><span class="op">+</span><span class="fn">Form hinzufügen</span></button><div class="fmenu" id="formMenu">${[["sphere", tx("ui.kugel")], ["cube", tx("ui.wuerfel2")], ["torus", tx("ui.torus2")], ["flat", tx("ui.flache_form")], ["text", tx("ui.text")], ["svg", "SVG laden …"]].map(([k, n]) => `<button class="sh" data-k="${k}" title="${n}" aria-label="${n}">${SHAPE_ICONS[k]}</button>`).join("")}</div>`
+  if (formCount() < 6) h += `<button class="frow add" id="addForm"><span class="op">+</span><span class="fn">${tx("ui.form_hinzufuegen")}</span></button><div class="fmenu" id="formMenu">${[["sphere", tx("ui.kugel")], ["cube", tx("ui.wuerfel2")], ["torus", tx("ui.torus2")], ["flat", tx("ui.flache_form")], ["text", tx("ui.text")], ["svg", "SVG laden …"]].map(([k, n]) => `<button class="sh" data-k="${k}" title="${n}" aria-label="${n}">${SHAPE_ICONS[k]}</button>`).join("")}</div>`
   box.innerHTML = one && tool !== "arrange" ? h.replace(/<div class="frow sh[^"]*" data-i="0"[\s\S]*?<\/div>/, "") : h
   $$(".frow[data-i]", box).forEach((b) => {
     const i = +b.dataset.i
@@ -3896,6 +3896,7 @@ function toggleKeys(on) { const k = $("#keys"); if (on === undefined) on = !k.cl
 $("#hint").addEventListener("click", (e) => { if (e.target.closest("#keysBtn")) { tick(8); toggleKeys(true) } })
 $("#keys").addEventListener("click", (e) => { if (e.target.id === "keys" || e.target.closest("#keysClose")) toggleKeys(false) })
 seg($("#wheelSeg"), UIST.wheel, (v) => { UIST.wheel = v; wheelKind = null; saveUI(); tick(8) })
+seg($("#langSeg"), lang, (v) => { if (v !== lang) { tick(8); save(); setLang(v) } }) // Sprache: speichert die Szene, lädt neu
 let toolPrevMod = null // 12a: Panel, das vor Anordnen/Verformen offen war
 function setTool(t, quiet) {
   if (mod !== "formen" && mod !== "anord" && mod !== "malen") toolPrevMod = mod
@@ -4075,17 +4076,17 @@ function renderStack(anim) {
     $$(".lghost", box).forEach((g) => (g.style.top = parseFloat(g.style.top) + ADD_P + "px"))
     const a = document.createElement("button"); a.className = "lghost addg sh fr"; a.style.top = "0px"; a.style.setProperty("--s", 1 - (back + 1) * 0.045); a.style.zIndex = 0
     a.setAttribute("aria-label", tx("ui.neue_leere_ebene")); a.title = tx("ed.renderStack.neue_leere_ebene_grundform")
-    a.innerHTML = `<span class="sh fr"><b>+</b><em style="font-style:normal">Neue Ebene</em></span>`
+    a.innerHTML = `<span class="sh fr"><b>+</b><em style="font-style:normal">${tx("ui.neue_ebene")}</em></span>`
     a.addEventListener("click", (e) => { e.stopPropagation(); tick(8); addLayer() })
     box.insertBefore(a, box.firstChild)
   }
   $("#lstack").style.paddingTop = back * GHOST_P + (canAdd ? ADD_P : 0) + "px"
   const L = S.layers[S.layer]
   syncCard()
-  $("#lyrTag").innerHTML = n > 1 ? `<span>Ebene ${S.layer + 1}/${n}<button class="lcdot" id="cCol" style="--dc:${lcolOf(L)}" title="Ebenenfarbe" aria-label="Ebenenfarbe"></button></span>` +
-    `<button class="bchip sh${L.blend !== "normal" ? " set" : ""}" id="cBlend" title="Mischmodus – wie diese Ebene mit den Ebenen dahinter verrechnet wird">${ICN.lblend[L.blend] || ""}${BLEND_NAMES[L.blend]}</button>` +
+  $("#lyrTag").innerHTML = n > 1 ? `<span>${tx("ed.html.ebene", { v: S.layer + 1, n: n })}<button class="lcdot" id="cCol" style="--dc:${lcolOf(L)}" title="${tx("ui.ebenenfarbe")}" aria-label="${tx("ui.ebenenfarbe")}"></button></span>` +
+    `<button class="bchip sh${L.blend !== "normal" ? " set" : ""}" id="cBlend" title="${tx("ed.html.mischmodus_wie_diese_ebene")}">${ICN.lblend[L.blend] || ""}${BLEND_NAMES[L.blend]}</button>` +
     (L.hull && hullName(L) ? hullChip(L, "cHull") : "") +
-    (linkMates(S.layer).length ? `<button class="bchip sh set lkc" id="cLink" title="Verknüpft – Verschieben, Drehen und Skalieren wirken auf alle">${LINK_IC}${linkMates(S.layer).length + 1}</button>` : "") +
+    (linkMates(S.layer).length ? `<button class="bchip sh set lkc" id="cLink" title="${tx("ed.html.verknuepft_verschieben_drehen_und")}">${LINK_IC}${linkMates(S.layer).length + 1}</button>` : "") +
     (L.visible ? "" : "<span>ausgeblendet</span>") : ""
   if ($("#cHull")) $("#cHull").addEventListener("click", (e) => { e.stopPropagation(); openHull(S.layer) })
   if ($("#cLink")) $("#cLink").addEventListener("click", (e) => { e.stopPropagation(); toggleMixer(true) })
@@ -4251,11 +4252,11 @@ function renderMixer() {
     const L = S.layers[i], act = i === S.layer
     const r = document.createElement("div"); r.className = "mrow sh fr" + (act ? " on" : "") + (L.visible ? "" : " off")
     r.innerHTML = `<div class="mtop"><canvas class="sh fr" width="128" height="96" data-i="${i}"></canvas>
-      <div class="mname"><b><button class="lcdot" style="--dc:${lcolOf(L)}" title="Ebenenfarbe" aria-label="Ebenenfarbe"></button>${escX(layerLabel(i))}</b><span>Ebene ${i + 1}${act ? " · <i>aktiv</i>" : tx("ed.renderMixer.antippen_zum_bearbeiten")}</span></div>
+      <div class="mname"><b><button class="lcdot" style="--dc:${lcolOf(L)}" title="${tx("ui.ebenenfarbe")}" aria-label="${tx("ui.ebenenfarbe")}"></button>${escX(layerLabel(i))}</b><span>${tx("ed.html.ebene2", { v: i + 1, v2: act ? tx("ed.mixer.aktiv") : tx("ed.renderMixer.antippen_zum_bearbeiten") })}</span></div>
       <div class="mbtns"><button class="eye sh${L.visible ? "" : " off"}" aria-label="${L.visible ? tx("ui.ausblenden") : tx("ui.einblenden")}" title="${L.visible ? tx("ui.ausblenden") : tx("ui.einblenden")}">${L.visible ? EYE_ON : EYE_OFF}</button>
       <button class="lock sh${L.locked ? " on" : ""}" aria-label="${L.locked ? tx("ui.entsperren") : tx("ui.sperren")}" title="${L.locked ? tx("ui.entsperren") : tx("ui.sperren")}">${L.locked ? LOCK_ON : LOCK_OFF}</button>
-      <button class="up sh" aria-label="Nach vorn" title="Nach vorn"${i === n - 1 || L.locked ? " disabled" : ""}>↑</button><button class="dn sh" aria-label="Nach hinten" title="Nach hinten"${i === 0 || L.locked ? " disabled" : ""}>↓</button>
-      <button class="del sh" aria-label="Löschen" title="Löschen"${n < 2 || L.locked ? " disabled" : ""}>×</button></div></div>
+      <button class="up sh" aria-label="${tx("ui.nach_vorn")}" title="${tx("ui.nach_vorn")}"${i === n - 1 || L.locked ? " disabled" : ""}>↑</button><button class="dn sh" aria-label="${tx("ui.nach_hinten")}" title="${tx("ui.nach_hinten")}"${i === 0 || L.locked ? " disabled" : ""}>↓</button>
+      <button class="del sh" aria-label="${tx("ui.loeschen2")}" title="${tx("ui.loeschen2")}"${n < 2 || L.locked ? " disabled" : ""}>×</button></div></div>
       <div class="mctl"></div>`
     // Formen der Ebene als Unterzeilen (bei mehr als einer Form) – Auge und ✕ wie auf der Karte
     const LD = act ? S : { ...S, ...L.data }
@@ -4263,7 +4264,7 @@ function renderMixer() {
       const sub = document.createElement("div"); sub.className = "msub"
       const rows = [{ src: LD.source, hid: !!LD.form.hidden, op: "" }].concat(LD.forms.map((f) => ({ src: f.source, hid: !!f.hidden, op: f.op })))
       sub.innerHTML = rows.map((f, k) => `<div class="frow${f.hid ? " hid" : ""}" data-k="${k}"><span class="op">${k ? OPS[f.op][0] : "●"}</span><span class="fn">${escX(f.src.type === "svg" ? (f.src.name || "SVG").replace(/\.svg$/i, "").toUpperCase() : NAMES[f.src.shape] || tx("ui.form"))}</span><span class="ft">${k ? OPS[f.op][1] : tx("ui.basis")}</span>` +
-        (act ? `<span class="fx"><button class="feye" aria-label="${f.hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(f.hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="Form entfernen"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>` : "") + `</div>`).join("")
+        (act ? `<span class="fx"><button class="feye" aria-label="${f.hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(f.hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="${tx("ui.form_entfernen")}"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>` : "") + `</div>`).join("")
       if (act) $$(".frow", sub).forEach((b) => { const k = +b.dataset.k; $(".feye", b).addEventListener("click", () => toggleFormVis(k)); $(".fdel", b).addEventListener("click", () => removeForm(k)) })
       else sub.title = tx("ed.renderMixer.ebene_antippen_um_ihre")
       $(".mtop", r).after(sub)
@@ -4274,13 +4275,13 @@ function renderMixer() {
     const mo = slider({ label: tx("ui.tempo"), path: `layers.${i}.motion`, min: 0.05, max: 2, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) })
     mo.title = tx("ed.renderMixer.tempo_der_ebene_wirkt")
     const bl = document.createElement("div"); bl.className = "mblend"
-    bl.innerHTML = `<div class="label">Mischmodus</div><button class="bchip sh${L.blend !== "normal" ? " set" : ""}">${ICN.lblend[L.blend] || ""}${BLEND_NAMES[L.blend]}</button>` +
-      (n > 1 ? `<span class="mhull"><span class="label">Hülle</span>${hullChip(L)}</span>` : "") +
-      (n > 1 ? `<span class="mhull"><span class="label">Kette</span>${linkChip(i)}</span>` : "")
+    bl.innerHTML = `<div class="label">${tx("ui.mischmodus")}</div><button class="bchip sh${L.blend !== "normal" ? " set" : ""}">${ICN.lblend[L.blend] || ""}${BLEND_NAMES[L.blend]}</button>` +
+      (n > 1 ? `<span class="mhull"><span class="label">${tx("ui.huelle")}</span>${hullChip(L)}</span>` : "") +
+      (n > 1 ? `<span class="mhull"><span class="label">${tx("ui.kette")}</span>${linkChip(i)}</span>` : "")
     $(".bchip", bl).addEventListener("click", (e) => { e.stopPropagation(); openBlend(e.currentTarget, i) })
     if (n > 1) { $$(".mhull .lkc", bl).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); if (b.dataset.a === "align") return linkAlign(); if (L.locked) return toast(tx("ui.ebene_ist_gesperrt")); linkToggle(i) })) }
     if (n > 1) $(".mhull .bchip:not(.lkc)", bl).addEventListener("click", (e) => { e.stopPropagation(); if (L.locked) return toast(tx("ui.ebene_ist_gesperrt")); openHull(i) })
-    const fxw = document.createElement("div"); fxw.className = "mfx"; fxw.innerHTML = '<div class="label">Effekte</div>'; fxw.appendChild(fxRow(i))
+    const fxw = document.createElement("div"); fxw.className = "mfx"; fxw.innerHTML = `<div class="label">${tx("ui.effekte")}</div>`; fxw.appendChild(fxRow(i))
     if (n > 1) { const xb = document.createElement("button"); xb.className = "bchip sh xfb"; xb.textContent = tx("ui.uebernehmen"); xb.title = tx("ed.renderMixer.effekte_von_einer_anderen"); xb.addEventListener("click", (e) => { e.stopPropagation(); if (L.locked) return toast(tx("ui.ebene_ist_gesperrt")); openXfer(i) }); fxw.appendChild(xb) }
     ctl.append(op, mo, bl, fxw); mixCtls.push(op, mo)
     const go = (e) => { if (e && e.target.closest(".lcdot")) return; if (!act) { stackDir = 1; switchLayer(i) } }
@@ -4295,7 +4296,7 @@ function renderMixer() {
   }
   { // 27a: Bühne liegt hinter allen Ebenen – letzte Karte
     const r = document.createElement("div"); r.className = "mrow sh fr mstageRow"
-    r.innerHTML = `<button class="mstage"><span class="bgPrev${S.background.enabled ? "" : " off"}" style="background:${bgCss(S.background)}"></span><span><b>BÜHNE</b><span>${escX(stageMeta())}</span></span></button>`
+    r.innerHTML = `<button class="mstage"><span class="bgPrev${S.background.enabled ? "" : " off"}" style="background:${bgCss(S.background)}"></span><span><b>${tx("ui.buehne")}</b><span>${escX(stageMeta())}</span></span></button>`
     $(".mstage", r).addEventListener("click", () => { tick(8); toggleMixer(false); mod = "hgrund"; renderPanel(true) })
     box.appendChild(r)
   }
@@ -4593,7 +4594,7 @@ function svgImportDialog(text, name, an) {
     const room = MAX_LAYERS - S.layers.length + 1
     const render = () => {
       box.innerHTML = ""
-      const h = document.createElement("div"); h.className = "imphead"; h.innerHTML = `<b class="px">SVG AUFTEILEN</b><span>${escX(name)} · ${an.nShapes} Formen${an.nStroke ? tx("ed.render.ohne_fuellung", { nStroke: an.nStroke }) : ""}</span>`; box.appendChild(h)
+      const h = document.createElement("div"); h.className = "imphead"; h.innerHTML = `<b class="px">${tx("ui.svg_aufteilen")}</b><span>${tx("ed.html.formen", { name: escX(name), nShapes: an.nShapes, v: an.nStroke ? tx("ed.render.ohne_fuellung", { nStroke: an.nStroke }) : "" })}</span>`; box.appendChild(h)
       const one = IMP.look === "front"
       box.appendChild(segCtl(tx("ui.darstellung2"), null, [["card", IMP_ICN.card, tx("ed.render.pappen_jede_flaeche_wird")], ["front", IMP_ICN.front, tx("ed.render.nur_front_phasik_baut")]], true, { get: () => IMP.look, pick: (v) => { IMP.look = v; render() } }))
       if (!one) {
@@ -5003,8 +5004,8 @@ function expChips() {
   if (Math.abs(aspectOf(S.output) - 16 / 9) > 0.01) warn.push(tx("ed.expChips.format_in_framer_die"))
   if (S.layers.length > 1) warn.push(tx("ed.expChips.ebenen_exportiert_wird_nur", { v: S.layer + 1, length: S.layers.length }))
   const wl = webLoad()
-  $("#expChips").innerHTML = `<span class="chip sh fr"><span class="amp a${wl.lvl}"></span>Web-Last <b>${wl.name}</b>${wl.why.length ? " · " + wl.why.join(", ") : ""} · ${WEB_TIP[wl.lvl]}</span>` + rows.map(([a, b]) => `<span class="chip sh fr">${a} <b>${b}</b></span>`).join("") +
-    (warn.length ? `<span class="chip sh fr warn">Erst ab Phasik_04: <b>${warn.join(", ")}</b></span>` : "")
+  $("#expChips").innerHTML = `<span class="chip sh fr"><span class="amp a${wl.lvl}"></span>${tx("ui.web_last")} <b>${wl.name}</b>${wl.why.length ? " · " + wl.why.join(", ") : ""} · ${WEB_TIP[wl.lvl]}</span>` + rows.map(([a, b]) => `<span class="chip sh fr">${a} <b>${b}</b></span>`).join("") +
+    (warn.length ? `<span class="chip sh fr warn">${tx("ui.erst_ab_phasik_04")} <b>${warn.join(", ")}</b></span>` : "")
 }
 let expTab = "framer"
 async function openExport() {
@@ -5602,7 +5603,7 @@ function buildStillCtl() {
   // „Im Bild“: alles auf einen Blick – was nicht in der Szene ist, steht ausgegraut da (statt zu verschwinden)
   {
     const items = [["bg", tx("ui.hintergrund"), S.background.enabled], ["shadow", tx("ui.schatten"), (S.floor || DEFAULT.floor).shadow > 0.001], ["face", tx("ui.flaeche2"), lp.some((p) => p.form.face && p.form.face.on)], ["light", tx("ui.licht2"), lp.some((p) => p.light && p.light.enabled)], ["glow", tx("ui.glow2"), lp.some((p) => p.glow.enabled)], ["fur", tx("ui.fell2"), lp.some((p) => p.fur.enabled)], ["hud", "HUD", true], ["glitch", tx("ui.glitch2"), true], ["trails", tx("ui.schlieren"), true]]
-    const el = document.createElement("div"); el.innerHTML = '<div class="label">Im Bild</div><div class="ichips"></div>'
+    const el = document.createElement("div"); el.innerHTML = `<div class="label">${tx("ui.im_bild")}</div><div class="ichips"></div>`
     const box2 = $(".ichips", el)
     const sync = () => $$("button", box2).forEach((b) => b.classList.toggle("on", !b.disabled && !!STILL[b.dataset.k]))
     items.forEach(([k, n, has]) => {
@@ -5866,7 +5867,7 @@ function webLoad() {
     u += n * k
   })
   const lvl = u <= WEB_LIMIT[0] ? 0 : u <= WEB_LIMIT[1] ? 1 : 2
-  return { u: Math.round(u), lvl, name: ["leicht", "mittel", "schwer"][lvl], why: [...new Set(why)] }
+  return { u: Math.round(u), lvl, name: [tx("ui.leicht"), tx("ui.mittel"), tx("ui.schwer")][lvl], why: [...new Set(why)] }
 }
 const WEB_TIP = [tx("ed.x.website_besucher_laeuft_auch"), tx("ed.x.website_besucher_desktop_gut"), tx("ed.x.website_besucher_als_hero")]
 
@@ -6077,7 +6078,7 @@ setInterval(() => {
   const n = live.reduce((a, x) => a + x.eng.count, 0).toLocaleString("de-DE") + tx("ed.x.partikel") + (LE.length > 1 ? tx("ed.x.ebenen", { length: LE.length, v: sl ? `, ${sl} pausiert` : "" }) : "")
   const wl = webLoad()
   if (!engine.paused) $("#frameNo").textContent = String(engine.frame).padStart(4, "0")
-  $("#lstats").innerHTML = `<span class="amp a${wl.lvl}" title="${WEB_TIP[wl.lvl]}"></span>Web-Last ${wl.name} · ${f} fps<br>${n}${QL < 1 ? `<br><span class="q" title="Bildrate war zu niedrig – die Bühne rechnet mit weniger Pixeln, Export bleibt voll">Auflösung ${Math.round(QL * 100)} %</span>` : ""}`
+  $("#lstats").innerHTML = `<span class="amp a${wl.lvl}" title="${WEB_TIP[wl.lvl]}"></span>${tx("ed.html.web_last_fps", { name: wl.name, f: f })}<br>${n}${QL < 1 ? `<br><span class="q" title="${tx("ed.html.bildrate_war_zu_niedrig")}">${tx("ed.html.aufloesung", { v: Math.round(QL * 100) })}</span>` : ""}`
   const cr = `Phasik ${RELEASE_LABEL}<br>${COPY}`; if ($("#stats")._c !== cr) { $("#stats").innerHTML = cr; $("#stats")._c = cr }
   placeStats()
 }, 500)
