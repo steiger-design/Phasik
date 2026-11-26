@@ -1042,7 +1042,6 @@
  "ed.griff.radius": "Radius {v}",
  "ui.elastisch": "Elastisch",
  "ui.bleibt": "Bleibt",
- "ui.fill_currentcolor_stroke_none": "fill=\"currentColor\" stroke=\"none\"",
  "ui.n_eck": "n-Eck",
  "ui.effekte": "Effekte",
  "ui.bewegung": "Bewegung",
@@ -1238,7 +1237,6 @@
  "ed.setCrop.ausschnitt_rahmen_mit_f": "Ausschnitt · Rahmen mit <b>F</b> einblenden",
  "ed.layout.export_kamera": "{output} · {aspect} · Export-Kamera",
  "ui.element2": "Element",
- "ed.bgElSvg.filter_url_pheltint": " filter=\"url(#phElTint)\"",
  "ed.loadBgEl.das_svg_ist_groesser": "Das SVG ist größer als <b>400 KB</b> – für den Hintergrund bitte vereinfachen",
  "ed.loadBgEl.das_ist_kein_svg": "Das ist kein SVG",
  "ed.loadBgEl.liegt_jetzt_im_hintergrund": "<b>{name}</b> liegt jetzt im Hintergrund",
@@ -1435,5 +1433,8 @@
  "shape.blob": "Klecks",
  "shape.chalk": "Kreide",
  "shape.custom": "Eigene",
- "html.langSeg.aria": "Sprache · Language"
+ "html.langSeg.aria": "Sprache · Language",
+ "ui.eingeben": "{label} eingeben",
+ "ed.x.pausiert": ", {n} pausiert",
+ "ui.plural_ebene": "n"
 }

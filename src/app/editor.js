@@ -2,6 +2,8 @@
 import { THREE, SHAPES, SHAPE_ORDER, parseColor, prepCustomShape, createEngine } from "../engine/engine.js"
 import { hx2, toHex, bgStops, stopsAt } from "../engine/gradient.js"
 import { t as tx, lang, setLang } from "./i18n.js"
+// Zahlen in der Sprache der Oberfläche: Dezimalkomma bzw. -punkt, Tausender
+const DEC = lang === "de" ? "," : ".", LOC = lang === "de" ? "de-DE" : "en-US"
 
 // =====================================================================
 // PRESET-SCHEMA v1 (siehe Doc „Preset-Schema & Framer-Brücke“)
@@ -159,7 +161,7 @@ const isDark = () => document.body.classList.contains("dark")
 const outDark = (p = S) => (p.background && p.background.enabled ? lum(bgTone(p.background)) < 0.5 : isDark())
 function lum(hex) { const n = parseInt(hex.slice(1), 16); return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }
-function fmtKB(n) { return (n / 1024).toFixed(n < 10240 ? 1 : 0).replace(".", ",") + " KB" }
+function fmtKB(n) { return (n / 1024).toFixed(n < 10240 ? 1 : 0).replace(".", DEC) + " KB" }
 // Ausgabe-Formate: Palette nach Einsatz (Pixelmaße; Print bei 300 dpi) + benutzerdefiniert
 const FORMATS = [
   [tx("ui.web"), [["web-hd", tx("ui.desktop"), 1920, 1080], ["web-1610", tx("ui.hero_16_10"), 1440, 900], ["web-43", "4:3", 1600, 1200], ["web-21", tx("ui.breit_21_9"), 2560, 1080]]],
@@ -995,7 +997,7 @@ function bgElSvg(W, H, e) {
   const tint = e.tint && e.tint !== "auto" ? (e.tint === "signal" ? "#E8461E" : e.tint) : null
   const bm = BLENDS[e.blend] && e.blend !== "normal" ? ` style="mix-blend-mode:${e.blend === "add" ? "screen" : BLENDS[e.blend]}"` : ""
   const flt = tint ? `<defs><filter id="phElTint"><feFlood flood-color="${tint}"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>` : ""
-  return `${flt}<g id="Hintergrund-Element" data-name="${escX(e.name || tx("ui.element2"))}"${bm}${(e.opacity ?? 1) < 0.999 ? ` opacity="${f(e.opacity)}"` : ""}${tint ? tx("ed.bgElSvg.filter_url_pheltint") : ""} transform="translate(${f(g.cx)} ${f(g.cy)}) rotate(${f(e.rot || 0)}) scale(${f(g.sc)}) translate(${f(-vx - vw / 2)} ${f(-vy - vh / 2)})">${info.inner}</g>`
+  return `${flt}<g id="Hintergrund-Element" data-name="${escX(e.name || tx("ui.element2"))}"${bm}${(e.opacity ?? 1) < 0.999 ? ` opacity="${f(e.opacity)}"` : ""}${tint ? " filter=\"url(#phElTint)\"" : ""} transform="translate(${f(g.cx)} ${f(g.cy)}) rotate(${f(e.rot || 0)}) scale(${f(g.sc)}) translate(${f(-vx - vw / 2)} ${f(-vy - vh / 2)})">${info.inner}</g>`
 }
 let bgElSig = ""
 function drawBgEl(force) {
@@ -1448,7 +1450,7 @@ function linkAlign() {
     Object.assign(t, clone(T0))
   }))
   mates.forEach((j) => { const x = LE[j]; if (x) x.eng.update(flatFor(j)) })
-  tick(10); toast(tx("ed.linkAlign.verknuepfte_ebene_exakt_ausgerichtet", { length: mates.length, v: mates.length > 1 ? "n" : "" }))
+  tick(10); toast(tx("ed.linkAlign.verknuepfte_ebene_exakt_ausgerichtet", { length: mates.length, v: mates.length > 1 ? tx("ui.plural_ebene") : "" }))
 }
 function linkToggle(i) {
   const a = S.layer; tick(8)
@@ -1606,7 +1608,7 @@ function slider({ label, path, min, max, step = 0.01, unit = "", fmt, live = tru
     <div class="track" tabindex="0" role="slider" aria-label="${label}"><div class="base"></div><div class="fill"></div>
     <div class="tick" style="left:0"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:calc(100% - 1px)"></div><div class="thumb"></div></div>`
   const tr = $(".track", el), th = $(".thumb", el), fi = $(".fill", el), va = $(".val", el)
-  const f = fmt || ((v) => (unit === "%" ? Math.round(((v - min) / (max - min)) * 100) : Number.isInteger(step) ? v : v.toFixed(step < 0.1 ? 2 : 1).replace(".", ",")))
+  const f = fmt || ((v) => (unit === "%" ? Math.round(((v - min) / (max - min)) * 100) : Number.isInteger(step) ? v : v.toFixed(step < 0.1 ? 2 : 1).replace(".", DEC)))
   const u = unit === "%" ? "%" : unit
   let snapped = null, dragging = false
   const render = () => {
@@ -1647,7 +1649,7 @@ function slider({ label, path, min, max, step = 0.01, unit = "", fmt, live = tru
     va.addEventListener("click", (e) => {
       e.stopPropagation(); if (va.querySelector("input")) return
       const cur = numOf(f(getP(path))), inp = document.createElement("input")
-      inp.className = "numin"; inp.inputMode = "decimal"; inp.value = String(cur).replace(".", ","); inp.setAttribute("aria-label", label + " eingeben")
+      inp.className = "numin"; inp.inputMode = "decimal"; inp.value = String(cur).replace(".", DEC); inp.setAttribute("aria-label", tx("ui.eingeben", { label }))
       va.textContent = ""; va.appendChild(inp); inp.focus(); inp.select()
       let done = false
       const apply = (n) => { if (isNaN(n)) return; const v = Math.min(max, Math.max(min, toVal(n))); if (v !== getP(path)) setP(path, v, true) }
@@ -1659,7 +1661,7 @@ function slider({ label, path, min, max, step = 0.01, unit = "", fmt, live = tru
         else if (ev.key === "ArrowUp" || ev.key === "ArrowDown") {
           ev.preventDefault()
           const n = (isNaN(numOf(inp.value)) ? cur : numOf(inp.value)) + (ev.key === "ArrowUp" ? 1 : -1) * (ev.shiftKey ? 10 : 1)
-          apply(n); inp.value = String(numOf(f(getP(path)))).replace(".", ","); inp.select()
+          apply(n); inp.value = String(numOf(f(getP(path)))).replace(".", DEC); inp.select()
         }
       })
       inp.addEventListener("blur", () => finish(true))
@@ -2125,8 +2127,8 @@ function vortexCtls() {
       slider({ label: sw ? tx("ui.drehung") : fl ? tx("ui.stroemung2") : tx("ui.kraft2"), path: `wind.vortices.${i}.s`, min: -1, max: 1, step: 0.05,
         fmt: (x) => (Math.abs(x) < 0.001 ? "0" : (sw ? (x > 0 ? tx("ed.vortexCtls.links") : tx("ed.vortexCtls.rechts")) : fl ? (x > 0 ? tx("ed.vortexCtls.vor") : tx("ed.vortexCtls.zurueck")) : x > 0 ? tx("ed.vortexCtls.drueckt") : tx("ed.vortexCtls.zieht")) + Math.round(Math.abs(x) * 100)) }),
       slider({ label: tx("ui.groesse"), path: `wind.vortices.${i}.r`, min: 0.2, max: 2.5, step: 0.05 }),
-      slider({ label: tx("ui.laenge"), path: `wind.vortices.${i}.len`, min: 0.3, max: 4, step: 0.1, fmt: (x) => (x >= 4 ? "∞" : x.toFixed(1).replace(".", ",")) }),
-      slider({ label: tx("ui.tiefe"), path: `wind.vortices.${i}.z`, min: -2, max: 2, step: 0.05, fmt: (x) => (Math.abs(x) < 0.001 ? tx("ui.mitte") : (x > 0 ? tx("ed.vortexCtls.vorn") : tx("ed.vortexCtls.hinten")) + Math.abs(x).toFixed(2).replace(".", ",")) }),
+      slider({ label: tx("ui.laenge"), path: `wind.vortices.${i}.len`, min: 0.3, max: 4, step: 0.1, fmt: (x) => (x >= 4 ? "∞" : x.toFixed(1).replace(".", DEC)) }),
+      slider({ label: tx("ui.tiefe"), path: `wind.vortices.${i}.z`, min: -2, max: 2, step: 0.05, fmt: (x) => (Math.abs(x) < 0.001 ? tx("ui.mitte") : (x > 0 ? tx("ed.vortexCtls.vorn") : tx("ed.vortexCtls.hinten")) + Math.abs(x).toFixed(2).replace(".", DEC)) }),
       ...(vAxisName(v) === "zum Betrachter" ? [] : [button(tx("ed.vortexCtls.achse_zurueck_zum_betrachter"), () => { edit((p) => (p.wind.vortices[i].a = [0, 0, 1])); renderPanel() })]),
       button(tx("ui.punkt_entfernen"), () => { edit((p) => p.wind.vortices.splice(i, 1)); selVort = -1; renderPanel(); toast(tx("ui.punkt_entfernt"), () => undo(-1)) }),
     )
@@ -2205,7 +2207,7 @@ function drawVortices() {
     h.a.style.left = tp.x + "px"; h.a.style.top = tp.y + "px"; h.a.classList.toggle("back", tp.back)
     h.z.style.left = sx - V_PARK + "px"; h.z.style.top = sy + V_PARK + "px"
     const zz = v.z || 0
-    h.c.querySelector("span").textContent = `${i + 1} · ${v.type === "push" ? tx("ui.kraft2") : v.type === "flow" ? tx("ui.stroemung2") : tx("ui.wirbel2")}` + (Math.abs(zz) > 0.001 ? ` · z ${zz > 0 ? "+" : "−"}${Math.abs(zz).toFixed(2).replace(".", ",")}` : "")
+    h.c.querySelector("span").textContent = `${i + 1} · ${v.type === "push" ? tx("ui.kraft2") : v.type === "flow" ? tx("ui.stroemung2") : tx("ui.wirbel2")}` + (Math.abs(zz) > 0.001 ? ` · z ${zz > 0 ? "+" : "−"}${Math.abs(zz).toFixed(2).replace(".", DEC)}` : "")
     ;[h.c, h.r, h.a, h.z].forEach((el) => el.style.setProperty("--vc", vcol(i)))
   })
   for (let i = V.length; i < vpool.length; i++) if (vpool[i]) [vpool[i].c, vpool[i].r, vpool[i].a, vpool[i].z].forEach((el) => (el.style.display = "none"))
@@ -2291,7 +2293,7 @@ function deformCtl() {
       slider({ label: tx("ui.staerke"), path: P0 + "amt", min: d.type === "wave" || d.type === "noise" ? 0 : -1, max: 1, step: 0.01, unit: "%" }),
       d.type !== "noise" ? segCtl(tx("ui.achse"), P0 + "axis", [["x", "X", "entlang X"], ["y", "Y", "entlang Y"], ["z", "Z", tx("ui.entlang_z_tiefe")]], true) : null,
       d.type === "wave" || d.type === "noise" ? slider({ label: d.type === "wave" ? tx("ui.wellen") : tx("ui.koernung"), path: P0 + "freq", min: 0.5, max: 6, step: 0.1 }) : null,
-      slider({ label: d.type === "wave" || d.type === "noise" ? tx("ui.tempo") : tx("ui.pendeln"), path: P0 + "speed", min: 0, max: 3, step: 0.05, fmt: (v) => (v < 0.01 ? tx("ui.steht") : v.toFixed(2).replace(".", ",")) }),
+      slider({ label: d.type === "wave" || d.type === "noise" ? tx("ui.tempo") : tx("ui.pendeln"), path: P0 + "speed", min: 0, max: 3, step: 0.05, fmt: (v) => (v < 0.01 ? tx("ui.steht") : v.toFixed(2).replace(".", DEC)) }),
     ]
     const sum = () => { const x = S.deform[k]; return x ? `${x.on === false ? tx("ed.sum.aus") : ""}${Math.round(Math.abs(x.amt) * 100)} %${x.type !== "noise" ? " · " + x.axis.toUpperCase() : ""}${x.speed > 0.01 ? " · bewegt" : ""}` : "" }
     const f = fold("df" + d.id, n.toUpperCase(), [], sum, items, { changed: () => false, reset: () => edit((p) => { const x = p.deform[k]; if (x) { x.amt = 0.4; x.speed = 0; x.freq = 2 } }) })
@@ -2656,7 +2658,7 @@ const MODULES = {
           slider({ label: tx("ui.ausreisser"), path: "fur.outliers", min: 0, max: 1, step: 0.05, unit: "%" }),
           slider({ label: tx("ui.bueschel"), path: "fur.tufts", min: 0, max: 1, step: 0.05, unit: "%" }),
         ]),
-        fold("strich", tx("ui.strich_bewegung"), ["fur.wave", "fur.waber", "fur.thickness", "fur.taper"], () => tx("ed.strich.dicke_wabern", { v: (+S.fur.thickness).toFixed(1).replace(".", ","), waber: pc(S.fur.waber) }), [
+        fold("strich", tx("ui.strich_bewegung"), ["fur.wave", "fur.waber", "fur.thickness", "fur.taper"], () => tx("ed.strich.dicke_wabern", { v: (+S.fur.thickness).toFixed(1).replace(".", DEC), waber: pc(S.fur.waber) }), [
           slider({ label: tx("ui.welligkeit"), path: "fur.wave", min: 0, max: 1, step: 0.05, unit: "%" }),
           slider({ label: tx("ui.wabern"), path: "fur.waber", min: 0, max: 1, step: 0.05, unit: "%" }),
           slider({ label: tx("ui.dicke"), path: "fur.thickness", min: 0.2, max: 6, step: 0.1 }),
@@ -2688,7 +2690,7 @@ const MODULES = {
       return [
         tempo,
         slider({ label: tx("ui.wabern"), path: "motion.drift", min: 0, max: 1, step: 0.05, unit: "%" }),
-        fold("eigen", tx("ui.eigendrehung"), ["motion.spin", "motion.settle", "motion.returnHome", "motion.homeDelay", "motion.direction"], () => tx("ed.eigen.auslaufen_s", { v: S.motion.spin > 0 ? tx("ed.eigen.dauer") + pc(S.motion.spin) + " %" : tx("ui.keine_dauerdrehung"), v2: String(S.motion.settle).replace(".", ","), v3: S.motion.returnHome ? tx("ed.eigen.heimkehr") + String(S.motion.homeDelay).replace(".", ",") + " s" : tx("ui.keine_heimkehr"), v4: +S.motion.direction < 0 ? "links" : "rechts" }), [
+        fold("eigen", tx("ui.eigendrehung"), ["motion.spin", "motion.settle", "motion.returnHome", "motion.homeDelay", "motion.direction"], () => tx("ed.eigen.auslaufen_s", { v: S.motion.spin > 0 ? tx("ed.eigen.dauer") + pc(S.motion.spin) + " %" : tx("ui.keine_dauerdrehung"), v2: String(S.motion.settle).replace(".", DEC), v3: S.motion.returnHome ? tx("ed.eigen.heimkehr") + String(S.motion.homeDelay).replace(".", DEC) + " s" : tx("ui.keine_heimkehr"), v4: +S.motion.direction < 0 ? "links" : "rechts" }), [
           slider({ label: tx("ui.dauerdrehung"), path: "motion.spin", min: 0, max: 1, step: 0.05, unit: "%" }),
           segCtl(tx("ui.drehrichtung"), "motion.direction", [["-1", ICN.dir.left, tx("ui.links")], ["1", ICN.dir.right, tx("ui.rechts")]]),
           slider({ label: tx("ui.auslaufen"), path: "motion.settle", min: 1, max: 10, step: 0.5, unit: "s" }),
@@ -2806,7 +2808,7 @@ const MODULES = {
         segCtl("", null, [["frame", HUD_ICONS.frame, tx("ui.rahmen")], ["line", HUD_ICONS.line, tx("ui.linien")], ["text", HUD_ICONS.text, tx("ui.schrift")], ["mark", HUD_ICONS.mark, tx("ui.zeichen_fadenkreuz_dingbats")]], true, { get: () => hudEl, pick: (v) => { hudEl = v; renderPanel() } }),
         colorCtl("", "hud.colors." + hudEl, { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#3E9B5C"] }),
       ]),
-      fold("strich", tx("ui.strich_flaeche"), ["hud.stroke", "hud.lineWidth", "hud.fill", "hud.fillGrad", "hud.fillColor2", "hud.fillBlend"], () => tx("ed.strich.rahmen_fuellung", { v: String(S.hud.stroke).replace(".", ","), fill: pc(S.hud.fill), v2: S.hud.fillGrad ? tx("ed.strich.verlauf") : "", v3: S.hud.fillBlend && S.hud.fillBlend !== "normal" ? " · " + BLEND_NAMES[S.hud.fillBlend] : "" }), [
+      fold("strich", tx("ui.strich_flaeche"), ["hud.stroke", "hud.lineWidth", "hud.fill", "hud.fillGrad", "hud.fillColor2", "hud.fillBlend"], () => tx("ed.strich.rahmen_fuellung", { v: String(S.hud.stroke).replace(".", DEC), fill: pc(S.hud.fill), v2: S.hud.fillGrad ? tx("ed.strich.verlauf") : "", v3: S.hud.fillBlend && S.hud.fillBlend !== "normal" ? " · " + BLEND_NAMES[S.hud.fillBlend] : "" }), [
         slider({ label: tx("ui.rahmen"), path: "hud.stroke", min: 0.25, max: 4, step: 0.25 }),
         slider({ label: tx("ui.linien"), path: "hud.lineWidth", min: 0.25, max: 4, step: 0.25 }),
         slider({ label: tx("ui.fuellung"), path: "hud.fill", min: 0, max: 1, step: 0.05, unit: "%" }),
@@ -2922,9 +2924,9 @@ const MODULES = {
       const lf = fold("licht", tx("ui.licht"), ["light"], () => (S.light.enabled ? tx("ed.licht.an_schatten", { depth: pc(S.light.depth), v: S.light.back ? tx("ed.licht.gegenlicht") : "" }) : tx("ui.aus")), [toggle(tx("ui.licht2"), "light.enabled", () => renderPanel()), ...(S.light.enabled ? MODULES.licht.build() : [note(tx("ed.licht.licht_aus_alle_partikel"))])])
       lf.classList.add("keepOn")
       const BN = { normal: tx("ui.normal"), fein: tx("ui.fein"), max: tx("ui.sehr_fein") }
-      const df = fold("dichte", tx("ui.dichte2"), ["budget"], () => tx("ed.dichte.partikel", { v: BN[S.budget] || tx("ui.normal"), v2: curBudget().toLocaleString("de-DE") }), [
-        segCtl("", null, [["normal", tx("ui.normal")], ["fein", tx("ui.fein")], ["max", tx("ui.sehr_fein")]], true, { get: () => S.budget, pick: (v) => { if (v === S.budget) return; edit((p) => (p.budget = v)); scheduleRebalance(60); const n = curBudget(); toast(tx("ed.dichte.dichte_partikel_gesamt_ebenen", { v: BN[v], v2: n.toLocaleString("de-DE") })); renderPanel() } }),
-        note(tx("ed.dichte.partikel_fuer_alle_ebenen", { v: curBudget().toLocaleString("de-DE") }) + (S.budget !== "normal" ? tx("ed.dichte.am_schoensten_mit_form", { v: (smallDev() ? 12000 : 24000).toLocaleString("de-DE") }) : "")),
+      const df = fold("dichte", tx("ui.dichte2"), ["budget"], () => tx("ed.dichte.partikel", { v: BN[S.budget] || tx("ui.normal"), v2: curBudget().toLocaleString(LOC) }), [
+        segCtl("", null, [["normal", tx("ui.normal")], ["fein", tx("ui.fein")], ["max", tx("ui.sehr_fein")]], true, { get: () => S.budget, pick: (v) => { if (v === S.budget) return; edit((p) => (p.budget = v)); scheduleRebalance(60); const n = curBudget(); toast(tx("ed.dichte.dichte_partikel_gesamt_ebenen", { v: BN[v], v2: n.toLocaleString(LOC) })); renderPanel() } }),
+        note(tx("ed.dichte.partikel_fuer_alle_ebenen", { v: curBudget().toLocaleString(LOC) }) + (S.budget !== "normal" ? tx("ed.dichte.am_schoensten_mit_form", { v: (smallDev() ? 12000 : 24000).toLocaleString(LOC) }) : "")),
       ])
       df.classList.add("keepOn")
       out.push(elf, rm, lf, sh, df, note(tx("ed.x.buehne_alles_was_fuer")))
@@ -3057,7 +3059,7 @@ const MODULES = {
     build: () => [
       ...deformCtl(),
       button(tx("ed.x.mit_dem_pinsel_modellieren"), () => { UIST.brush.chan = "relief"; UIST.brush.mode = "paint"; saveUI(); setTool("paint"); syncBrush(); mod = "malen"; renderPanel(true) }),
-      fold("griff", tx("ed.griff.ziehen_auf_der_form"), [], () => tx("ed.griff.radius", { v: (+UIST.shapeRadius || 0.7).toFixed(2).replace(".", ",") }), [
+      fold("griff", tx("ed.griff.ziehen_auf_der_form"), [], () => tx("ed.griff.radius", { v: (+UIST.shapeRadius || 0.7).toFixed(2).replace(".", DEC) }), [
       slider({ label: tx("ui.radius"), path: "ui.shapeRadius", min: 0.3, max: 1.6, step: 0.05 }),
       slider({ label: tx("ui.haerte"), path: "ui.shapeHard", min: 0, max: 1, step: 0.05, unit: "%" }),
       slider({ label: tx("ui.rueckfedern"), path: "ui.shapeKeep", min: 0, max: 1, step: 0.05, fmt: (v) => (v < 0.01 ? tx("ui.elastisch") : v > 0.99 ? tx("ui.bleibt") : Math.round(v * 100)), parse: (n) => n / 100 }),
@@ -3127,7 +3129,7 @@ const GL_DIR = {
 }
 // Icons für Schalter (Vorschlag 1, 13.11.): 16-px-Raster, Linie 1,3, Name als Tooltip + neben der Überschrift
 const ic = (b) => `<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`
-const FI = tx("ui.fill_currentcolor_stroke_none")
+const FI = "fill=\"currentColor\" stroke=\"none\""
 const ICN = {
   curve: {
     classic: ic('<path d="M1.5 13.5h13"/><path d="M2 13.3C5 13 6 3 8 3s3 10 6 10.3"/>'),
@@ -3277,7 +3279,7 @@ function flatSourceCtls(sp = "source") {
     { get: () => cur().shape || "circle", pick: (v) => { edit((p) => (get(p, sp).shape = v)); keep(); renderPanel(); renderFormRows() } })]
   if (sh === "poly") out.push(slider({ label: tx("ui.ecken"), path: sp + ".sides", min: 3, max: 12, step: 1, live: false }))
   if (sh !== "circle") out.push(slider({ label: tx("ui.rundung"), path: sp + ".round", min: 0, max: 1, step: 0.05, unit: "%", live: false }))
-  out.push(slider({ label: tx("ui.breite_hoehe"), path: sp + ".ratio", min: 0.25, max: 4, step: 0.05, live: false, fmt: (v) => (v >= 1 ? (+v).toFixed(2).replace(".", ",") + " : 1" : "1 : " + (1 / v).toFixed(2).replace(".", ",")) }))
+  out.push(slider({ label: tx("ui.breite_hoehe"), path: sp + ".ratio", min: 0.25, max: 4, step: 0.05, live: false, fmt: (v) => (v >= 1 ? (+v).toFixed(2).replace(".", DEC) + " : 1" : "1 : " + (1 / v).toFixed(2).replace(".", DEC)) }))
   return out
 }
 // Icons statt Wörter für die HUD-Farbziele (Tooltip nennt das Element)
@@ -4302,7 +4304,7 @@ function renderMixer() {
   }
   requestAnimationFrame(() => $$(".segx", box).forEach((s) => s._place && s._place()))
   const tot = LE.reduce((a, x) => a + x.eng.count, 0)
-  $("#mixBudget").textContent = tx("ed.renderMixer.partikel_gesamt", { v: tot.toLocaleString("de-DE") }) + (n > 1 ? tx("ed.renderMixer.geteilt_nach_groesse") : "") + (n >= MAX_LAYERS ? tx("ed.renderMixer.max_ebenen", { MAXLAYERS: MAX_LAYERS }) : "")
+  $("#mixBudget").textContent = tx("ed.renderMixer.partikel_gesamt", { v: tot.toLocaleString(LOC) }) + (n > 1 ? tx("ed.renderMixer.geteilt_nach_groesse") : "") + (n >= MAX_LAYERS ? tx("ed.renderMixer.max_ebenen", { MAXLAYERS: MAX_LAYERS }) : "")
   $("#mixAdd").style.display = n >= MAX_LAYERS ? "none" : ""
   drawMixMinis()
 }
@@ -4609,7 +4611,7 @@ function svgImportDialog(text, name, an) {
       else {
         const { list } = svgGroups({ ...an, room }, IMP.split, IMP.stroke)
         info = `<div class="impparts">${list.map((g) => `<span><i style="background:${g.color}"></i>${escX(g.name)}</span>`).join("")}</div>`
-          + (room < 2 ? tx("ed.render.es_ist_nur_noch") : tx("ed.render.wird_ebene_max_und", { length: list.length, v: list.length > 1 ? "n" : "", room: room }))
+          + (room < 2 ? tx("ed.render.es_ist_nur_noch") : tx("ed.render.wird_ebene_max_und", { length: list.length, v: list.length > 1 ? tx("ui.plural_ebene") : "", room: room }))
       }
       box.appendChild(note(info))
       const row = document.createElement("div"); row.className = "improw"
@@ -5013,7 +5015,7 @@ async function openExport() {
   $("#expSub").textContent = tx("ed.openExport.schema_v1_engine", { name: S.meta.name, ENGINEV: ENGINE_V })
   const p = presetForExport(), code = await encode(withoutLinkedSource(p))
   $("#codeBox").textContent = code
-  $("#codeLen").textContent = tx("ed.openExport.zeichen", { v: code.length.toLocaleString("de-DE") }) + (code.length > 2000 ? tx("ed.openExport.ueber_2_000_fuer") : tx("ed.openExport.passt_in_einen_link"))
+  $("#codeLen").textContent = tx("ed.openExport.zeichen", { v: code.length.toLocaleString(LOC) }) + (code.length > 2000 ? tx("ed.openExport.ueber_2_000_fuer") : tx("ed.openExport.passt_in_einen_link"))
   $("#jsonPre").textContent = JSON.stringify(p, (k, v) => (k === "inline" && v.length > 300 ? v.slice(0, 300) + " … (" + fmtKB(v.length) + ")" : v), 2)
   requestAnimationFrame(() => $("#expTabs")._place())
   if (expTab === "still") enterStill()
@@ -5578,11 +5580,11 @@ function renderStillPreview() {
   const n = still.layers.reduce((a, Ls) => a + Ls.parts.filter((p) => keepIdx(p.i, STILL.density)).length, 0), svgOut = STILL.mode !== "png"
   const kb = svgOut ? fmtKB(new Blob([stillSVG()]).size) : null
   const nl = still.layers.length
-  $("#stillInfo").textContent = tx("ed.renderStillPreview.bild_punkte", { v: String(still.sc.frame).padStart(4, "0"), W: still.sc.W, H: still.sc.H, v2: nl > 1 ? tx("ed.renderStillPreview.ebenen", { nl: nl }) : "", v3: n.toLocaleString("de-DE") }) + (kb ? ` · ≈ ${kb}` : "")
+  $("#stillInfo").textContent = tx("ed.renderStillPreview.bild_punkte", { v: String(still.sc.frame).padStart(4, "0"), W: still.sc.W, H: still.sc.H, v2: nl > 1 ? tx("ed.renderStillPreview.ebenen", { nl: nl }) : "", v3: n.toLocaleString(LOC) }) + (kb ? ` · ≈ ${kb}` : "")
   $("#stillSave .lbl").textContent = svgOut ? "SVG sichern" : `PNG sichern (${still.sc.W * STILL.scale} px)`
   $("#stillCopy").style.display = svgOut ? "" : "none"
   const nh = still.layers.reduce((a, Ls) => a + Ls.hairs.filter((hh) => keepIdx(hh.i, STILL.density)).length, 0)
-  if (nh) $("#stillInfo").textContent += tx("ed.renderStillPreview.haare", { v: nh.toLocaleString("de-DE") })
+  if (nh) $("#stillInfo").textContent += tx("ed.renderStillPreview.haare", { v: nh.toLocaleString(LOC) })
   const notes = {
     edit: tx("ed.renderStillPreview.editierbar_jedes_partikel_und") + (STILL.symbols && still.layers.some((l) => !isCircle(l.k)) ? tx("ed.renderStillPreview.formen_als_symbol_in") : ""),
     flat: tx("ed.renderStillPreview.geplaettet_je_farbe_und"),
@@ -5775,7 +5777,7 @@ async function renderVideo() {
     vidBlob = new Blob([muxer.target.buffer], { type: kind === "mp4" ? "video/mp4" : "video/webm" }); vidBlob.ext = kind
     const vo = $("#vidOut"); if (vo.src) URL.revokeObjectURL(vo.src); vo.src = URL.createObjectURL(vidBlob); vo.play().catch(() => {})
     wrap.classList.add("done"); $("#vidSave").style.display = ""
-    toast(tx("ed.renderVideo.video_fertig_mb", { v: (vidBlob.size / 1048576).toFixed(1).replace(".", ",") }))
+    toast(tx("ed.renderVideo.video_fertig_mb", { v: (vidBlob.size / 1048576).toFixed(1).replace(".", DEC) }))
   } catch (e) {
     toast(tx("ed.renderVideo.video_ging_schief") + escX(String(e.message || e)).slice(0, 120))
   } finally {
@@ -5876,7 +5878,7 @@ const WEB_TIP = [tx("ed.x.website_besucher_laeuft_auch"), tx("ed.x.website_besuc
 // Abstände: Zeitfenster der Länge (min+max)/2, Start je Fenster zufällig verschoben → Abstand liegt zwischen min und max.
 // Glitch trifft nur Form, Schlieren und HUD – der Hintergrund bleibt ruhig.
 // style: heute nur „streifen“ (Streifen + Farbzone + Elemente) – weitere Glitch-Arten später.
-const fmtS = (v) => String(+(+v).toFixed(1)).replace(".", ",")
+const fmtS = (v) => String(+(+v).toFixed(1)).replace(".", DEC)
 const cglHash = (s, k) => { let x = Math.imul((s | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((k | 0) + 0x632be5ab, 0xc2b2ae35); x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return (x >>> 0) / 4294967296 }
 function cglRand(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 let cglManual = null // „Jetzt auslösen“: { t0, dur, seed }
@@ -6075,7 +6077,7 @@ setInterval(() => {
   if (!engine) return
   autoQuality(engine.fps)
   const f = Math.round(engine.fps), live = LE.filter((x) => !x.eng.sleeping), sl = LE.length - live.length
-  const n = live.reduce((a, x) => a + x.eng.count, 0).toLocaleString("de-DE") + tx("ed.x.partikel") + (LE.length > 1 ? tx("ed.x.ebenen", { length: LE.length, v: sl ? `, ${sl} pausiert` : "" }) : "")
+  const n = live.reduce((a, x) => a + x.eng.count, 0).toLocaleString(LOC) + tx("ed.x.partikel") + (LE.length > 1 ? tx("ed.x.ebenen", { length: LE.length, v: sl ? tx("ed.x.pausiert", { n: sl }) : "" }) : "")
   const wl = webLoad()
   if (!engine.paused) $("#frameNo").textContent = String(engine.frame).padStart(4, "0")
   $("#lstats").innerHTML = `<span class="amp a${wl.lvl}" title="${WEB_TIP[wl.lvl]}"></span>${tx("ed.html.web_last_fps", { name: wl.name, f: f })}<br>${n}${QL < 1 ? `<br><span class="q" title="${tx("ed.html.bildrate_war_zu_niedrig")}">${tx("ed.html.aufloesung", { v: Math.round(QL * 100) })}</span>` : ""}`
