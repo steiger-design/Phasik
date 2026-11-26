@@ -37,7 +37,7 @@ walk.fullAncestor(ast, (node, anc) => {
   }
   const prop = parent.type === "Property" ? parent.key.name || parent.key.value : null
   // nie übersetzen: Bezeichner, Selektoren, Farben, CSS-Schriftangaben, Tag-Listen, interne Marker
-  if (node.type === "Literal" && (/^[a-z]+[A-Z]\w*$/.test(raw) || /^[#.][\w-]+$/.test(raw) || /^#[0-9A-Fa-f]{3,8}$/.test(raw) || /^\d{3} \d+px /.test(raw) || /^[a-zA-Z]+(,[a-zA-Z]+)+$/.test(raw) || /^\|/.test(raw))) return
+  if (node.type === "Literal" && (/^[a-z]+[A-Z]\w*$/.test(raw) || /^[#.][\w-]+$/.test(raw) || /^#[0-9A-Fa-f]{3,8}$/.test(raw) || /^\d{3} \d+px /.test(raw) || /^[a-zA-Z]+(,[a-zA-Z]+)+$/.test(raw) || /^\|/.test(raw) || /(monospace|sans-serif|serif)\s*$/.test(raw) || /^\s*[\w-]+="[^"]*"\s*$/.test(raw))) return
   const german = GERMAN.test(plain) || (/[A-ZÄÖÜ][a-zäöüß]{2,}|[A-ZÄÖÜ]{4,}/.test(plain) && !/^[A-Z][a-z]+[A-Z]\w*$/.test(plain) && !/^[\w-]+\.\w+$/.test(plain) && !/^(Enter|Escape|Delete|Backspace|Space|Tab|Shift|Alt|Meta|Control|Arrow\w+|Key\w|Digit\d|MacIntel|Gray|RGB|CMYK|LAB|ASEF|IBM Plex Mono|Silkscreen|Phasik|PHASIK|SVG|PNG|MP4|WebM|ASE|HUD|JSON|Framer)$/.test(plain))
   if (!german && !(prop && UIKEYS.has(prop))) return
   if (node.type === "Literal" && /^[a-z][a-z0-9-]*$/.test(raw) && !german) return

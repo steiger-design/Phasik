@@ -124,23 +124,23 @@ const MAX_LAYERS = !matchMedia("(pointer: coarse)").matches ? 8 : Math.min(scree
 const LAYER_KEYS = ["source", "form", "forms", "glow", "wind", "fur", "motion", "paint", "deform", "fx", "grow"] // 26a: Wachstum gehört zur Ebene
 // 11d: acht Modi wie in Photoshop/Illustrator – CSS auf der Bühne, Canvas im PNG, mix-blend-mode im SVG
 const BLENDS = { normal: "normal", add: "plus-lighter", screen: "screen", multiply: "multiply", overlay: "overlay", soft: "soft-light", difference: "difference", exclusion: "exclusion" }
-const BLEND_NAMES = { normal: "Normal", add: "Addieren", screen: "Negativ multipl.", multiply: "Multiplizieren", overlay: "Ineinanderkop.", soft: "Weiches Licht", difference: "Differenz", exclusion: "Ausschluss" }
+const BLEND_NAMES = { normal: tx("ui.normal"), add: tx("ui.addieren"), screen: tx("ui.negativ_multipl"), multiply: tx("ui.multiplizieren"), overlay: tx("ui.ineinanderkop"), soft: tx("ui.weiches_licht"), difference: tx("ui.differenz"), exclusion: tx("ui.ausschluss") }
 const BLEND_INFO = [
-  ["normal", "Normal", "Deckt einfach ab – nur die Deckkraft wirkt."],
-  ["", "AUFHELLEN"],
-  ["add", "Addieren", "Licht summiert sich: Überlappungen glühen. Am stärksten auf dunklem Grund."],
-  ["screen", "Negativ multiplizieren", "Hellt auf wie Addieren, nur weicher – brennt nicht aus."],
-  ["", "ABDUNKELN"],
-  ["multiply", "Multiplizieren", "Dunkelt ab, Weiß verschwindet – wie Tusche übereinander. Gut auf hellem Grund."],
-  ["", "KONTRAST"],
-  ["overlay", "Ineinanderkopieren", "Mehr Kontrast: Helles wird heller, Dunkles dunkler."],
-  ["soft", "Weiches Licht", "Wie Ineinanderkopieren, nur sanft – färbt eher, als dass es deckt."],
-  ["", "UMKEHREN"],
-  ["difference", "Differenz", "Kehrt die Farben um, wo sich Ebenen treffen – grafisch, hart."],
-  ["exclusion", "Ausschluss", "Wie Differenz, nur flauer und grauer."],
+  ["normal", tx("ui.normal"), tx("ed.x.deckt_einfach_ab_nur")],
+  ["", tx("ui.aufhellen")],
+  ["add", tx("ui.addieren"), tx("ed.x.licht_summiert_sich_ueberlappungen")],
+  ["screen", tx("ui.negativ_multiplizieren"), tx("ed.x.hellt_auf_wie_addieren")],
+  ["", tx("ui.abdunkeln")],
+  ["multiply", tx("ui.multiplizieren"), tx("ed.x.dunkelt_ab_weiss_verschwindet")],
+  ["", tx("ui.kontrast")],
+  ["overlay", tx("ui.ineinanderkopieren"), tx("ed.x.mehr_kontrast_helles_wird")],
+  ["soft", tx("ui.weiches_licht"), tx("ed.x.wie_ineinanderkopieren_nur_sanft")],
+  ["", tx("ui.umkehren2")],
+  ["difference", tx("ui.differenz"), tx("ed.x.kehrt_die_farben_um")],
+  ["exclusion", tx("ui.ausschluss"), tx("ed.x.wie_differenz_nur_flauer")],
 ]
 // 11d: Ebenenfarben – Kartenrand, Rahmen und Griffe auf der Bühne; neue Ebenen nehmen die erste freie
-const LCOLS = { signal: ["var(--signal)", "Signal"], blau: ["#3D7FE0", "Blau"], gruen: ["#3E9B5C", "Grün"], violett: ["#8E5BD6", "Violett"], gelb: ["#D9A11A", "Gelb"], tuerkis: ["#1E9E99", "Türkis"], rosa: ["#D9508A", "Rosa"], grau: ["var(--tinte2)", "Grau"] }
+const LCOLS = { signal: ["var(--signal)", tx("ui.signal")], blau: ["#3D7FE0", tx("ui.blau")], gruen: ["#3E9B5C", tx("ui.gruen")], violett: ["#8E5BD6", tx("ui.violett")], gelb: ["#D9A11A", tx("ui.gelb")], tuerkis: ["#1E9E99", tx("ui.tuerkis")], rosa: ["#D9508A", tx("ui.rosa")], grau: ["var(--tinte2)", tx("ui.grau")] }
 const LCOL_ORDER = Object.keys(LCOLS)
 const lcolOf = (L) => (LCOLS[L && L.color] || LCOLS.signal)[0]
 function freeColor(layers) { const used = new Set(layers.map((l) => l.color)); return LCOL_ORDER.find((c) => c !== "grau" && !used.has(c)) || "signal" }
@@ -162,10 +162,10 @@ function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 function fmtKB(n) { return (n / 1024).toFixed(n < 10240 ? 1 : 0).replace(".", ",") + " KB" }
 // Ausgabe-Formate: Palette nach Einsatz (Pixelmaße; Print bei 300 dpi) + benutzerdefiniert
 const FORMATS = [
-  ["Web", [["web-hd", "Desktop", 1920, 1080], ["web-1610", "Hero 16:10", 1440, 900], ["web-43", "4:3", 1600, 1200], ["web-21", "Breit 21:9", 2560, 1080]]],
-  ["Social", [["soc-post", "Post 4:5", 1080, 1350], ["soc-sq", "Quadrat", 1080, 1080], ["soc-story", "Story 9:16", 1080, 1920], ["soc-link", "LinkedIn", 1200, 627]]],
-  ["Film", [["film-hd", "Full HD", 1920, 1080], ["film-4k", "4K UHD", 3840, 2160], ["film-scope", "Scope 2.39", 2560, 1071], ["film-vert", "Vertikal", 1080, 1920]]],
-  ["Print", [["a4-p", "A4 hoch", 2480, 3508], ["a4-l", "A4 quer", 3508, 2480], ["a3-p", "A3 hoch", 3508, 4961], ["a3-l", "A3 quer", 4961, 3508]]],
+  [tx("ui.web"), [["web-hd", tx("ui.desktop"), 1920, 1080], ["web-1610", tx("ui.hero_16_10"), 1440, 900], ["web-43", "4:3", 1600, 1200], ["web-21", tx("ui.breit_21_9"), 2560, 1080]]],
+  [tx("ui.social"), [["soc-post", tx("ui.post_4_5"), 1080, 1350], ["soc-sq", tx("ui.quadrat"), 1080, 1080], ["soc-story", tx("ui.story_9_16"), 1080, 1920], ["soc-link", "LinkedIn", 1200, 627]]],
+  [tx("ui.film"), [["film-hd", tx("ui.full_hd"), 1920, 1080], ["film-4k", "4K UHD", 3840, 2160], ["film-scope", tx("ui.scope_2_39"), 2560, 1071], ["film-vert", tx("ui.vertikal"), 1080, 1920]]],
+  [tx("ui.print"), [["a4-p", "A4 hoch", 2480, 3508], ["a4-l", "A4 quer", 3508, 2480], ["a3-p", "A3 hoch", 3508, 4961], ["a3-l", "A3 quer", 4961, 3508]]],
 ]
 const FMT_BY_ID = Object.fromEntries(FORMATS.flatMap(([, l]) => l.map((f) => [f[0], f])))
 const LEGACY_FMT = { "16:9": "web-hd", "4:3": "web-43", "1:1": "soc-sq", "9:16": "soc-story" }
@@ -233,7 +233,7 @@ function bgCss(b) {
   if (b.type === "radial") { const r = Math.round((b.spread ?? 1) * 100); return `radial-gradient(ellipse ${r}% ${r}% at ${Math.round((b.cx ?? 0.5) * 100)}% ${Math.round((b.cy ?? 0.5) * 100)}%, ${stopsCss(bgStops(b))})` }
   return b.color
 }
-function bgName(b) { return !b.enabled ? "transparent" : b.type === "linear" ? "Verlauf linear" : b.type === "radial" ? "Verlauf radial" : b.color }
+function bgName(b) { return !b.enabled ? "transparent" : b.type === "linear" ? tx("ui.verlauf_linear") : b.type === "radial" ? tx("ui.verlauf_radial") : b.color }
 // Geometrie wie CSS: linear = Winkel (0° = nach oben), Länge so, dass die Ecken getroffen werden; radial = Ellipse, Radius = spread × Breite bzw. Höhe
 function bgGeo(b, W, H) {
   if (b.type === "linear") {
@@ -279,7 +279,7 @@ function phLoad(id, st) {
   phCache[k] = phBuf(PH_BY_ID[id].s[st]).then((buf) => {
     const w = console.warn; console.warn = () => {} // opentype meldet harmlose Tabellen-Eigenheiten einzelner Fonts
     try { phCache[k] = opentype.parse(buf) } finally { console.warn = w }
-  }).catch((e) => { console.error("Phasik-Schrift", id, e); phCache[k] = "err" }).then(phAfterLoad)
+  }).catch((e) => { console.error(tx("ui.phasik_schrift"), id, e); phCache[k] = "err" }).then(phAfterLoad)
   return null
 }
 let phAfterT = 0
@@ -340,7 +340,7 @@ let textCv = null
 // Ein <text> mit einer <tspan> je Zeile (bleibt eine Form). „Gleiche Breite“: jede Zeile so groß, dass alle bündig sind – wie auf Typo-Plakaten.
 function textSvg(src) {
   const ph = PH_BY_ID[src.font]
-  if (ph) { const st = phStyle(ph, src), font = phLoad(src.font, st.key); if (font) { try { const s = phTextSvg(src, font, st.fakeItalic); if (s) return s } catch (e) { console.error("Text → Pfad", e) } } }
+  if (ph) { const st = phStyle(ph, src), font = phLoad(src.font, st.key); if (font) { try { const s = phTextSvg(src, font, st.fakeItalic); if (s) return s } catch (e) { console.error(tx("ui.text_pfad"), e) } } }
   const f = TEXT_FONTS[src.font] || TEXT_FONTS.grotesk, wt = src.weight === "regular" ? 400 : f[1], it = src.italic ? "italic" : "normal"
   const size = 200, tr0 = (src.tracking || 0) * size, lead = src.leading || 1, kern = src.kern === false ? "none" : "normal"
   let lines = textLines(src.text); if (src.caps) lines = lines.map((l) => l.toUpperCase())
@@ -363,12 +363,12 @@ function textSvg(src) {
 }
 function srcName(s) {
   if (s.type === "text") { const l = textLines(s.text)[0]; return (l.length > 14 ? l.slice(0, 13) + "…" : l).toUpperCase() }
-  if (s.type === "flat") return FLAT_NAMES[s.shape] || "FLÄCHE"
-  return s.type === "svg" ? (s.name || "SVG").replace(/\.svg$/i, "").toUpperCase() : NAMES[s.shape] || "FORM"
+  if (s.type === "flat") return FLAT_NAMES[s.shape] || tx("ui.flaeche")
+  return s.type === "svg" ? (s.name || "SVG").replace(/\.svg$/i, "").toUpperCase() : NAMES[s.shape] || tx("ui.form")
 }
 // ---------- 15c: flache Formen – als erzeugtes SVG, damit Kontur, Fläche, Anordnen, Kombinieren und Export einfach mitlaufen ----------
 const FLAT_DEF = { type: "flat", shape: "circle", sides: 6, round: 0, ratio: 1 }
-const FLAT_NAMES = { circle: "KREIS", rect: "RECHTECK", poly: "N-ECK", diamond: "RAUTE" }
+const FLAT_NAMES = { circle: tx("ui.kreis2"), rect: tx("ui.rechteck2"), poly: "N-ECK", diamond: tx("ui.raute2") }
 function flatSvg(src) {
   const sh = src.shape || "circle", r = Math.min(4, Math.max(0.25, src.ratio || 1)), W = 200 * Math.max(1, r), H = 200 * Math.max(1, 1 / r)
   const cx = W / 2, cy = H / 2, hw = W / 2 - 4, hh = H / 2 - 4, rd = Math.min(1, Math.max(0, src.round || 0))
@@ -514,19 +514,19 @@ const ENGINE_OPTS = {
   onResize: fitCam,
   onLayout: () => layout(),
   onBuilt: () => drawMini(),
-  onError: (e) => toast(e && /Formen ergeben/.test(e.message) ? e.message : "SVG konnte nicht gelesen werden – Form bleibt"),
+  onError: (e) => toast(e && /Formen ergeben/.test(e.message) ? e.message : tx("ed.x.svg_konnte_nicht_gelesen")),
   onPause: (b) => syncTransport(),
   onArrange: (kind, fi, v) => arrangeEvent(kind, fi, v),
   onPaint: (kind) => {
     if (kind !== "end" || !engine) return; savePaint(engine.paintSerialize())
     // 17c1: Form komplett ausgedünnt (oft unbemerkt, weil Dichte der Start-Kanal ist) → sagen, wie es zurückgeht
-    if (engine.paintVisible && engine.paintVisible() < 0.04) toast((S.paint.inv && S.paint.inv.dens ? "„Maske umkehren“ ist an – nur Gemaltes bleibt sichtbar. " : "Die Form ist fast ganz <b>ausgedünnt</b>. ") + "Zurück: <b>Rückgängig</b> oder Malen → Dichte → zurücksetzen.")
+    if (engine.paintVisible && engine.paintVisible() < 0.04) toast((S.paint.inv && S.paint.inv.dens ? tx("ed.x.maske_umkehren_ist_an") : tx("ed.x.die_form_ist_fast")) + tx("ed.x.zurueck_rueckgaengig_oder_malen"))
   },
   onStamp: (n, why) => {
-    if (why === "miss") toast("<b>Leuchten</b> und <b>Scan</b> sitzen auf der Form – direkt aufs Objekt tippen")
-    if (why === "full-glitch") toast("<b>8/8 Glitch</b> gesetzt – erst einen löschen (antippen → ✕)")
-    if (why === "full-light") toast("<b>6/6 Leuchten</b> gesetzt – erst eines löschen (antippen → ✕)")
-    if (why === "removed") { tick(8); toast("Effekt entfernt") }
+    if (why === "miss") toast(tx("ed.x.leuchten_und_scan_sitzen"))
+    if (why === "full-glitch") toast(tx("ed.x.8_8_glitch_gesetzt"))
+    if (why === "full-light") toast(tx("ed.x.6_6_leuchten_gesetzt"))
+    if (why === "removed") { tick(8); toast(tx("ui.effekt_entfernt")) }
     if (why === "select") tick(6)
     syncTransport()
   },
@@ -682,13 +682,13 @@ function syncHandles() { const vis = document.body.classList.contains("visitor")
 // 16d1: Hülle auch ohne ⋯-Menü erreichbar (Handy: Ebenen-Blatt) + Anzeige, dass eine Ebene begrenzt ist
 function hullName(L) { const h = L && L.hull, j = h ? S.layers.findIndex((l) => l.id === h.id) : -1; return j >= 0 ? layerLabel(j) : "" }
 function openHull(i) { if (i !== S.layer) { stackDir = 1; switchLayer(i) } if (isPhone()) toggleMixer(false); mod = "huelle"; renderPanel(true); tick(6) }
-const hullChip = (L, id) => { const nm = hullName(L); return `<button class="bchip sh${nm ? " set" : ""}"${id ? ` id="${id}"` : ""} title="Begrenzen durch eine andere Ebene (Hülle)">${(L.hull && L.hull.mode === "wall" ? ICN.hull.wall : ICN.hull.mask)}${nm ? escX(nm) : "Keine"}</button>` }
+const hullChip = (L, id) => { const nm = hullName(L); return `<button class="bchip sh${nm ? " set" : ""}"${id ? ` id="${id}"` : ""} title="Begrenzen durch eine andere Ebene (Hülle)">${(L.hull && L.hull.mode === "wall" ? ICN.hull.wall : ICN.hull.mask)}${nm ? escX(nm) : tx("ui.keine2")}</button>` }
 const LINK_IC = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 8.2a2.4 2.4 0 003.4 0l2-2a2.4 2.4 0 00-3.4-3.4l-.8.8"/><path d="M8 5.8a2.4 2.4 0 00-3.4 0l-2 2a2.4 2.4 0 003.4 3.4l.8-.8"/></svg>'
 function linkChip(i) {
   const a = S.layer, L = S.layers[i], m = linkMates(i).length
   if (i === a) return m ? `<button class="bchip lkc sh set" title="Aus der Kette lösen">${LINK_IC}mit ${m} verknüpft</button><button class="bchip lkc sh" data-a="align" title="Verknüpfte Ebenen exakt auf diese ausrichten">ausrichten</button>` : `<button class="bchip lkc sh" disabled title="Bei einer anderen Ebene antippen, um sie mit dieser zu verknüpfen">${LINK_IC}keine</button>`
   const on = !!L.link && L.link === S.layers[a].link
-  return `<button class="bchip lkc sh${on ? " set" : ""}" title="${on ? "Kette lösen" : "Mit der aktiven Ebene verknüpfen"}">${LINK_IC}${on ? "verknüpft" : "verknüpfen"}</button>`
+  return `<button class="bchip lkc sh${on ? " set" : ""}" title="${on ? tx("ui.kette_loesen") : tx("ed.linkChip.mit_der_aktiven_ebene")}">${LINK_IC}${on ? tx("ui.verknuepft") : tx("ui.verknuepfen")}</button>`
 }
 const isHullSrc = (id) => S.layers.some((l) => l.hull && l.hull.id === id && l.id !== id)
 function hullTick() {
@@ -727,13 +727,13 @@ function switchLayer(i, quiet) {
 }
 const layerLabel = (i) => {
   const L = S.layers[i]; if (L.name) return L.name.toUpperCase()
-  if (L.empty) return "LEER"
+  if (L.empty) return tx("ui.leer")
   const s = layerPreset(i).source
   return srcName(s)
 }
 // neue Ebene: Standard = leer (kein Objekt springt ins Bild); "dup" = Kopie der aktiven, leicht versetzt
 function addLayer(mode) {
-  if (S.layers.length >= MAX_LAYERS) return toast(`Maximal <b>${MAX_LAYERS} Ebenen</b> – das Partikelbudget wird geteilt`)
+  if (S.layers.length >= MAX_LAYERS) return toast(tx("ed.addLayer.maximal_ebenen_das_partikelbudget", { MAXLAYERS: MAX_LAYERS }))
   stashActive()
   const src = S.layers[S.layer], dup = mode === "dup"
   let d
@@ -742,14 +742,14 @@ function addLayer(mode) {
     t.x = +Math.min(2.5, (t.x || 0) + 0.35).toFixed(3); t.y = +Math.min(2.5, (t.y || 0) + 0.2).toFixed(3)
   } else { d = layerData(normalize({})); d.wind.enabled = false } // 24e: neue Ebene startet ohne Wind
   const at = S.layer + 1
-  S.layers.splice(at, 0, { id: "L" + Date.now().toString(36), name: dup && src.name ? src.name.slice(0, 34) + " Kopie" : "", visible: true, locked: false,
+  S.layers.splice(at, 0, { id: "L" + Date.now().toString(36), name: dup && src.name ? src.name.slice(0, 34) + tx("ed.addLayer.kopie") : "", visible: true, locked: false,
     opacity: dup ? src.opacity : 1, motion: dup ? src.motion : 1, blend: dup ? src.blend : "normal", color: freeColor(S.layers), empty: !dup, data: d })
   loadLayer(at)
   selForm = 0
   reconcileEngines(); sceneSig = ""
   apply(); layout(); refreshCustomShape(); renderPanel(); renderStack(true); renderMixer(); commitHistory()
-  if (dup) toast(`Kopie angelegt · Budget je Ebene ≈ <b>${Math.round(engine.count / 100) * 100}</b> Partikel`)
-  else toast("Leere Ebene · <b>Grundform</b> oder <b>SVG</b> wählen")
+  if (dup) toast(tx("ed.addLayer.kopie_angelegt_budget_je", { v: Math.round(engine.count / 100) * 100 }))
+  else toast(tx("ed.addLayer.leere_ebene_grundform_oder"))
 }
 const isEmptyL = (i) => !!(S.layers[i] && S.layers[i].empty)
 // leere Ebene bekommt ihr erstes Objekt → normale Ebene, Partikelbudget neu verteilen
@@ -759,18 +759,18 @@ function fillActive() {
   reconcileEngines(true); sceneSig = ""
 }
 function deleteLayer(i) {
-  if (S.layers.length < 2) return toast("Die letzte Ebene bleibt")
-  if (S.layers[i].locked) return toast("Ebene ist <b>gesperrt</b> – erst das Schloss lösen")
+  if (S.layers.length < 2) return toast(tx("ed.deleteLayer.die_letzte_ebene_bleibt"))
+  if (S.layers[i].locked) return toast(tx("ed.deleteLayer.ebene_ist_gesperrt_erst"))
   if (i === S.layer) { S.layers.splice(i, 1); S.layer = -1; loadLayer(Math.max(0, i - 1)) }
   else { S.layers.splice(i, 1); if (i < S.layer) S.layer-- }
   selForm = 0
   reconcileEngines(); sceneSig = ""
   apply(); layout(); refreshCustomShape(); renderPanel(); renderStack(true); renderMixer(); commitHistory()
-  toast("Ebene gelöscht", () => undo(-1))
+  toast(tx("ui.ebene_geloescht"), () => undo(-1))
 }
 function moveLayer(i, d) {
   const j = i + d; if (j < 0 || j >= S.layers.length) return
-  if (S.layers[i].locked || S.layers[j].locked) return toast("Gesperrte Ebenen bleiben an ihrem Platz")
+  if (S.layers[i].locked || S.layers[j].locked) return toast(tx("ed.moveLayer.gesperrte_ebenen_bleiben_an"))
   const L = S.layers; [L[i], L[j]] = [L[j], L[i]]
   if (S.layer === i) S.layer = j; else if (S.layer === j) S.layer = i
   reconcileEngines(); apply(); renderStack(); renderMixer(); commitHistory(); tick(6)
@@ -780,7 +780,7 @@ function moveLayer(i, d) {
 function frameHpx() { return innerHeight * frameFit }
 function setCrop(v, commit) {
   const fh = frameHpx()
-  if (!frameOn && !sessionStorageGet("crop-hint")) { sessionStorageSet("crop-hint", 1); toast("Ausschnitt · Rahmen mit <b>F</b> einblenden") }
+  if (!frameOn && !sessionStorageGet("crop-hint")) { sessionStorageSet("crop-hint", 1); toast(tx("ed.setCrop.ausschnitt_rahmen_mit_f")) }
   edit((p) => {
     if (v.zoom !== undefined) p.camera.zoom = +Math.min(4, Math.max(0.35, v.zoom)).toFixed(3)
     if (v.panX !== undefined) p.camera.x = +(v.panX / fh).toFixed(4)
@@ -813,7 +813,7 @@ function layout() {
   svg.innerHTML = `<rect x=".5" y=".5" width="${fw - 1}" height="${fh - 1}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>
     <path d="M.5 ${L}V.5H${L} M${fw - L} .5H${fw - .5}V${L} M${fw - .5} ${fh - L}V${fh - .5}H${fw - L} M${L} ${fh - .5}H.5V${fh - L}" fill="none" stroke="currentColor" stroke-width="1.5"/>`
   svg.style.color = "var(--tinte)"
-  fr.querySelector(".flabel").textContent = `${fmtName(S.output)} · ${S.output.aspect} · Export-Kamera`
+  fr.querySelector(".flabel").textContent = tx("ed.layout.export_kamera", { output: fmtName(S.output), aspect: S.output.aspect })
   const u = m.ppu
   const fy0 = m.cy + 1.5 * u
   shadowFallback = { cx: m.cx, cy: m.cy, w: 2.9 * u, bottom: fy0 - 0.3 * u }
@@ -995,7 +995,7 @@ function bgElSvg(W, H, e) {
   const tint = e.tint && e.tint !== "auto" ? (e.tint === "signal" ? "#E8461E" : e.tint) : null
   const bm = BLENDS[e.blend] && e.blend !== "normal" ? ` style="mix-blend-mode:${e.blend === "add" ? "screen" : BLENDS[e.blend]}"` : ""
   const flt = tint ? `<defs><filter id="phElTint"><feFlood flood-color="${tint}"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>` : ""
-  return `${flt}<g id="Hintergrund-Element" data-name="${escX(e.name || "Element")}"${bm}${(e.opacity ?? 1) < 0.999 ? ` opacity="${f(e.opacity)}"` : ""}${tint ? ` filter="url(#phElTint)"` : ""} transform="translate(${f(g.cx)} ${f(g.cy)}) rotate(${f(e.rot || 0)}) scale(${f(g.sc)}) translate(${f(-vx - vw / 2)} ${f(-vy - vh / 2)})">${info.inner}</g>`
+  return `${flt}<g id="Hintergrund-Element" data-name="${escX(e.name || tx("ui.element2"))}"${bm}${(e.opacity ?? 1) < 0.999 ? ` opacity="${f(e.opacity)}"` : ""}${tint ? tx("ed.bgElSvg.filter_url_pheltint") : ""} transform="translate(${f(g.cx)} ${f(g.cy)}) rotate(${f(e.rot || 0)}) scale(${f(g.sc)}) translate(${f(-vx - vw / 2)} ${f(-vy - vh / 2)})">${info.inner}</g>`
 }
 let bgElSig = ""
 function drawBgEl(force) {
@@ -1017,11 +1017,11 @@ function drawBgEl(force) {
   bgElPaint(ctx, fw, fh, e)
 }
 function loadBgEl(file) {
-  if (file.size > 400 * 1024) return toast("Das SVG ist größer als <b>400 KB</b> – für den Hintergrund bitte vereinfachen")
+  if (file.size > 400 * 1024) return toast(tx("ed.loadBgEl.das_svg_ist_groesser"))
   file.text().then((t) => {
-    if (!/<svg[\s>]/i.test(t)) return toast("Das ist kein SVG")
+    if (!/<svg[\s>]/i.test(t)) return toast(tx("ed.loadBgEl.das_ist_kein_svg"))
     edit((p) => { p.bgEl.svg = t; p.bgEl.name = file.name.replace(/\.svg$/i, ""); p.bgEl.on = true })
-    renderPanel(); toast(`<b>${escX(file.name)}</b> liegt jetzt im Hintergrund`)
+    renderPanel(); toast(tx("ed.loadBgEl.liegt_jetzt_im_hintergrund", { name: escX(file.name) }))
   })
 }
 // Mischmodus-Flyout für Dinge, die keine Ebenen sind (Raum, Element): gleiche Liste, eigener Ziel-Pfad
@@ -1041,14 +1041,14 @@ function openBlendFor(anchor, path, previewEl) {
 // 19a: HUD-Zeichen
 const MKI = (d) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">${d}</svg>`
 const MARKS = [
-  ["off", MKI('<circle cx="8" cy="8" r="5" opacity=".35"/><path d="M4.5 11.5l7-7"/>'), "Keine Zeichen"],
-  ["auto", MKI('<rect x="2.5" y="2.5" width="4" height="4" fill="currentColor" stroke="none"/><circle cx="11.5" cy="4.5" r="2" fill="currentColor" stroke="none"/><path d="M3 10l3 3M6 10l-3 3"/><path d="M11.5 9.5l2 2-2 2-2-2z" fill="currentColor" stroke="none"/>'), "Mix (wie bisher)"],
-  ["dot", MKI('<circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/>'), "Punkt"],
-  ["cross", MKI('<path d="M8 3.5v9M3.5 8h9"/>'), "Kreuz"],
+  ["off", MKI('<circle cx="8" cy="8" r="5" opacity=".35"/><path d="M4.5 11.5l7-7"/>'), tx("ui.keine_zeichen")],
+  ["auto", MKI('<rect x="2.5" y="2.5" width="4" height="4" fill="currentColor" stroke="none"/><circle cx="11.5" cy="4.5" r="2" fill="currentColor" stroke="none"/><path d="M3 10l3 3M6 10l-3 3"/><path d="M11.5 9.5l2 2-2 2-2-2z" fill="currentColor" stroke="none"/>'), tx("ui.mix_wie_bisher")],
+  ["dot", MKI('<circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/>'), tx("ui.punkt")],
+  ["cross", MKI('<path d="M8 3.5v9M3.5 8h9"/>'), tx("ui.kreuz")],
   ["x", MKI('<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>'), "X"],
-  ["tri", MKI('<path d="M8 4l4.5 7.5h-9z" fill="currentColor" stroke="none"/>'), "Dreieck"],
-  ["hatch", MKI('<rect x="3.5" y="3.5" width="9" height="9"/><path d="M3.5 9.5l6-6M6.5 12.5l6-6"/>'), "Schraffur"],
-  ["svg", MKI('<path d="M3 12.5V3.5h6l4 4v5z"/><path d="M5.5 10h5" opacity=".6"/>'), "Eigenes SVG"],
+  ["tri", MKI('<path d="M8 4l4.5 7.5h-9z" fill="currentColor" stroke="none"/>'), tx("ui.dreieck")],
+  ["hatch", MKI('<rect x="3.5" y="3.5" width="9" height="9"/><path d="M3.5 9.5l6-6M6.5 12.5l6-6"/>'), tx("ui.schraffur")],
+  ["svg", MKI('<path d="M3 12.5V3.5h6l4 4v5z"/><path d="M5.5 10h5" opacity=".6"/>'), tx("ui.eigenes_svg")],
 ]
 const WIRE_IC = { off: MKI('<circle cx="8" cy="8" r="5" opacity=".35"/><path d="M4.5 11.5l7-7"/>'), box: MKI('<path d="M3 5.5l5-2.5 5 2.5v5.5l-5 2.5-5-2.5z"/><path d="M3 5.5l5 2.5 5-2.5M8 8v5.5"/>'), sphere: MKI('<circle cx="8" cy="8" r="5.5"/><ellipse cx="8" cy="8" rx="2.4" ry="5.5"/><path d="M2.5 8h11"/>') }
 const MARK_NAMES = Object.fromEntries(MARKS.map(([k, , t]) => [k, t.replace(" (wie bisher)", "")]))
@@ -1058,29 +1058,29 @@ function pickHeroImg(k) {
   const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,.svg"
   inp.onchange = () => {
     const f = inp.files && inp.files[0]; if (!f) return
-    if (f.size > 8 * 1024 * 1024) return toast("Das Bild ist größer als <b>8 MB</b>")
+    if (f.size > 8 * 1024 * 1024) return toast(tx("ed.pickHeroImg.das_bild_ist_groesser"))
     const url = URL.createObjectURL(f), im = new Image()
     im.onload = () => {
       const k0 = Math.min(1, 480 / Math.max(im.naturalWidth || 480, im.naturalHeight || 480)), w = Math.max(1, Math.round((im.naturalWidth || 480) * k0)), h = Math.max(1, Math.round((im.naturalHeight || 480) * k0))
       const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url)
       const data = cv.toDataURL("image/png")
-      edit((p) => { p.hud.hero.items[k].img = data; p.hud.hero.items[k].name = f.name.replace(/\.[a-z0-9]+$/i, "") }); renderPanel(); toast(`Bild für <b>Hero ${k + 1}</b> gesetzt`)
+      edit((p) => { p.hud.hero.items[k].img = data; p.hud.hero.items[k].name = f.name.replace(/\.[a-z0-9]+$/i, "") }); renderPanel(); toast(tx("ed.pickHeroImg.bild_fuer_hero_gesetzt", { v: k + 1 }))
     }
-    im.onerror = () => { URL.revokeObjectURL(url); toast("Das Bild ließ sich nicht lesen") }
+    im.onerror = () => { URL.revokeObjectURL(url); toast(tx("ed.pickHeroImg.das_bild_liess_sich")) }
     im.src = url
   }
   inp.click()
 }
 function pickMarkSvg() {
   const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".svg,image/svg+xml"
-  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 200 * 1024) return toast("Das SVG ist größer als <b>200 KB</b> – für ein Zeichen bitte vereinfachen")
-    f.text().then((t) => { if (!/<svg[\s>]/i.test(t)) return toast("Das ist kein SVG"); t = t.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+="[^"]*"/gi, "")
-      edit((p) => { p.hud.markSvg = t; p.hud.markName = f.name.replace(/\.svg$/i, ""); p.hud.mark = "svg"; p.hud.dingbats = true }); renderPanel(); toast(`<b>${escX(f.name)}</b> ist jetzt das Zeichen`) }) }
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 200 * 1024) return toast(tx("ed.pickMarkSvg.das_svg_ist_groesser"))
+    f.text().then((t) => { if (!/<svg[\s>]/i.test(t)) return toast(tx("ed.pickMarkSvg.das_ist_kein_svg")); t = t.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+="[^"]*"/gi, "")
+      edit((p) => { p.hud.markSvg = t; p.hud.markName = f.name.replace(/\.svg$/i, ""); p.hud.mark = "svg"; p.hud.dingbats = true }); renderPanel(); toast(tx("ed.pickMarkSvg.ist_jetzt_das_zeichen", { name: escX(f.name) })) }) }
   inp.click()
 }
 function blendChipCtl(label, path, previewEl) {
   const el = document.createElement("div"); el.className = "mblend"; el.style.margin = "0 0 16px"
-  const draw = () => { const v = getP(path); el.innerHTML = `<div class="label">${label}</div><button class="bchip sh${v !== "normal" ? " set" : ""}">${ICN.lblend[v] || ""}${BLEND_NAMES[v] || "Normal"}</button>`; $(".bchip", el).addEventListener("click", (ev) => { ev.stopPropagation(); openBlendFor(ev.currentTarget, path, previewEl) }) }
+  const draw = () => { const v = getP(path); el.innerHTML = `<div class="label">${label}</div><button class="bchip sh${v !== "normal" ? " set" : ""}">${ICN.lblend[v] || ""}${BLEND_NAMES[v] || tx("ui.normal")}</button>`; $(".bchip", el).addEventListener("click", (ev) => { ev.stopPropagation(); openBlendFor(ev.currentTarget, path, previewEl) }) }
   draw(); el._sync = draw; return el
 }
 // ---------- 14a: unendlicher Raum ----------
@@ -1224,8 +1224,8 @@ function drawWind() {
   const h = $("#windHandle"); h.style.left = hx + "px"; h.style.top = hy + "px"
   $("#windDeg").innerHTML = Math.round(S.wind.direction) + "<em>°</em>"
   // 11b: 90°/270° bläst in die Tiefe – das sieht man von vorn kaum, darum sagen wir es
-  const dg = ((S.wind.direction % 360) + 360) % 360, depthW = dg > 55 && dg < 125 ? " · nach hinten" : dg > 235 && dg < 305 ? " · nach vorn" : ""
-  h.querySelector("span").textContent = (S.wind.enabled ? `Wind ${Math.round((S.wind.strength ?? 0.5) * 100)} %` : "Wind aus") + depthW + (S.wind.tilt ? `\nNeigung ${S.wind.tilt > 0 ? "+" : ""}${S.wind.tilt}°` : "")
+  const dg = ((S.wind.direction % 360) + 360) % 360, depthW = dg > 55 && dg < 125 ? tx("ed.drawWind.nach_hinten") : dg > 235 && dg < 305 ? tx("ed.drawWind.nach_vorn") : ""
+  h.querySelector("span").textContent = (S.wind.enabled ? tx("ed.drawWind.wind", { v: Math.round((S.wind.strength ?? 0.5) * 100) }) : tx("ui.wind_aus")) + depthW + (S.wind.tilt ? tx("ed.drawWind.neigung", { v: S.wind.tilt > 0 ? "+" : "", tilt: S.wind.tilt }) : "")
   h.setAttribute("aria-valuenow", Math.round(S.wind.direction))
   drawVortices()
 }
@@ -1290,7 +1290,7 @@ function snapHint() {
   if (snapHinted) return
   snapHinted = true
   try { if (localStorage.getItem("phasik-snap-hint")) return; localStorage.setItem("phasik-snap-hint", "1") } catch (_) {}
-  toast("Moment gefällt? <b>Zweiten Finger kurz antippen</b> = Standbild")
+  toast(tx("ed.snapHint.moment_gefaellt_zweiten_finger"))
 }
 let wheelT = 0
 // Mausrad oder Trackpad? Der Browser sagt es nicht – Erkennung über die Schrittweite, je Geste einmal entschieden.
@@ -1448,7 +1448,7 @@ function linkAlign() {
     Object.assign(t, clone(T0))
   }))
   mates.forEach((j) => { const x = LE[j]; if (x) x.eng.update(flatFor(j)) })
-  tick(10); toast(`${mates.length} verknüpfte Ebene${mates.length > 1 ? "n" : ""} <b>exakt ausgerichtet</b>`)
+  tick(10); toast(tx("ed.linkAlign.verknuepfte_ebene_exakt_ausgerichtet", { length: mates.length, v: mates.length > 1 ? "n" : "" }))
 }
 function linkToggle(i) {
   const a = S.layer; tick(8)
@@ -1490,7 +1490,7 @@ function apply() {
 }
 // 26d: Alle Effekte der aktiven Ebene auf Standard – Quelle, Form, Anordnung, Farben bleiben; mit Rückgängig
 function resetLayerFx() {
-  if (isLocked()) return toast("Ebene ist <b>gesperrt</b>")
+  if (isLocked()) return toast(tx("ui.ebene_ist_gesperrt"))
   edit((p) => {
     for (const k of ["glow", "wind", "fur", "deform", "grow"]) p[k] = clone(DEFAULT[k])
     p.paint = clone(DEFAULT.paint); p.fx = {}
@@ -1498,12 +1498,12 @@ function resetLayerFx() {
   })
   try { syncDockOn() } catch (e) {}
   if (mod) renderPanel(); renderStack()
-  toast("Alle Effekte der Ebene zurückgesetzt", () => undo(-1))
+  toast(tx("ed.resetLayerFx.alle_effekte_der_ebene"), () => undo(-1))
 }
 function undo(dir) {
   const j = hist.i + dir; if (j < 0 || j >= hist.stack.length) return
   hist.i = j; S = JSON.parse(hist.stack[j]); reconcileEngines(); sceneSig = ""; apply(); layout(); refreshCustomShape().then(() => renderPanel()); renderStack(); renderMixer(); save()
-  toast(dir < 0 ? "Rückgängig" : "Wiederholt")
+  toast(dir < 0 ? tx("ui.rueckgaengig") : tx("ui.wiederholt"))
 }
 const LS = "phasik-prototyp-01"
 function save() {
@@ -4395,7 +4395,7 @@ $("#emptySvg").addEventListener("click", () => { tick(8); $("#fileIn").click() }
 const LOOKS = [
   { id: "typo", name: tx("ui.typo"), tip: tx("ed.x.text_mit_fell_waechst"),
     icon: '<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 5V4h12v1M11 4v14M8.5 18h5"/></g>',
-    set: { source: { type: "text", text: tx("ui.phasik"), font: "heavy", weight: "bold", italic: false, tracking: 0.04, leading: 1, width: 1, align: "center", fit: false, caps: true, kern: true },
+    set: { source: { type: "text", text: "PHASIK", font: "heavy", weight: "bold", italic: false, tracking: 0.04, leading: 1, width: 1, align: "center", fit: false, caps: true, kern: true },
       form: { extrusion: 0.45, pointSize: 0.85, depth: 0.75 }, fur: { enabled: true, length: 0.14, share: 0.3, waber: 0.45, thickness: 0.8 },
       wind: { strength: 0.25, turbulence: 0.25, trails: 0.4 },
       motion: { introStyle: "grow", spin: 0.08, drift: 0.4 },
@@ -4998,10 +4998,10 @@ function expChips() {
   if (S.glow.enabled || S.glow.pulse > 0) warn.push(tx("ui.glow2"))
   if ((S.floor || DEFAULT.floor).shadow > 0.001) warn.push(tx("ui.bodenschatten2"))
   if (S.form.depth !== DEFAULT.form.depth || S.form.core || S.form.fog) warn.push(tx("ui.volumen"))
-  const hcol = S.hud.colors; if (hcol.line !== hcol.frame || hcol.mark !== hcol.text) warn.push("HUD-Farben Linien/Zeichen")
-  if (S.camera.zoom !== 1 || S.camera.x || S.camera.y) warn.push("Ausschnitt")
-  if (Math.abs(aspectOf(S.output) - 16 / 9) > 0.01) warn.push("Format → in Framer die Größe setzen")
-  if (S.layers.length > 1) warn.push(`Ebenen (exportiert wird nur die aktive: ${S.layer + 1} von ${S.layers.length})`)
+  const hcol = S.hud.colors; if (hcol.line !== hcol.frame || hcol.mark !== hcol.text) warn.push(tx("ui.hud_farben_linien_zeichen"))
+  if (S.camera.zoom !== 1 || S.camera.x || S.camera.y) warn.push(tx("ui.ausschnitt"))
+  if (Math.abs(aspectOf(S.output) - 16 / 9) > 0.01) warn.push(tx("ed.expChips.format_in_framer_die"))
+  if (S.layers.length > 1) warn.push(tx("ed.expChips.ebenen_exportiert_wird_nur", { v: S.layer + 1, length: S.layers.length }))
   const wl = webLoad()
   $("#expChips").innerHTML = `<span class="chip sh fr"><span class="amp a${wl.lvl}"></span>Web-Last <b>${wl.name}</b>${wl.why.length ? " · " + wl.why.join(", ") : ""} · ${WEB_TIP[wl.lvl]}</span>` + rows.map(([a, b]) => `<span class="chip sh fr">${a} <b>${b}</b></span>`).join("") +
     (warn.length ? `<span class="chip sh fr warn">Erst ab Phasik_04: <b>${warn.join(", ")}</b></span>` : "")
@@ -5009,10 +5009,10 @@ function expChips() {
 let expTab = "framer"
 async function openExport() {
   $("#exp").classList.add("open"); requestAnimationFrame(() => requestAnimationFrame(() => $("#exp").classList.add("vis"))); expChips()
-  $("#expSub").textContent = `„${S.meta.name}“ · Schema v1 · Engine ${ENGINE_V}`
+  $("#expSub").textContent = tx("ed.openExport.schema_v1_engine", { name: S.meta.name, ENGINEV: ENGINE_V })
   const p = presetForExport(), code = await encode(withoutLinkedSource(p))
   $("#codeBox").textContent = code
-  $("#codeLen").textContent = `${code.length.toLocaleString("de-DE")} Zeichen` + (code.length > 2000 ? " · über 2.000 – für den Phone-Link besser SVG verknüpfen" : " · passt in einen Link")
+  $("#codeLen").textContent = tx("ed.openExport.zeichen", { v: code.length.toLocaleString("de-DE") }) + (code.length > 2000 ? tx("ed.openExport.ueber_2_000_fuer") : tx("ed.openExport.passt_in_einen_link"))
   $("#jsonPre").textContent = JSON.stringify(p, (k, v) => (k === "inline" && v.length > 300 ? v.slice(0, 300) + " … (" + fmtKB(v.length) + ")" : v), 2)
   requestAnimationFrame(() => $("#expTabs")._place())
   if (expTab === "still") enterStill()
@@ -5022,7 +5022,7 @@ function withoutLinkedSource(p) { return p } // verknüpfte SVGs stehen ohnehin 
 seg($("#expTabs"), "framer", (v) => { expTab = v; $$(".tabpane").forEach((x) => x.classList.toggle("on", x.dataset.pane === v)); if (v === "still") enterStill(); if (v === "video") enterVideo(); else vidPreviewStop() })
 // erst Button + Blase ausspielen lassen (~320 ms), dann blendet der Dialog weich darüber
 press($("#exportBtn"), () => setTimeout(openExport, reduce ? 0 : 320))
-const closeExp = () => { if (VIDRUN) return toast("Erst das Video <b>abbrechen</b> oder fertig rechnen lassen"); vidPreviewStop(); const x = $("#exp"); x.classList.remove("vis"); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove("open"), reduce ? 0 : 220) }
+const closeExp = () => { if (VIDRUN) return toast(tx("ed.closeExp.erst_das_video_abbrechen")); vidPreviewStop(); const x = $("#exp"); x.classList.remove("vis"); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove("open"), reduce ? 0 : 220) }
 press($("#expClose"), closeExp)
 $("#exp").addEventListener("pointerdown", (e) => { if (e.target.id === "exp") closeExp() })
 ;(() => {
@@ -5031,11 +5031,11 @@ $("#exp").addEventListener("pointerdown", (e) => { if (e.target.id === "exp") cl
     b.classList.add("is-pressed"); tick(6); if (b._busy) return; b._busy = true
     glitchBtn(b, async () => {
       const ok = await copyText(framerCode())
-      const l = b.querySelector(".lbl"); l.textContent = ok ? "Kopiert" : "Kopieren blockiert – als .tsx sichern"
+      const l = b.querySelector(".lbl"); l.textContent = ok ? tx("ui.kopiert") : tx("ed.x.kopieren_blockiert_als_tsx")
       if (ok && window.PHASIK_MARK) PHASIK_MARK.breathe()
       if (canVibrate) { try { navigator.vibrate([8, 40, 8]) } catch (e) {} } else tick()
-      if (ok) toast("<b>In Zwischenablage</b> · Framer → Code → einfügen")
-      setTimeout(() => { l.textContent = "Komponente kopieren"; b._busy = false }, 1400)
+      if (ok) toast(tx("ed.x.in_zwischenablage_framer_code"))
+      setTimeout(() => { l.textContent = tx("ui.komponente_kopieren"); b._busy = false }, 1400)
     })
   })
   ;["pointerup", "pointercancel", "pointerleave"].forEach((t) => b.addEventListener(t, () => b.classList.remove("is-pressed")))
@@ -5043,18 +5043,18 @@ $("#exp").addEventListener("pointerdown", (e) => { if (e.target.id === "exp") cl
 press($("#saveTsx"), () => {
   const blob = new Blob([framerCode()], { type: "text/plain" }), a = document.createElement("a")
   a.href = URL.createObjectURL(blob); a.download = "Phasik.tsx"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-  toast("<b>Phasik.tsx</b> gesichert")
+  toast(tx("ui.phasik_tsx_gesichert"))
 })
-press($("#copyPreset"), async () => { const ok = await copyText($("#codeBox").textContent); toast(ok ? "<b>Preset</b> in der Zwischenablage" : "Kopieren blockiert – Code markieren und kopieren") })
+press($("#copyPreset"), async () => { const ok = await copyText($("#codeBox").textContent); toast(ok ? tx("ed.x.preset_in_der_zwischenablage") : tx("ed.x.kopieren_blockiert_code_markieren")) })
 press($("#copyLink"), async () => {
   const url = location.href.split("#")[0] + "#" + $("#codeBox").textContent
-  const ok = await copyText(url); toast(ok ? "<b>Link</b> kopiert – öffnet diese Szene" : "Kopieren blockiert")
+  const ok = await copyText(url); toast(ok ? tx("ed.x.link_kopiert_oeffnet_diese") : tx("ui.kopieren_blockiert"))
 })
 press($("#pasteToggle"), () => { const b = $("#pasteBox"); b.style.display = b.style.display === "none" ? "block" : "none"; if (b.style.display === "block") $("#pasteIn").focus() })
 $("#pasteIn").addEventListener("keydown", (e) => e.stopPropagation())
 press($("#pasteApply"), async () => {
-  try { applyPreset(await decode($("#pasteIn").value), "Preset übernommen"); closeExp(); $("#pasteIn").value = "" }
-  catch (e) { toast("Das ist kein gültiges Preset") }
+  try { applyPreset(await decode($("#pasteIn").value), tx("ui.preset_uebernommen")); closeExp(); $("#pasteIn").value = "" }
+  catch (e) { toast(tx("ed.x.das_ist_kein_gueltiges")) }
 })
 
 // =====================================================================
@@ -5064,19 +5064,19 @@ function syncTransport() {
   if (!engine) return
   const p = engine.paused, n = engine.stampCount
   document.body.classList.toggle("paused", p)
-  const pb = $("#playBtn"); pb.classList.toggle("on", p); pb.setAttribute("aria-label", p ? "Weiterlaufen" : "Anhalten")
-  pb.title = p ? "Weiterlaufen (K)" : "Standbild (K)"
+  const pb = $("#playBtn"); pb.classList.toggle("on", p); pb.setAttribute("aria-label", p ? tx("ui.weiterlaufen") : tx("ui.anhalten"))
+  pb.title = p ? tx("ui.weiterlaufen_k") : tx("ui.standbild_k")
   pb.innerHTML = p ? '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M4 2.5v9l7.5-4.5z"/></svg>'
                    : '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="3" y="2.5" width="2.6" height="9"/><rect x="8.4" y="2.5" width="2.6" height="9"/></svg>'
   $("#frameNo").textContent = String(engine.frame).padStart(4, "0")
   const chip = $("#pauseChip"); chip.classList.toggle("on", (p || n > 0) && !document.body.classList.contains("visitor"))
-  $("#chipTitle").textContent = p ? "STANDBILD" : "EFFEKTE"
-  $("#chipText").textContent = p ? `Tippen setzt · antippen wählt · ✕ löscht · ←/→ Bild` : `${n} Standbild-Effekte ruhen – sie erscheinen wieder, sobald du anhältst (K)`
+  $("#chipTitle").textContent = p ? tx("ui.standbild") : tx("ui.effekte2")
+  $("#chipText").textContent = p ? tx("ed.syncTransport.tippen_setzt_antippen_waehlt") : tx("ed.syncTransport.standbild_effekte_ruhen_sie", { n: n })
   requestAnimationFrame(() => { $("#stampSeg")._place && $("#stampSeg")._place(); $("#glAnchorSeg")._place && $("#glAnchorSeg")._place() })
-  const cb = $("#clearStamps"); cb.style.display = n ? "" : "none"; cb.querySelector(".lbl").textContent = `Effekte leeren (${n})`
+  const cb = $("#clearStamps"); cb.style.display = n ? "" : "none"; cb.querySelector(".lbl").textContent = tx("ed.syncTransport.effekte_leeren", { n: n })
   try { syncStampOff() } catch (e) {} // 26a
 }
-function togglePause() { if (!engine) return; ALL.setPaused(!engine.paused); tick(8); syncTransport(); if (engine.paused && !sessionStorageGet("still-hint")) { toast("<b>Standbild</b> · oben wählen, was ein Tipp setzt"); sessionStorageSet("still-hint", 1) } }
+function togglePause() { if (!engine) return; ALL.setPaused(!engine.paused); tick(8); syncTransport(); if (engine.paused && !sessionStorageGet("still-hint")) { toast(tx("ed.togglePause.standbild_oben_waehlen_was")); sessionStorageSet("still-hint", 1) } }
 function stepBy(n) { if (!engine) return; ALL.step(n); tick(6); syncTransport() }
 function sessionStorageGet(k) { try { return sessionStorage.getItem("phasik-" + k) } catch (e) { return null } }
 function sessionStorageSet(k, v) { try { sessionStorage.setItem("phasik-" + k, v) } catch (e) {} }
@@ -5092,22 +5092,22 @@ if (UIST.glAnchor !== "object") UIST.glAnchor = "image"
 const syncStampKind = () => document.body.classList.toggle("stglitch", (UIST.stamp || "glitch") === "glitch")
 // 26a: welcher Effekt hinter der Stempel-Wahl steckt – und ob er an ist
 const STAMP_FX = {
-  glitch: { on: () => ["glitch", "both"].includes(S.interaction.touch), set: () => setP("interaction.touch", S.interaction.touch === "scan" ? "both" : "glitch"), name: "Glitch" },
-  scan: { on: () => ["scan", "both"].includes(S.interaction.touch), set: () => setP("interaction.touch", S.interaction.touch === "glitch" ? "both" : "scan"), name: "Scan" },
-  light: { on: () => !!S.glow.enabled, set: () => setP("glow.enabled", true), name: "Glow" },
+  glitch: { on: () => ["glitch", "both"].includes(S.interaction.touch), set: () => setP("interaction.touch", S.interaction.touch === "scan" ? "both" : "glitch"), name: tx("ui.glitch2") },
+  scan: { on: () => ["scan", "both"].includes(S.interaction.touch), set: () => setP("interaction.touch", S.interaction.touch === "glitch" ? "both" : "scan"), name: tx("ui.scan2") },
+  light: { on: () => !!S.glow.enabled, set: () => setP("glow.enabled", true), name: tx("ui.glow2") },
 }
 function ensureStampFx(k) {
   const X = STAMP_FX[k]; if (!X || X.on()) return
-  if (S.layers[S.layer].locked) return toast("Ebene ist <b>gesperrt</b> – " + X.name + " ist aus")
+  if (S.layers[S.layer].locked) return toast(tx("ed.ensureStampFx.ebene_ist_gesperrt") + X.name + tx("ed.ensureStampFx.ist_aus"))
   X.set(); syncDockOn(); if (mod) renderPanel(); syncStampOff()
-  toast(`<b>${X.name}</b> war aus – jetzt eingeschaltet`)
+  toast(tx("ed.ensureStampFx.war_aus_jetzt_eingeschaltet", { name: X.name }))
 }
-function syncStampOff() { $$("#stampSeg button").forEach((b) => { const X = STAMP_FX[b.dataset.v]; const off = !!X && !X.on(); b.classList.toggle("fxoff", off); b.title = off ? `${X.name} ist aus – antippen schaltet ein` : b.title.replace(/ – antippen schaltet ein$/, "") }) }
+function syncStampOff() { $$("#stampSeg button").forEach((b) => { const X = STAMP_FX[b.dataset.v]; const off = !!X && !X.on(); b.classList.toggle("fxoff", off); b.title = off ? tx("ed.syncStampOff.ist_aus_antippen_schaltet", { name: X.name }) : b.title.replace(/ – antippen schaltet ein$/, "") }) }
 $$("#stampSeg button").forEach((b) => b.addEventListener("click", () => ensureStampFx(b.dataset.v)))
 syncStampKind()
-seg($("#glAnchorSeg"), UIST.glAnchor, (v) => { UIST.glAnchor = v; saveUI(); ALL.setGlitchAnchor(v); tick(8); toast(v === "object" ? "Glitch <b>am Objekt</b> – dreht beim Drehen mit" : "Glitch <b>an der Bildebene</b> – bleibt stehen, die Form dreht darunter") })
-seg($("#stampSeg"), UIST.stamp, (v) => { UIST.stamp = v; syncStampKind(); requestAnimationFrame(() => $("#glAnchorSeg")._place && $("#glAnchorSeg")._place()); ALL.setStampMode(v); if (tool !== "rotate") { setTool("rotate"); toast("Werkzeug <b>Drehen</b> – Tippen setzt jetzt Stempel") } tick(8) })
-press($("#clearStamps"), () => { engine.clearStamps(); engine.relaxShape(); syncTransport(); toast("Effekte geleert") })
+seg($("#glAnchorSeg"), UIST.glAnchor, (v) => { UIST.glAnchor = v; saveUI(); ALL.setGlitchAnchor(v); tick(8); toast(v === "object" ? tx("ed.x.glitch_am_objekt_dreht") : tx("ed.x.glitch_an_der_bildebene")) })
+seg($("#stampSeg"), UIST.stamp, (v) => { UIST.stamp = v; syncStampKind(); requestAnimationFrame(() => $("#glAnchorSeg")._place && $("#glAnchorSeg")._place()); ALL.setStampMode(v); if (tool !== "rotate") { setTool("rotate"); toast(tx("ed.x.werkzeug_drehen_tippen_setzt")) } tick(8) })
+press($("#clearStamps"), () => { engine.clearStamps(); engine.relaxShape(); syncTransport(); toast(tx("ui.effekte_geleert")) })
 
 // ---------- SVG-Stift: versteht die Canvas-Befehle, die das HUD benutzt ----------
 const f1 = (n) => (Math.round(n * 10) / 10).toString()
@@ -5333,14 +5333,14 @@ function stillSVG() {
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`,
     `<!-- ${COPY} · Phasik ${RELEASE} -->`,
     `<metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description dc:creator="Phasik ${RELEASE} · Arne Steiger" dc:rights="${COPY}"/></rdf:RDF></metadata>`,
-    `<!-- Phasik · ${escX(S.meta.name)} · Bild ${sc.frame} · ${APP} · ${STILL.mode === "flat" ? "geplättet" : "editierbar"}${multi ? " · " + still.layers.length + " Ebenen" : ""} -->`]
+    `<!-- Phasik · ${escX(S.meta.name)} · Bild ${sc.frame} · ${APP} · ${STILL.mode === "flat" ? tx("ui.geplaettet") : "editierbar"}${multi ? " · " + still.layers.length + tx("ed.stillSVG.ebenen") : ""} -->`]
   if (STILL.bg && S.background.enabled) o.push(`<g id="Hintergrund">${bgSvg(S.background, W, H)}</g>`)
   if (STILL.bg && S.room.on) o.push(S.room.blend && S.room.blend !== "normal" ? roomSvg(W, H, S.room, Math.max(0.6, H / 1080 * 1.6)).replace('<g id="Raum"', `<g id="Raum" style="mix-blend-mode:${S.room.blend === "add" ? "screen" : BLENDS[S.room.blend]}"`) : roomSvg(W, H, S.room, Math.max(0.6, H / 1080 * 1.6)))
   if (STILL.bg && S.bgEl.on && S.bgEl.svg) o.push(bgElSvg(W, H, S.bgEl))
   if (STILL.shadow && still.shadow) o.push(shadowSvg(still.shadow)) // 21c
   for (const Ls of still.layers) {
     const body = []
-    layerSVG(Ls, body, multi ? "Partikelform-" + (Ls.n + 1) : "Partikelform")
+    layerSVG(Ls, body, multi ? "Partikelform-" + (Ls.n + 1) : tx("ui.partikelform2"))
     if (multi) body.forEach((l, q) => (body[q] = l.replace(/^<g id="(Glow|Schlieren|Fell|Partikel|Glitch)"/, `<g id="$1-${Ls.n + 1}"`)))
     if (!multi && Ls.blend === "normal" && Ls.opacity >= 0.999) { for (const x of body) o.push(x); continue } // 24c: kein Spread – bei 120.000 Punkten sprengt der den Stack
     // Addieren: Browser kennen plus-lighter, Illustrator nimmt screen (Negativ multiplizieren) als nächstbeste Wahl
@@ -5473,8 +5473,8 @@ function layerSVG(Ls, o, symId) {
     }
     o.push(`</g>`)
   }
-  layer("Partikel", parts.filter((p) => !p.gl && keepIdx(p.i, d)))
-  layer("Glitch", parts.filter((p) => p.gl && keepIdx(p.i, d)))
+  layer(tx("ui.partikel"), parts.filter((p) => !p.gl && keepIdx(p.i, d)))
+  layer(tx("ui.glitch2"), parts.filter((p) => p.gl && keepIdx(p.i, d)))
   faces.forEach((fe, q) => { if (fe.place !== "back") o.push(faceSvg(fe, faceId(q))) })
   if (glow && sc.glow.mode === "light") o.push(glowImg()) // Leuchten liegt über der Form
   if (STILL.glow && sc.glint && Ls.glints && Ls.glints.length) { // 24i: Funkeln als echte Vektorzacken
@@ -5577,45 +5577,45 @@ function renderStillPreview() {
   const n = still.layers.reduce((a, Ls) => a + Ls.parts.filter((p) => keepIdx(p.i, STILL.density)).length, 0), svgOut = STILL.mode !== "png"
   const kb = svgOut ? fmtKB(new Blob([stillSVG()]).size) : null
   const nl = still.layers.length
-  $("#stillInfo").textContent = `Bild ${String(still.sc.frame).padStart(4, "0")} · ${still.sc.W} × ${still.sc.H}${nl > 1 ? ` · ${nl} Ebenen` : ""} · ${n.toLocaleString("de-DE")} Punkte` + (kb ? ` · ≈ ${kb}` : "")
+  $("#stillInfo").textContent = tx("ed.renderStillPreview.bild_punkte", { v: String(still.sc.frame).padStart(4, "0"), W: still.sc.W, H: still.sc.H, v2: nl > 1 ? tx("ed.renderStillPreview.ebenen", { nl: nl }) : "", v3: n.toLocaleString("de-DE") }) + (kb ? ` · ≈ ${kb}` : "")
   $("#stillSave .lbl").textContent = svgOut ? "SVG sichern" : `PNG sichern (${still.sc.W * STILL.scale} px)`
   $("#stillCopy").style.display = svgOut ? "" : "none"
   const nh = still.layers.reduce((a, Ls) => a + Ls.hairs.filter((hh) => keepIdx(hh.i, STILL.density)).length, 0)
-  if (nh) $("#stillInfo").textContent += ` · ${nh.toLocaleString("de-DE")} Haare`
+  if (nh) $("#stillInfo").textContent += tx("ed.renderStillPreview.haare", { v: nh.toLocaleString("de-DE") })
   const notes = {
-    edit: "Editierbar: jedes Partikel und jedes Haar einzeln. " + (STILL.symbols && still.layers.some((l) => !isCircle(l.k)) ? "Formen als Symbol (in Illustrator: Symbolverknüpfung lösen, um sie zu bearbeiten). " : ""),
-    flat: "Geplättet: je Farbe und Deckkraft-Stufe ein zusammengesetzter Pfad – bleibt Vektor, Illustrator bleibt schnell. Winzige Partikel fallen weg. ",
-    png: "Bild: PNG mit transparentem Grund. ",
+    edit: tx("ed.renderStillPreview.editierbar_jedes_partikel_und") + (STILL.symbols && still.layers.some((l) => !isCircle(l.k)) ? tx("ed.renderStillPreview.formen_als_symbol_in") : ""),
+    flat: tx("ed.renderStillPreview.geplaettet_je_farbe_und"),
+    png: tx("ed.renderStillPreview.bild_png_mit_transparentem"),
   }
   const blends = still.layers.filter((l) => l.blend !== "normal")
-  $("#stillNote").innerHTML = notes[STILL.mode] + (still.layers.some((l) => l.sc.glow) && STILL.glow && svgOut ? "Glow liegt als eingebettetes Bild auf einer eigenen Ebene. " : "") +
-    (nl > 1 && svgOut ? "Jede Ebene ist eine eigene Gruppe mit ihrer Überblendung. " : "") + (blends.some((l) => l.blend === "add") && svgOut ? "„Addieren“ kennt Illustrator nicht – dort wird es „Negativ multiplizieren“. " : "") + "Glitch und Scan setzt du im Standbild per Klick auf die Form – dafür den Export kurz schließen."
+  $("#stillNote").innerHTML = notes[STILL.mode] + (still.layers.some((l) => l.sc.glow) && STILL.glow && svgOut ? tx("ed.renderStillPreview.glow_liegt_als_eingebettetes") : "") +
+    (nl > 1 && svgOut ? tx("ed.renderStillPreview.jede_ebene_ist_eine") : "") + (blends.some((l) => l.blend === "add") && svgOut ? tx("ed.renderStillPreview.addieren_kennt_illustrator_nicht") : "") + tx("ed.renderStillPreview.glitch_und_scan_setzt")
 }
 let stillCtls = []
 function buildStillCtl() {
   const box = $("#stillCtl"); box.innerHTML = ""
   stillCtls = [
-    segCtl("Stufe", "still.mode", [["edit", ICN.still.edit, "Editierbar"], ["flat", ICN.still.flat, "Geplättet"], ["png", ICN.still.png, "Bild"]], true),
-    slider({ label: "Dichte", path: "still.density", min: 0.1, max: 1, step: 0.05, unit: "%" }),
+    segCtl(tx("ui.stufe"), "still.mode", [["edit", ICN.still.edit, tx("ui.editierbar")], ["flat", ICN.still.flat, tx("ui.geplaettet2")], ["png", ICN.still.png, tx("ui.bild")]], true),
+    slider({ label: tx("ui.dichte"), path: "still.density", min: 0.1, max: 1, step: 0.05, unit: "%" }),
   ]
   const lp = S.layers.map((_, i) => layerPreset(i)).filter((p, i) => S.layers[i].visible && !S.layers[i].empty)
   // „Im Bild“: alles auf einen Blick – was nicht in der Szene ist, steht ausgegraut da (statt zu verschwinden)
   {
-    const items = [["bg", "Hintergrund", S.background.enabled], ["shadow", "Schatten", (S.floor || DEFAULT.floor).shadow > 0.001], ["face", "Fläche", lp.some((p) => p.form.face && p.form.face.on)], ["light", "Licht", lp.some((p) => p.light && p.light.enabled)], ["glow", "Glow", lp.some((p) => p.glow.enabled)], ["fur", "Fell", lp.some((p) => p.fur.enabled)], ["hud", "HUD", true], ["glitch", "Glitch", true], ["trails", "Schlieren", true]]
+    const items = [["bg", tx("ui.hintergrund"), S.background.enabled], ["shadow", tx("ui.schatten"), (S.floor || DEFAULT.floor).shadow > 0.001], ["face", tx("ui.flaeche2"), lp.some((p) => p.form.face && p.form.face.on)], ["light", tx("ui.licht2"), lp.some((p) => p.light && p.light.enabled)], ["glow", tx("ui.glow2"), lp.some((p) => p.glow.enabled)], ["fur", tx("ui.fell2"), lp.some((p) => p.fur.enabled)], ["hud", "HUD", true], ["glitch", tx("ui.glitch2"), true], ["trails", tx("ui.schlieren"), true]]
     const el = document.createElement("div"); el.innerHTML = '<div class="label">Im Bild</div><div class="ichips"></div>'
     const box2 = $(".ichips", el)
     const sync = () => $$("button", box2).forEach((b) => b.classList.toggle("on", !b.disabled && !!STILL[b.dataset.k]))
     items.forEach(([k, n, has]) => {
       const b = document.createElement("button"); b.className = "fchip sh"; b.dataset.k = k; b.textContent = n; b.disabled = !has
-      b.title = has ? n + " an/aus – nur für diese Datei" : n + " ist in der Szene aus"
+      b.title = has ? n + tx("ed.buildStillCtl.an_aus_nur_fuer") : n + tx("ed.buildStillCtl.ist_in_der_szene")
       b.addEventListener("click", () => { tick(8); STILL[k] = !STILL[k]; sync(); stillChanged(k) })
       box2.appendChild(b)
     })
     el._sync = sync; sync(); stillCtls.push(el)
   }
   const kk = (p) => (SHAPES[p.form.particle.shape] ? p.form.particle.shape : "dot")
-  if (STILL.mode === "edit" && lp.some((p) => !isCircle(kk(p)) && kk(p) !== "custom")) stillCtls.splice(1, 0, toggle("Formen als Symbol", "still.symbols"))
-  if (STILL.mode === "png") stillCtls.splice(1, 0, segCtl("Größe", "still.scale", [["1", "1×"], ["2", "2×"], ["4", "4×"]]))
+  if (STILL.mode === "edit" && lp.some((p) => !isCircle(kk(p)) && kk(p) !== "custom")) stillCtls.splice(1, 0, toggle(tx("ui.formen_als_symbol"), "still.symbols"))
+  if (STILL.mode === "png") stillCtls.splice(1, 0, segCtl(tx("ui.groesse"), "still.scale", [["1", "1×"], ["2", "2×"], ["4", "4×"]]))
   stillCtls.forEach((c) => box.appendChild(c))
   requestAnimationFrame(() => $$(".segx", box).forEach((s) => s._place && s._place()))
 }
@@ -5630,7 +5630,7 @@ function stillChanged(key) {
 }
 function enterStill() {
   if (!engine) return
-  if (!engine.paused) { ALL.setPaused(true); syncTransport(); toast("Moment <b>angehalten</b> – Bild " + engine.frame) }
+  if (!engine.paused) { ALL.setPaused(true); syncTransport(); toast(tx("ed.enterStill.moment_angehalten_bild") + engine.frame) }
   buildStillCtl()
   try { computeStill(); requestAnimationFrame(renderStillPreview) } catch (e) { $("#stillInfo").textContent = e.message }
 }
@@ -5647,20 +5647,20 @@ function vidSize() {
 function vidCodec() { return typeof VideoEncoder === "undefined" ? "" : "ok" }
 function vidInfo() {
   const o = vidOpts(), z = vidSize()
-  $("#vidInfo").textContent = `${z.w} × ${z.h} · ${o.len} s · ${o.fps} fps${o.loop ? " · nahtlose Schleife" : ""}`
+  $("#vidInfo").textContent = `${z.w} × ${z.h} · ${o.len} s · ${o.fps} fps${o.loop ? tx("ed.vidInfo.nahtlose_schleife") : ""}`
   const est = Math.round(((o.len + (o.loop ? 0.4 : 0)) * o.fps * (z.w * z.h) / (1920 * 1080)) / (isPhone() ? 4 : 12))
-  $("#vidNote").innerHTML = (vidCodec() ? `Wird als <b>MP4 (H.264)</b> gerechnet, wo der Browser es kann, sonst WebM. Grob geschätzt: ${est < 60 ? "unter einer Minute" : "etwa " + Math.round(est / 60) + " Minuten"} Rechenzeit – die Seite bleibt bedienbar, „Abbrechen“ geht jederzeit. ` : "Dieser Browser kann noch keine Videos rechnen (WebCodecs fehlt) – Chrome, Edge, Safari ab 16.4 oder Firefox ab 130 nehmen. ") +
-    "Live-Eingriffe (Scan, Glitch per Finger) sind nicht im Video; Standbild-Stempel auch nicht. Im Artefakt-Fenster gehen keine Downloads – dafür die Datei im Browser öffnen."
+  $("#vidNote").innerHTML = (vidCodec() ? tx("ed.vidInfo.wird_als_mp4_h", { v: est < 60 ? tx("ui.unter_einer_minute") : "etwa " + Math.round(est / 60) + tx("ed.vidInfo.minuten") }) : tx("ed.vidInfo.dieser_browser_kann_noch")) +
+    tx("ed.vidInfo.live_eingriffe_scan_glitch")
 }
 function buildVidCtl() {
   const box = $("#vidCtl"); box.innerHTML = ""; vidCtls = []; vidOpts()
   const add = (el) => { box.appendChild(el); vidCtls.push(el); return el }
-  add(slider({ label: "Länge", path: "ui.video.len", min: 2, max: 20, step: 1, unit: " s" }))
-  add(segCtl("Bilder pro Sekunde", "ui.video.fps", [["30", "30"], ["60", "60"]], true, { get: () => String(UIST.video.fps), pick: (v) => { UIST.video.fps = +v; saveUI(); vidInfo(); vidCtls.forEach((c) => c._sync && c._sync()) } }))
-  add(segCtl("Größe", "ui.video.scale", [["1", "100 %"], ["0.5", "50 %"]], true, { get: () => String(UIST.video.scale), pick: (v) => { UIST.video.scale = +v; saveUI(); vidInfo(); vidCtls.forEach((c) => c._sync && c._sync()) } }))
-  add(toggle("Ein Loop (nahtlos)", "ui.video.loop", () => vidInfo()))
-  if ((S.floor || DEFAULT.floor).shadow > 0.001) add(toggle("Bodenschatten", "ui.video.shadow"))
-  add(note("Ein Loop: Das Ende wird weich in den Anfang übergeblendet – der Clip läuft in Schleife ohne Sprung."))
+  add(slider({ label: tx("ui.laenge"), path: "ui.video.len", min: 2, max: 20, step: 1, unit: " s" }))
+  add(segCtl(tx("ui.bilder_pro_sekunde"), "ui.video.fps", [["30", "30"], ["60", "60"]], true, { get: () => String(UIST.video.fps), pick: (v) => { UIST.video.fps = +v; saveUI(); vidInfo(); vidCtls.forEach((c) => c._sync && c._sync()) } }))
+  add(segCtl(tx("ui.groesse"), "ui.video.scale", [["1", "100 %"], ["0.5", "50 %"]], true, { get: () => String(UIST.video.scale), pick: (v) => { UIST.video.scale = +v; saveUI(); vidInfo(); vidCtls.forEach((c) => c._sync && c._sync()) } }))
+  add(toggle(tx("ui.ein_loop_nahtlos"), "ui.video.loop", () => vidInfo()))
+  if ((S.floor || DEFAULT.floor).shadow > 0.001) add(toggle(tx("ui.bodenschatten2"), "ui.video.shadow"))
+  add(note(tx("ed.buildVidCtl.ein_loop_das_ende")))
   requestAnimationFrame(() => $$(".segx", box).forEach((x) => x._place && x._place()))
 }
 function enterVideo() {
@@ -5710,7 +5710,7 @@ async function vidMuxer(kind) {
 }
 async function renderVideo() {
   if (VIDRUN) return
-  if (typeof VideoEncoder === "undefined") return toast("Dieser Browser kann keine Videos rechnen – Chrome, Edge oder Safari nehmen")
+  if (typeof VideoEncoder === "undefined") return toast(tx("ed.renderVideo.dieser_browser_kann_keine"))
   const o = vidOpts(), z = vidSize(), fps = o.fps, out = Math.round(o.len * fps), ovF = o.loop ? Math.min(24, Math.round(fps * 0.4)) : 0, total = out + ovF
   // Codec wählen: H.264 (MP4) bevorzugt, sonst VP9 (WebM)
   const avc = { codec: z.w * z.h > 1920 * 1088 ? "avc1.640033" : "avc1.640028", width: z.w, height: z.h, bitrate: Math.round(10e6 * (z.w * z.h) / (1920 * 1080)) + 2e6, framerate: fps }
@@ -5718,9 +5718,9 @@ async function renderVideo() {
   let cfg = null, kind = ""
   try { if ((await VideoEncoder.isConfigSupported(avc)).supported) { cfg = avc; kind = "mp4" } } catch (_) {}
   if (!cfg) try { if ((await VideoEncoder.isConfigSupported(vp9)).supported) { cfg = vp9; kind = "webm" } } catch (_) {}
-  if (!cfg) return toast("Kein passender Video-Codec in diesem Browser")
+  if (!cfg) return toast(tx("ed.renderVideo.kein_passender_video_codec"))
   let M
-  try { M = await vidMuxer(kind) } catch (e) { return toast("Video-Bibliothek ließ sich nicht laden – Internetverbindung?") }
+  try { M = await vidMuxer(kind) } catch (e) { return toast(tx("ed.renderVideo.video_bibliothek_liess_sich")) }
   save() // Sicherheitsnetz: Szene ist gespeichert, bevor die Grafikkarte loslegt
   const run = (VIDRUN = { stop: false }), wrap = $(".vidPrevW"), bar = $("#vidBar i")
   window.PHASIK_MARK && PHASIK_MARK.hold() // 24g: Video rechnet = Logo bleibt flüssig
@@ -5769,14 +5769,14 @@ async function renderVideo() {
       while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4))
       await nextTick() // Seite bleibt bedienbar, Abbrechen kommt an
     }
-    if (run.stop) { toast("Video <b>abgebrochen</b>"); return }
+    if (run.stop) { toast(tx("ui.video_abgebrochen")); return }
     await enc.flush(); muxer.finalize()
     vidBlob = new Blob([muxer.target.buffer], { type: kind === "mp4" ? "video/mp4" : "video/webm" }); vidBlob.ext = kind
     const vo = $("#vidOut"); if (vo.src) URL.revokeObjectURL(vo.src); vo.src = URL.createObjectURL(vidBlob); vo.play().catch(() => {})
     wrap.classList.add("done"); $("#vidSave").style.display = ""
-    toast(`Video fertig – <b>${(vidBlob.size / 1048576).toFixed(1).replace(".", ",")} MB</b>`)
+    toast(tx("ed.renderVideo.video_fertig_mb", { v: (vidBlob.size / 1048576).toFixed(1).replace(".", ",") }))
   } catch (e) {
-    toast("Video ging schief: " + escX(String(e.message || e)).slice(0, 120))
+    toast(tx("ed.renderVideo.video_ging_schief") + escX(String(e.message || e)).slice(0, 120))
   } finally {
     keep.forEach((b) => b.close && b.close())
     try { if (enc.state !== "closed") enc.close() } catch (_) {}
@@ -5790,24 +5790,24 @@ async function renderVideo() {
 }
 press($("#vidGo"), () => renderVideo())
 press($("#vidStop"), () => { if (VIDRUN) VIDRUN.stop = true })
-press($("#vidSave"), () => { if (vidBlob) download(`Phasik_${(S.meta.name || "Szene").replace(/[^\wäöüÄÖÜß-]+/g, "-")}_${vidOpts().len}s${vidOpts().loop ? "_Loop" : ""}.${vidBlob.ext || "mp4"}`, vidBlob) })
+press($("#vidSave"), () => { if (vidBlob) download(tx("ed.x.phasik_s", { v: (S.meta.name || tx("ui.szene")).replace(/[^\wäöüÄÖÜß-]+/g, "-"), len: vidOpts().len, v2: vidOpts().loop ? tx("ui.loop") : "", v3: vidBlob.ext || "mp4" }), vidBlob) })
 function download(name, blob) {
   window.PHASIK_MARK && PHASIK_MARK.breathe() // 24g: Export gesichert = ein Atemzug
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
-const stillName = (ext) => `Phasik_${(S.meta.name || "Szene").replace(/[^\wäöüÄÖÜß-]+/g, "-")}_Bild${String(still.sc.frame).padStart(4, "0")}${STILL.mode === "flat" ? "_flach" : ""}.${ext}`
+const stillName = (ext) => tx("ed.stillName.phasik_bild", { v: (S.meta.name || tx("ui.szene")).replace(/[^\wäöüÄÖÜß-]+/g, "-"), v2: String(still.sc.frame).padStart(4, "0"), v3: STILL.mode === "flat" ? "_flach" : "", ext: ext })
 press($("#stillSave"), () => {
   if (!still) return
   if (STILL.mode !== "png") { download(stillName("svg"), new Blob([stillSVG()], { type: "image/svg+xml" })); toast("<b>SVG</b> gesichert") }
   else {
     const k = STILL.scale, cv = document.createElement("canvas")
     cv.width = still.sc.W * k; cv.height = still.sc.H * k
-    try { drawStill(cv.getContext("2d"), k) } catch (e) { return toast("PNG zu groß für dieses Gerät – kleinere Größe wählen") }
-    cv.toBlob((b) => { if (!b) return toast("PNG zu groß für dieses Gerät – kleinere Größe wählen"); download(stillName("png"), b); toast(`<b>PNG</b> gesichert (${cv.width} × ${cv.height})`) }, "image/png")
+    try { drawStill(cv.getContext("2d"), k) } catch (e) { return toast(tx("ed.x.png_zu_gross_fuer")) }
+    cv.toBlob((b) => { if (!b) return toast(tx("ed.x.png_zu_gross_fuer")); download(stillName("png"), b); toast(`<b>PNG</b> gesichert (${cv.width} × ${cv.height})`) }, "image/png")
   }
 })
-press($("#stillCopy"), async () => { if (!still) return; const ok = await copyText(stillSVG()); toast(ok ? "<b>SVG-Code</b> kopiert – in Illustrator einfügen" : "Kopieren blockiert – SVG sichern") })
+press($("#stillCopy"), async () => { if (!still) return; const ok = await copyText(stillSVG()); toast(ok ? tx("ed.x.svg_code_kopiert_in") : tx("ed.x.kopieren_blockiert_svg_sichern")) })
 
 // =====================================================================
 // TASTATUR
@@ -5819,7 +5819,7 @@ addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
     e.preventDefault()
     if (isVisitor()) return // Vorschau ist ein Sandkasten – nichts daraus landet in der Historie
-    if (!e.shiftKey && engine && engine.paused && engine.stampCount) { engine.popStamp(); syncTransport(); toast("Letzten Effekt entfernt"); return }
+    if (!e.shiftKey && engine && engine.paused && engine.stampCount) { engine.popStamp(); syncTransport(); toast(tx("ui.letzten_effekt_entfernt")); return }
     undo(e.shiftKey ? 1 : -1); return
   }
   if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -5827,15 +5827,15 @@ addEventListener("keydown", (e) => {
   const vis = isVisitor()
   if (e.key === "?" || (e.shiftKey && e.code === "Slash")) { e.preventDefault(); toggleKeys(); return }
   if ($("#keys").classList.contains("open")) { if (e.key === "Escape") toggleKeys(false); return }
-  if (e.shiftKey && e.code === "Digit0") { e.preventDefault(); if (!vis) { setCrop({ zoom: 1 }, true); toast("Ausschnitt <b>100 %</b>"); syncVReset() } return }
-  if (e.shiftKey && e.code === "Digit1") { e.preventDefault(); if (!vis) { setCrop({ zoom: 1, panX: 0, panY: 0 }, true); toast("Ausschnitt <b>eingepasst</b>"); syncVReset() } return }
+  if (e.shiftKey && e.code === "Digit0") { e.preventDefault(); if (!vis) { setCrop({ zoom: 1 }, true); toast(tx("ui.ausschnitt_100")); syncVReset() } return }
+  if (e.shiftKey && e.code === "Digit1") { e.preventDefault(); if (!vis) { setCrop({ zoom: 1, panX: 0, panY: 0 }, true); toast(tx("ui.ausschnitt_eingepasst")); syncVReset() } return }
   if (vis && "dDvVaAeEbB".includes(e.key)) return // Vorschau: nur ansehen
   if (e.key === "f" || e.key === "F") { cycleFrame(); tick(8) }
   if ((e.key === "g" || e.key === "G") && !vis) { toggleGuides(); return }
   if (e.key === "Escape") { if ($("#exp").classList.contains("open")) closeExp(); else if (document.body.classList.contains("visitor")) setVisitor(false); else if (mod) closePanel() }
   if (e.key === "e" || e.key === "E") openExport()
   if (e.key === "k" || e.key === "K") togglePause()
-  if (focusOn && "dDvVaAbB".includes(e.key)) { toast(`<b>Fokus</b> ist an`, () => setFocus(false), "Lösen"); return }
+  if (focusOn && "dDvVaAbB".includes(e.key)) { toast(tx("ui.fokus_ist_an"), () => setFocus(false), tx("ui.loesen")); return }
   if (e.key === "d" || e.key === "D") setTool("rotate")
   if (e.key === "v" || e.key === "V") setTool("shape")
   if (e.key === "a" || e.key === "A") setTool("arrange")
@@ -5857,18 +5857,18 @@ function webLoad() {
     if (!L.visible || L.empty || !LE[i] || L.opacity <= 0.001) return
     const p = layerPreset(i), n = LE[i].eng.count
     let k = 1
-    if (n > 30000) why.push("Dichte") // 24c/d: viele Punkte kosten Besucher-Geräte mehr als den eigenen Rechner
-    if (p.fur.enabled) { k += 2 * p.fur.share * Math.min(1, (smallDev() ? 12000 : 24000) / n); why.push("Fell") } // Fell ist auf 24k/12k Haare begrenzt
-    if (p.glow.enabled) { k *= 1.35; why.push("Glow") }
-    if (p.wind.enabled && p.wind.trails > 0.3) { k *= 1.1; why.push("Trails") }
-    if (p.wind.enabled && p.wind.spark > 0) { k *= p.glow.enabled ? 1.05 : 1.3; why.push("Funkenflug") }
+    if (n > 30000) why.push(tx("ui.dichte")) // 24c/d: viele Punkte kosten Besucher-Geräte mehr als den eigenen Rechner
+    if (p.fur.enabled) { k += 2 * p.fur.share * Math.min(1, (smallDev() ? 12000 : 24000) / n); why.push(tx("ui.fell2")) } // Fell ist auf 24k/12k Haare begrenzt
+    if (p.glow.enabled) { k *= 1.35; why.push(tx("ui.glow2")) }
+    if (p.wind.enabled && p.wind.trails > 0.3) { k *= 1.1; why.push(tx("ui.trails")) }
+    if (p.wind.enabled && p.wind.spark > 0) { k *= p.glow.enabled ? 1.05 : 1.3; why.push(tx("ui.funkenflug2")) }
     if (p.form.particle.shape !== "dot") k *= 1.1
     u += n * k
   })
   const lvl = u <= WEB_LIMIT[0] ? 0 : u <= WEB_LIMIT[1] ? 1 : 2
   return { u: Math.round(u), lvl, name: ["leicht", "mittel", "schwer"][lvl], why: [...new Set(why)] }
 }
-const WEB_TIP = ["Website-Besucher: läuft auch auf älteren Handys flüssig", "Website-Besucher: Desktop gut, ältere Handys können ruckeln", "Website-Besucher: als Hero zu schwer – Dichte, Fell, Glow oder Ebenen reduzieren. Gilt für die spätere Website, nicht für dieses Gerät (dafür stehen die fps daneben)"]
+const WEB_TIP = [tx("ed.x.website_besucher_laeuft_auch"), tx("ed.x.website_besucher_desktop_gut"), tx("ed.x.website_besucher_als_hero")]
 
 // ---------- 9b: Canvas-Glitch über alles (21b: feiner, mehr Elemente, nah an der Form) ----------
 // Bursts in zufälligen Abständen. Der Zeitplan hängt an der Szenen-Uhr – live, Video und Standbild sehen denselben Burst.
@@ -6074,7 +6074,7 @@ setInterval(() => {
   if (!engine) return
   autoQuality(engine.fps)
   const f = Math.round(engine.fps), live = LE.filter((x) => !x.eng.sleeping), sl = LE.length - live.length
-  const n = live.reduce((a, x) => a + x.eng.count, 0).toLocaleString("de-DE") + " Partikel" + (LE.length > 1 ? ` · ${LE.length} Ebenen${sl ? `, ${sl} pausiert` : ""}` : "")
+  const n = live.reduce((a, x) => a + x.eng.count, 0).toLocaleString("de-DE") + tx("ed.x.partikel") + (LE.length > 1 ? tx("ed.x.ebenen", { length: LE.length, v: sl ? `, ${sl} pausiert` : "" }) : "")
   const wl = webLoad()
   if (!engine.paused) $("#frameNo").textContent = String(engine.frame).padStart(4, "0")
   $("#lstats").innerHTML = `<span class="amp a${wl.lvl}" title="${WEB_TIP[wl.lvl]}"></span>Web-Last ${wl.name} · ${f} fps<br>${n}${QL < 1 ? `<br><span class="q" title="Bildrate war zu niedrig – die Bühne rechnet mit weniger Pixeln, Export bleibt voll">Auflösung ${Math.round(QL * 100)} %</span>` : ""}`
@@ -6093,7 +6093,7 @@ addEventListener("blur", () => (window.__phIdle = true))
 ;(async () => {
   let start = null, msg = null
   try { const s = localStorage.getItem(LS + "-svg"); if (s) { const o = JSON.parse(s); svgCache[o.name] = o.text } } catch (e) {}
-  if (/^#phs[01]\./.test(location.hash)) { try { start = await decode(location.hash.slice(1)); msg = "Szene aus dem <b>Link</b> geladen" } catch (e) {} }
+  if (/^#phs[01]\./.test(location.hash)) { try { start = await decode(location.hash.slice(1)); msg = tx("ed.x.szene_aus_dem_link") } catch (e) {} }
   if (!start) { try { const s = localStorage.getItem(LS); if (s) start = JSON.parse(s) } catch (e) {} }
   const firstVisit = !start
   S = normalize(start || DEFAULT)
@@ -6104,7 +6104,7 @@ addEventListener("blur", () => (window.__phIdle = true))
   ALL.setShape({ radius: UIST.shapeRadius, hard: UIST.shapeHard, keep: UIST.shapeKeep }); setTool("rotate", true)
   refreshCustomShape()
   requestAnimationFrame(placeTool); document.fonts && document.fonts.ready.then(placeTool)
-  if (missingLink) toast(`Verknüpfung fehlt: <b>${missingLink}</b> – links neu verknüpfen`)
+  if (missingLink) toast(tx("ed.x.verknuepfung_fehlt_links_neu", { missingLink: missingLink }))
   else if (msg) toast(msg)
   if (firstVisit) welcome(true)
 })()
