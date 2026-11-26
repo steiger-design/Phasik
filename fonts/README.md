@@ -2,7 +2,7 @@
 
 Phasik ships a curated set of freely licensed typefaces for its text tool. Text is converted to outlines in the browser – exports contain shapes, never font files.
 
-Each folder holds the original font files and the license text that came with them. Only fonts under SIL OFL 1.1, CC0 or CC BY-SA are included.
+Each folder holds the original font files and the license text that came with them. Only fonts under SIL OFL 1.1, CC0 or CC BY-SA are included – plus Witch of Thebes, drawn from a public-domain source and released free for any use.
 
 `fonts.json` lists all families with their groups and styles (`r` regular, `b` bold, `i` italic, `bi` bold italic). The build script embeds them into `dist/phasik.html`.
 

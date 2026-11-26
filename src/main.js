@@ -1,5 +1,5 @@
 
-import * as THREE from "https://unpkg.com/three@0.128.0/build/three.module.js"
+import * as THREE from "three"
 
 // =====================================================================
 // ENGINE · herausgelöst aus Phasik_03.tsx (ohne React/Framer)
@@ -9710,8 +9710,8 @@ function vidPreviewStart() {
 function vidPreviewStop() { if (vidRaf) cancelAnimationFrame(vidRaf); vidRaf = 0; LE.forEach((x) => x.eng.setMirror && x.eng.setMirror(false)) }
 const nextTick = () => new Promise((r) => setTimeout(r, 0))
 async function vidMuxer(kind) {
-  // Muxer-Bibliotheken (MIT) bei Bedarf von jsDelivr
-  return kind === "mp4" ? import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs") : import("https://cdn.jsdelivr.net/npm/webm-muxer@5.0.3/build/webm-muxer.mjs")
+  // Muxer-Bibliotheken (MIT), beim Bauen mit eingebündelt – lädt nichts aus dem Netz
+  return kind === "mp4" ? import("mp4-muxer") : import("webm-muxer")
 }
 async function renderVideo() {
   if (VIDRUN) return

@@ -3,6 +3,7 @@
 import fs from "fs"
 import path from "path"
 import zlib from "zlib"
+import * as esbuild from "esbuild"
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const read = (f, enc = "utf8") => fs.readFileSync(path.join(root, f), enc)
 
@@ -16,9 +17,28 @@ function phFonts() {
   return JSON.stringify({ groups: man.groups, fonts })
 }
 
-const gen = { phfonts: phFonts }
+// Hauptskript samt three.js und Muxern zu einem Modul bündeln (keine Abhängigkeit zur Laufzeit aus dem Netz)
+function main() {
+  const r = esbuild.buildSync({
+    entryPoints: [path.join(root, "src/main.js")], bundle: true, format: "esm", target: "es2020",
+    write: false, charset: "utf8", legalComments: "inline", logLevel: "warning",
+  })
+  return "\n" + r.outputFiles[0].text
+}
+
+// CSS mit url(...) → Daten-URI (Schriften landen in der Datei)
+const mime = { woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", otf: "font/otf", svg: "image/svg+xml", png: "image/png" }
+function css(file) {
+  return read(file).replace(/url\(([^)"']+)\)/g, (m, u) => {
+    if (/^(data:|https?:)/.test(u)) return m
+    const f = path.join(path.dirname(file), u), ext = path.extname(f).slice(1)
+    return `url(data:${mime[ext]};base64,${read(f, null).toString("base64")})`
+  })
+}
+
+const gen = { phfonts: phFonts, main }
 let html = read("src/index.html")
-html = html.replace(/@@([^@\s]+)@@/g, (_, f) => (f.startsWith("gen:") ? gen[f.slice(4)]() : read(f)))
+html = html.replace(/@@([^@\s]+)@@/g, (_, f) => (f.startsWith("gen:") ? gen[f.slice(4)]() : f.startsWith("css:") ? css(f.slice(4)) : read(f)))
 fs.mkdirSync(path.join(root, "dist"), { recursive: true })
 fs.writeFileSync(path.join(root, "dist/phasik.html"), html)
 console.log(`dist/phasik.html · ${(Buffer.byteLength(html) / 1048576).toFixed(2)} MB`)
