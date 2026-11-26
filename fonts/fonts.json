@@ -1,0 +1,396 @@
+{
+ "groups": [
+  [
+   "tech",
+   "Grotesk & Tech"
+  ],
+  [
+   "display",
+   "Display"
+  ],
+  [
+   "gotisch",
+   "Gebrochen"
+  ],
+  [
+   "script",
+   "Schreibschrift"
+  ],
+  [
+   "pixel",
+   "Pixel & Zeichen"
+  ]
+ ],
+ "fonts": [
+  {
+   "id": "hanken",
+   "n": "Hanken Grotesk",
+   "g": "tech",
+   "s": {
+    "r": "hanken/hanken-r.ttf",
+    "b": "hanken/hanken-b.ttf",
+    "i": "hanken/hanken-i.ttf",
+    "bi": "hanken/hanken-bi.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "tomorrow",
+   "n": "Tomorrow",
+   "g": "tech",
+   "s": {
+    "r": "tomorrow/tomorrow-r.ttf",
+    "b": "tomorrow/tomorrow-b.ttf",
+    "i": "tomorrow/tomorrow-i.ttf",
+    "bi": "tomorrow/tomorrow-bi.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "mattone",
+   "n": "Mattone",
+   "g": "tech",
+   "s": {
+    "r": "mattone/mattone-r.otf",
+    "b": "mattone/mattone-b.otf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "audiowide",
+   "n": "Audiowide",
+   "g": "tech",
+   "s": {
+    "r": "audiowide/audiowide-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "iceberg",
+   "n": "Iceberg",
+   "g": "tech",
+   "s": {
+    "r": "iceberg/iceberg-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "asimovian",
+   "n": "Asimovian",
+   "g": "tech",
+   "s": {
+    "r": "asimovian/asimovian-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "alienblock",
+   "n": "Alien Block",
+   "g": "tech",
+   "s": {
+    "r": "alienblock/alienblock-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "bartle",
+   "n": "BBH Bartle",
+   "g": "tech",
+   "s": {
+    "r": "bartle/bartle-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "workbench",
+   "n": "Workbench",
+   "g": "tech",
+   "s": {
+    "r": "workbench/workbench-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "sixtyfour",
+   "n": "Sixtyfour Convergence",
+   "g": "tech",
+   "s": {
+    "r": "sixtyfour/sixtyfour-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "mazius",
+   "n": "Mazius Display",
+   "g": "display",
+   "s": {
+    "r": "mazius/mazius-r.otf",
+    "b": "mazius/mazius-b.otf",
+    "i": "mazius/mazius-i.otf",
+    "bi": "mazius/mazius-bi.otf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "pilowlava",
+   "n": "Pilowlava",
+   "g": "display",
+   "s": {
+    "r": "pilowlava/pilowlava-r.otf",
+    "b": "pilowlava/pilowlava-b.otf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "bomr",
+   "n": "Bomr",
+   "g": "display",
+   "s": {
+    "r": "bomr/bomr-r.otf"
+   },
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "yytrium",
+   "n": "Yytrium",
+   "g": "display",
+   "s": {
+    "r": "yytrium/yytrium-r.otf"
+   },
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "shouldve",
+   "n": "Should've Known",
+   "g": "display",
+   "s": {
+    "r": "shouldve/shouldve-r.otf",
+    "b": "shouldve/shouldve-b.otf"
+   },
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "multivac",
+   "n": "Multivac",
+   "g": "display",
+   "s": {
+    "r": "multivac/multivac-r.ttf",
+    "b": "multivac/multivac-b.ttf"
+   },
+   "license": "CC-BY-SA-4.0"
+  },
+  {
+   "id": "unicephalon",
+   "n": "Unicephalon",
+   "g": "display",
+   "s": {
+    "r": "unicephalon/unicephalon-r.ttf"
+   },
+   "license": "CC-BY-SA-4.0"
+  },
+  {
+   "id": "iso",
+   "n": "3D Isometric",
+   "g": "display",
+   "s": {
+    "r": "iso/iso-r.ttf",
+    "b": "iso/iso-b.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "chokokutai",
+   "n": "Chokokutai",
+   "g": "display",
+   "s": {
+    "r": "chokokutai/chokokutai-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "barrio",
+   "n": "Barrio",
+   "g": "display",
+   "s": {
+    "r": "barrio/barrio-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "nosifer",
+   "n": "Nosifer",
+   "g": "display",
+   "s": {
+    "r": "nosifer/nosifer-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "tradewinds",
+   "n": "Trade Winds",
+   "g": "display",
+   "s": {
+    "r": "tradewinds/tradewinds-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "nabla",
+   "n": "Nabla",
+   "g": "display",
+   "s": {
+    "r": "nabla/nabla-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "grenze",
+   "n": "Grenze Gotisch",
+   "g": "gotisch",
+   "s": {
+    "r": "grenze/grenze-r.ttf",
+    "b": "grenze/grenze-b.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "gotfridus",
+   "n": "Gotfridus",
+   "g": "gotisch",
+   "s": {
+    "r": "gotfridus/gotfridus-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "flottflott",
+   "n": "Flottflott",
+   "g": "gotisch",
+   "s": {
+    "r": "flottflott/flottflott-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "grobe",
+   "n": "Grobe Deutschmeister",
+   "g": "gotisch",
+   "s": {
+    "r": "grobe/grobe-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "zschusch",
+   "n": "Zschusch",
+   "g": "gotisch",
+   "s": {
+    "r": "zschusch/zschusch-r.ttf",
+    "b": "zschusch/zschusch-b.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "blackcraft",
+   "n": "Blackcraft",
+   "g": "gotisch",
+   "s": {
+    "r": "blackcraft/blackcraft-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "manufacturing",
+   "n": "Manufacturing Consent",
+   "g": "gotisch",
+   "s": {
+    "r": "manufacturing/manufacturing-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "newrocker",
+   "n": "New Rocker",
+   "g": "gotisch",
+   "s": {
+    "r": "newrocker/newrocker-r.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "jessen",
+   "n": "Jessen Cicero 12",
+   "g": "gotisch",
+   "s": {
+    "r": "jessen/jessen-r.otf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "dystopian",
+   "n": "Dystopian Canticle",
+   "g": "gotisch",
+   "s": {
+    "r": "dystopian/dystopian-r.otf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "zarathustra",
+   "n": "Zarathustra Bleeds",
+   "g": "gotisch",
+   "s": {
+    "r": "zarathustra/zarathustra-r.otf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "chaumont",
+   "n": "Chaumont Script",
+   "g": "script",
+   "s": {
+    "r": "chaumont/chaumont-r.otf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "playwrite",
+   "n": "Playwrite AT",
+   "g": "script",
+   "s": {
+    "r": "playwrite/playwrite-r.ttf",
+    "i": "playwrite/playwrite-i.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "silkscreen",
+   "n": "Silkscreen",
+   "g": "pixel",
+   "s": {
+    "r": "silkscreen/silkscreen-r.ttf",
+    "b": "silkscreen/silkscreen-b.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "tiny5",
+   "n": "Tiny5 Duo",
+   "g": "pixel",
+   "s": {
+    "r": "tiny5/tiny5-r.ttf",
+    "b": "tiny5/tiny5-b.ttf"
+   },
+   "license": "OFL-1.1"
+  },
+  {
+   "id": "witch",
+   "n": "Witch of Thebes",
+   "g": "pixel",
+   "s": {
+    "r": "witch/witch-r.otf"
+   },
+   "license": "free (public-domain source)"
+  }
+ ]
+}
