@@ -3897,7 +3897,7 @@ function setHint(t) { $("#hint").innerHTML = t.split(" · ").map((x) => `<span>$
 function toggleKeys(on) { const k = $("#keys"); if (on === undefined) on = !k.classList.contains("open"); k.classList.toggle("open", on); if (on) requestAnimationFrame(() => $("#wheelSeg")._place && $("#wheelSeg")._place()) }
 $("#keysBtn").addEventListener("click", () => { tick(8); toggleKeys(true) })
 // 28f: Feedback – Tally-Formular; Version, Sprache und Gerät gehen als versteckte Felder mit
-const FEEDBACK_URL = ""
+const FEEDBACK_URL = lang === "de" ? "https://tally.so/r/larL1o" : "https://tally.so/r/4arLDA" // 28g: Tally-Formulare DE/EN
 $("#fbBtn").addEventListener("click", () => {
   tick(8)
   if (!FEEDBACK_URL) return toast(tx("ed.fb.kommt_bald"))
