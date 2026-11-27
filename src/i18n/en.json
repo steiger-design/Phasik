@@ -211,7 +211,7 @@
  "html.visFx.title.gluehen_beim_beruehren": "Ember on touch on/off",
  "html.visFx.title.blitz_schlaegt_beim": "Lightning strikes on tap – on/off",
  "html.visFx.title.gewitter_lichtwelle_durch": "Storm: light wave through weave/net – on/off",
- "html.keys.aria.tastenkuerzel": "Keyboard shortcuts",
+ "html.keys.aria.tastenkuerzel": "Help",
  "html.keysClose.aria.schliessen": "Close",
  "html.wheelSeg.aria.scrollrad": "Scroll wheel",
  "html.exp.aria.export": "Export",
@@ -766,9 +766,8 @@
  "ui.farbe_auftragen": "Paint color",
  "ui.farbe_wegnehmen": "Erase color",
  "ed.x.malen_auf_der_form": "Paint on the shape · [ ] brush size · X thin out/bring back · Alt+drag rotates",
- "ed.x.ziehen_dreht_die_ansicht": "Drag rotates the view · mouse wheel zooms · space pans · K still",
+ "ed.x.ziehen_dreht_die_ansicht": "Drag rotates the view · mouse wheel zooms · space pans · K pause",
  "ed.x.form_antippen_ziehen_verschiebt": "Tap a shape · drag moves · corners scale · edges scale (X/Y) · ◯ rotates · ◉ tilts (⇧ = 15°) · D = Orbit",
- "ed.setHint.kuerzel": " · <button id=\"keysBtn\" title=\"Navigation & shortcuts (?)\">? Shortcuts</button>",
  "ed.setTool.ebene_ist_gesperrt_nur": "Layer is <b>locked</b> – rotate only",
  "ed.x.nochmal_antippen_oeffnet_die": "Tap again to open the tool’s <b>settings</b>",
  "ui.vorn": "Front",
@@ -1437,5 +1436,10 @@
  "ui.eingeben": "Enter {label}",
  "ed.x.pausiert": ", {n} paused",
  "ui.plural_ebene": "s",
- "ed.stillSave.png_speichern": "Download PNG ({v} px)"
+ "ed.stillSave.png_speichern": "Download PNG ({v} px)",
+ "html.keysBtn.hilfe": "Help",
+ "html.keysBtn.title.hilfe": "Help · navigation & shortcuts (?)",
+ "html.fbBtn.feedback": "Feedback",
+ "html.fbBtn.title.feedback": "Give feedback on the beta – opens a short form",
+ "ed.fb.kommt_bald": "The feedback form is coming soon"
 }

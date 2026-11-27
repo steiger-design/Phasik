@@ -136,7 +136,8 @@
   <button data-v="paint" title="Malen (B) – auf die Form malen" aria-label="Malen" data-t-title="html.toolSeg.title.malen_b_auf" data-t-aria="html.toolSeg.aria.malen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 2.5l-7.2 7.2"/><path d="M8.3 9.7c-1.4-.6-3 .2-3.4 1.8-.3 1.4-.6 2.8-2.4 3.6 2.6.9 5.6.3 6.6-1.6.6-1.2.3-2.9-.8-3.8z"/></svg></button>
   <button data-v="shape" title="Verformen (V)" aria-label="Verformen" data-t-title="html.toolSeg.title.verformen_v" data-t-aria="html.toolSeg.aria.verformen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5c-1.2-3 .6-6.5 3.8-7 2.4-.4 3.6 1.2 5.6 1 2-.2 3 1.6 2.3 3.4-.8 2-3.4 2-4.6 3.6-1.4 1.9-5.6 2.2-7.1-1z"/><path d="M12.5 12.5l3 3M15.5 12.8v2.7h-2.7"/></svg></button>
 </div></div>
-<div class="ui" id="hint">Ziehen dreht die Ansicht · ⌘+Scroll zoomt · Leertaste verschiebt · K Standbild</div>
+<div class="ui" id="hint">Ziehen dreht die Ansicht · ⌘+Scroll zoomt · Leertaste verschiebt · K Pause</div>
+<div class="ui" id="helpW"><button class="chip sh fr" id="keysBtn" title="Hilfe · Navigation &amp; Shortcuts (?)" data-t-title="html.keysBtn.title.hilfe"><b>?</b> <span data-t="html.keysBtn.hilfe">Hilfe</span></button><button class="chip sh fr" id="fbBtn" title="Feedback zur Beta geben – öffnet ein kurzes Formular" data-t-title="html.fbBtn.title.feedback"><span data-t="html.fbBtn.feedback">Feedback</span></button></div>
 <div class="ui gw" id="dockW"><i class="gsh"></i>
   <div class="sh fr glass" id="dock" role="toolbar" aria-label="Module" data-t-aria="html.dock.aria.module"></div>
 </div>
@@ -149,9 +150,9 @@
 <input type="file" id="shapeIn" accept=".svg,image/svg+xml" hidden>
 
 <!-- Export E1 -->
-<div id="keys" role="dialog" aria-modal="true" aria-label="Tastenkürzel" data-t-aria="html.keys.aria.tastenkuerzel"><div id="keysW"><i class="gsh"></i><div class="sh fr glass" id="keysBox">
+<div id="keys" role="dialog" aria-modal="true" aria-label="Hilfe" data-t-aria="html.keys.aria.tastenkuerzel"><div id="keysW"><i class="gsh"></i><div class="sh fr glass" id="keysBox">
   <button class="sh fr" id="keysClose" aria-label="Schließen" data-t-aria="html.keysClose.aria.schliessen">×</button>
-  <h2 data-t="html.keysClose.navigation_amp_kuerzel">NAVIGATION &amp; KÜRZEL</h2><div class="sub" data-t="html.keysClose.wie_in_figma">Wie in Figma: Rad zoomt, zwei Finger verschieben</div>
+  <h2 data-t="html.keysClose.navigation_amp_kuerzel">NAVIGATION &amp; SHORTCUTS</h2><div class="sub" data-t="html.keysClose.wie_in_figma">Wie in Figma: Rad zoomt, zwei Finger verschieben</div>
   <h3 data-t="html.keysClose.ansicht">ANSICHT</h3>
   <div class="kr"><span data-t="html.keysClose.zoomen_zum_zeiger">Zoomen (zum Zeiger)</span><span><kbd data-t="html.keysClose.mausrad">Mausrad</kbd> · <kbd data-t="html.keysClose.pinch">Pinch</kbd> · <kbd data-t="html.keysClose.scroll">⌘ + Scroll</kbd></span></div>
   <div class="kr"><span data-t="html.keysClose.verschieben">Verschieben</span><span><kbd data-t="html.keysClose.leertaste_ziehen">Leertaste + Ziehen</kbd> · <kbd data-t="html.keysClose.mittlere_maustaste">Mittlere Maustaste</kbd> · <kbd data-t="html.keysClose.2_finger">2 Finger</kbd></span></div>

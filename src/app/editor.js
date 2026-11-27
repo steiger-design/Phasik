@@ -3892,10 +3892,20 @@ function syncBrush() {
 }
 const HINTS = { paint: tx("ed.x.malen_auf_der_form"), rotate: tx("ed.x.ziehen_dreht_die_ansicht"), shape: tx("ed.x.ziehen_verformt_pinch_staucht"), arrange: tx("ed.x.form_antippen_ziehen_verschiebt") }
 // Hinweis bricht zwischen den Teilen um (nie mitten im Teil); Platz = bis kurz vor den Werkzeug-Schalter
-function setHint(t) { $("#hint").innerHTML = t.split(" · ").map((x) => `<span>${x}</span>`).join(" · ") + tx("ed.setHint.kuerzel"); placeTool() }
+function setHint(t) { $("#hint").innerHTML = t.split(" · ").map((x) => `<span>${x}</span>`).join(" · "); placeTool() }
 // Übersicht Navigation & Tastenkürzel (später Teil der How-to-Seite) + Notausgang fürs Scrollrad
 function toggleKeys(on) { const k = $("#keys"); if (on === undefined) on = !k.classList.contains("open"); k.classList.toggle("open", on); if (on) requestAnimationFrame(() => $("#wheelSeg")._place && $("#wheelSeg")._place()) }
-$("#hint").addEventListener("click", (e) => { if (e.target.closest("#keysBtn")) { tick(8); toggleKeys(true) } })
+$("#keysBtn").addEventListener("click", () => { tick(8); toggleKeys(true) })
+// 28f: Feedback – Tally-Formular; Version, Sprache und Gerät gehen als versteckte Felder mit
+const FEEDBACK_URL = ""
+$("#fbBtn").addEventListener("click", () => {
+  tick(8)
+  if (!FEEDBACK_URL) return toast(tx("ed.fb.kommt_bald"))
+  const ua = navigator.userAgent, dev = /iPad|Macintosh.*Mobile|Tablet/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)) ? "tablet" : /Mobi|Android|iPhone/.test(ua) ? "phone" : "desktop"
+  const br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "other"
+  const q = new URLSearchParams({ version: RELEASE, lang, device: dev, browser: br, screen: innerWidth + "x" + innerHeight })
+  window.open(FEEDBACK_URL + (FEEDBACK_URL.includes("?") ? "&" : "?") + q, "_blank", "noopener")
+})
 $("#keys").addEventListener("click", (e) => { if (e.target.id === "keys" || e.target.closest("#keysClose")) toggleKeys(false) })
 seg($("#wheelSeg"), UIST.wheel, (v) => { UIST.wheel = v; wheelKind = null; saveUI(); tick(8) })
 seg($("#langSeg"), lang, (v) => { if (v !== lang) { tick(8); save(); setLang(v) } }) // Sprache: speichert die Szene, lädt neu
@@ -3962,6 +3972,7 @@ function placeTool() {
   if (innerWidth < 900) {
     t.style.left = "auto"; t.style.right = "16px"; t.style.bottom = innerHeight - d.top + 10 + "px"
     $("#camW").style.bottom = innerHeight - d.top + 10 + "px"
+    { const hw = $("#helpW"), cw = $("#camW"); hw.style.bottom = innerHeight - d.top + 10 + Math.max(0, (cw.offsetHeight - hw.offsetHeight) / 2) + "px" } // 28f: Hilfe/Feedback rechts neben dem Würfel
     // offenes Panel reicht bis ans Dock (Schalter ist dann ausgeblendet), eingeklappt sitzt es über dem Schalter
     const overDock = innerHeight - d.top + 10 + "px", overTool = innerHeight - d.top + 10 + t.offsetHeight + 10 + "px"
     $("#panelW").style.bottom = document.body.classList.contains("sheet-open") ? overDock : overTool; $("#mixer").style.bottom = overTool
@@ -3978,7 +3989,11 @@ function placeTool() {
   if (innerWidth >= 900) {
     const room = d.left - 40 - 20 // 27a2: Werkzeuge sitzen im Dock
     h.style.display = room < 150 ? "none" : ""; h.style.maxWidth = Math.min(430, room) + "px"
-    cam.style.bottom = (h.style.display === "none" ? 36 : 36 + h.offsetHeight + 14) + "px"
+    const hw = $("#helpW"); hw.style.bottom = ""; hw.style.left = ""; let base = 36 + hw.offsetHeight + 10
+    // 28f: Dock zu nah (Tablet) → Würfel über die Dock-Kante, Hilfe/Feedback in derselben Reihe rechts daneben
+    { const hr = hw.getBoundingClientRect(); if (hr.right + 12 > d.left && hr.bottom > d.top - 10) { base = innerHeight - d.top + 10; const cr = cam.getBoundingClientRect(); hw.style.left = cr.left + cam.offsetWidth + 10 + "px"; hw.style.bottom = base + Math.max(0, (cam.offsetHeight - hw.offsetHeight) / 2) + "px" } } // 28f: Hilfe/Feedback unten, Hinweiszeile darüber
+    h.style.bottom = base + "px"
+    cam.style.bottom = (h.style.display === "none" ? base : base + h.offsetHeight + 14) + "px"
     // 20d: Ansichtswürfel nie unter den Werkzeugen – kollidiert er, rückt er darüber
     cam.style.left = ""
     const tr = t.getBoundingClientRect(), cr = cam.getBoundingClientRect()

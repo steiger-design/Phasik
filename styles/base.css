@@ -585,7 +585,10 @@ body.focus #dockW,body.focus #toolW,body.focus #stampSeg,body.focus #lstack,body
 .vname.free{color:var(--signal)}
 #hint{left:40px;bottom:36px;font-size:10.5px;line-height:1.5;color:var(--tinte2);max-width:430px}
 #hint span{white-space:nowrap}
-#keysBtn{border:0;background:none;padding:0;font:inherit;color:var(--tinte);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#helpW{left:40px;bottom:36px;display:flex;gap:6px}
+#helpW .chip{border:0;cursor:pointer;color:var(--tinte);font:inherit;font-size:11px;display:flex;align-items:center;gap:5px}
+#helpW .chip b{font-weight:600}
+#helpW .chip:hover{color:var(--signal)}
 #keys{position:fixed;inset:0;z-index:72;display:none;place-items:center;background:color-mix(in srgb,var(--grund) 35%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #keys.open{display:grid}
 #keysW{position:relative;isolation:isolate;width:min(560px,calc(100vw - 32px))}
@@ -712,7 +715,7 @@ details pre{font-size:10.5px;line-height:1.5;background:var(--soft);padding:12px
 /* 12c: Start – Aufforderung beim ersten Besuch */
 /* Desktop: in der linken Spalte, wo früher „Besucher“ stand – verdeckt die Bühne nicht */
 #startCard{display:none;left:40px;bottom:36px;width:232px;z-index:14}
-body.welcome #camW,body.welcome #hint{opacity:0;pointer-events:none}
+body.welcome #camW,body.welcome #hint,body.welcome #helpW{opacity:0;pointer-events:none}
 body.welcome:not(.visitor) #startCard{display:block;animation:scIn .5s cubic-bezier(.25,1.2,.35,1) .6s both}
 @keyframes scIn{from{opacity:0;transform:translateY(14px)}}
 #startCard .scBtns{flex-direction:column}
@@ -798,7 +801,7 @@ body.welcome:not(.visitor) #startCard{display:block;animation:scIn .5s cubic-bez
 /* ---------- Schmal (Pocket-Modus folgt in v1b) ---------- */
 @media (max-width: 900px){
   #left,#hint,#projName,#pauseChip .long{display:none}
-  #camW{left:16px!important;bottom:auto} #camBox{padding:4px} .vname{display:none} body.sheet-open #camW{opacity:0;pointer-events:none}
+  #camW{left:16px!important;bottom:auto} #helpW{left:auto;right:16px} body.sheet-open #helpW{opacity:0;pointer-events:none} #camBox{padding:4px} .vname{display:none} body.sheet-open #camW{opacity:0;pointer-events:none}
   #pauseChip{top:166px;max-width:calc(100vw - 32px)} #pauseChip>div{gap:8px;padding-left:10px} #pauseChip .px{display:none}
   #logo{left:16px;top:20px} #logo .px{font-size:20px}
   #modeW{top:66px;left:16px;transform:none} #modeW .segx button{padding:8px 10px;font-size:11px} .long{display:none}
