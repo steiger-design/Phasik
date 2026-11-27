@@ -2,6 +2,7 @@
 import { THREE, SHAPES, SHAPE_ORDER, parseColor, prepCustomShape, createEngine } from "../engine/engine.js"
 import { hx2, toHex, bgStops, stopsAt } from "../engine/gradient.js"
 import { t as tx, lang, setLang } from "./i18n.js"
+const UNTITLED = new Set(["Unbenannt", "Untitled", ""])
 // Zahlen in der Sprache der Oberfläche: Dezimalkomma bzw. -punkt, Tausender
 const DEC = lang === "de" ? "," : ".", LOC = lang === "de" ? "de-DE" : "en-US"
 
@@ -3574,7 +3575,7 @@ function syncUI() {
   syncVisFx() // 26a2
   try { growEnsureSeeds() } catch (e) {} // 26a3
   syncDockOn()
-  if (document.activeElement !== $("#projName")) $("#projName").textContent = S.meta.name
+  { const pn = $("#projName"); pn.dataset.ph = tx("ui.unbenannt"); if (document.activeElement !== pn) pn.textContent = UNTITLED.has(S.meta.name) ? "" : S.meta.name } // 28i: „Unbenannt“ ist Platzhalter, kein Text
   drawWind()
   syncVReset()
 }
@@ -3738,6 +3739,9 @@ function setTheme(t) { theme = t; document.body.classList.toggle("dark", t === "
 seg($("#themeSeg"), theme, (v) => setTheme(v))
 $("#projName").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); e.target.blur() } })
 $("#projName").addEventListener("blur", (e) => { const n = e.target.textContent.trim() || tx("ui.unbenannt"); edit((p) => (p.meta.name = n.slice(0, 40))) })
+// 28i: Klicks aufs Namensfeld gehören nur dem Feld – nie der Bühne; beim Antippen ist der ganze Name markiert
+$("#logo").addEventListener("pointerdown", (e) => e.stopPropagation())
+$("#projName").addEventListener("focus", (e) => { const r = document.createRange(); r.selectNodeContents(e.target); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r) })
 
 // ---------- Formen der Ebene: Auswahl, Anordnen, Kombinieren ----------
 let selForm = 0, arrT0 = null, arrWheelT = 0
