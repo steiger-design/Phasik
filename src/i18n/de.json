@@ -717,7 +717,7 @@
  "ui.zeilenabstand": "Zeilenabstand",
  "ui.breite": "Breite",
  "ed.textSourceCtls.gleiche_breite_jede_zeile": "Gleiche Breite: jede Zeile wird so groß, dass alle bündig stehen. Die Phasik-Schriften stecken in der Datei und werden zu Pfaden – nichts wird nachgeladen, im Export landet nur die Form.",
- "ui.as_logo": "AS-Logo",
+ "ui.as_logo": "Phasik-Logo",
  "ed.setFocus.fokus_nur_pin_loesen": "<b>Fokus</b> · nur {v} – Pin lösen zum Wechseln",
  "ui.fokus_geloest": "Fokus gelöst",
  "ui.fokus_ist_an": "<b>Fokus</b> ist an",
@@ -1441,5 +1441,11 @@
  "html.keysBtn.title.hilfe": "Hilfe · Navigation & Shortcuts (?)",
  "html.fbBtn.feedback": "Feedback",
  "html.fbBtn.title.feedback": "Feedback zur Beta geben – öffnet ein kurzes Formular",
- "ed.fb.kommt_bald": "Das Feedback-Formular kommt in Kürze"
+ "ed.fb.kommt_bald": "Das Feedback-Formular kommt in Kürze",
+ "ed.src.svg_eingebaut": "SVG · eingebaut",
+ "ed.svg.tauschen": "SVG tauschen",
+ "ed.svg.laden": "SVG laden",
+ "ed.svg.tauschen_name": "SVG tauschen ({v})",
+ "ed.mod.einschalten": "{v} einschalten",
+ "ed.svg.gespeichert": "<b>SVG</b> gespeichert"
 }

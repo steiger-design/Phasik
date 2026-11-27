@@ -1,5 +1,4 @@
-<!-- TODO: Phasik wordmark (light/dark) -->
-# Phasik
+<h1 align="center"><img src=".github/readme/wordmark.svg" alt="Phasik" width="360"></h1>
 
 **A particle instrument for designers.** Turn SVGs, shapes and type into living 3D particle clouds – then export them as images, vector files, video or a ready-made Framer component.
 

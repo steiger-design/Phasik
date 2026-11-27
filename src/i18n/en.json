@@ -717,7 +717,7 @@
  "ui.zeilenabstand": "Line height",
  "ui.breite": "Width",
  "ed.textSourceCtls.gleiche_breite_jede_zeile": "Equal width: each line is sized so all lines align. Phasik’s fonts live inside the file and become paths – nothing is loaded, only the shape ends up in the export.",
- "ui.as_logo": "AS logo",
+ "ui.as_logo": "Phasik logo",
  "ed.setFocus.fokus_nur_pin_loesen": "<b>Focus</b> · only {v} – unpin to switch",
  "ui.fokus_geloest": "Focus released",
  "ui.fokus_ist_an": "<b>Focus</b> is on",
@@ -1441,5 +1441,11 @@
  "html.keysBtn.title.hilfe": "Help · navigation & shortcuts (?)",
  "html.fbBtn.feedback": "Feedback",
  "html.fbBtn.title.feedback": "Give feedback on the beta – opens a short form",
- "ed.fb.kommt_bald": "The feedback form is coming soon"
+ "ed.fb.kommt_bald": "The feedback form is coming soon",
+ "ed.src.svg_eingebaut": "SVG · built-in",
+ "ed.svg.tauschen": "Replace SVG",
+ "ed.svg.laden": "Load SVG",
+ "ed.svg.tauschen_name": "Replace SVG ({v})",
+ "ed.mod.einschalten": "Turn on {v}",
+ "ed.svg.gespeichert": "<b>SVG</b> downloaded"
 }

@@ -2446,7 +2446,7 @@ const MODULES = {
       const out = [segCtl("", null, [["sphere", SHAPE_ICONS.sphere, tx("ui.kugel")], ["cube", SHAPE_ICONS.cube, tx("ui.wuerfel2")], ["torus", SHAPE_ICONS.torus, tx("ui.torus2")], ["flat", SHAPE_ICONS.flat, tx("ui.flache_form")], ["text", SHAPE_ICONS.text, tx("ui.text")], ["svg", SHAPE_ICONS.svg, "SVG"]], true, { get: srcVal, pick: pickSource })]
       if (isFlat) out.push(...flatSourceCtls(), note(tx("ed.x.flache_form_weich_und")))
       else if (isText) out.push(...textSourceCtls())
-      else if (!isFlat) out.push(button(isSvg ? "SVG tauschen" : "SVG laden", () => $("#fileIn").click(), "primary", true))
+      else if (!isFlat) out.push(button(isSvg ? tx("ed.svg.tauschen") : tx("ed.svg.laden"), () => $("#fileIn").click(), "primary", true))
       out.push(segCtl(tx("ui.fuellung"), "form.fill", [["shell", ICN.fill.shell, tx("ui.huelle")], ["volume", ICN.fill.volume, tx("ui.volumen")]]))
       const deep = []
       if (isSvg && !isText && !isFlat) deep.push(segCtl(tx("ui.form_ist"), "source.mode", [["all", ICN.formIs.all, tx("ui.alles")], ["nowhite", ICN.formIs.nowhite, tx("ui.ohne_weiss")], ["invert", ICN.formIs.invert, tx("ui.umkehren")]], true))
@@ -2841,7 +2841,7 @@ const MODULES = {
           slider({ label: tx("ui.anteil_der_ziele"), path: "hud.markShare", min: 0.05, max: 1, step: 0.05, unit: "%" }),
           slider({ label: tx("ui.groesse"), path: "hud.markSize", min: 0.5, max: 4, step: 0.1 }),
         ] : []),
-        ...(hudMarkNow() === "svg" ? [button(S.hud.markName ? `SVG tauschen (${escX(S.hud.markName)})` : "SVG laden", pickMarkSvg)] : []),
+        ...(hudMarkNow() === "svg" ? [button(S.hud.markName ? tx("ed.svg.tauschen_name", { v: escX(S.hud.markName) }) : tx("ed.svg.laden"), pickMarkSvg)] : []),
         note(tx("ed.zeichen.farbe_der_zeichen_farben")),
       ]),
       fold("schrift", tx("ui.schrift2"), ["hud.font", "hud.fontName", "hud.size", "hud.words"], () => `${{ mono: tx("ui.mono"), pixel: tx("ui.pixel"), grotesk: tx("ui.grotesk"), custom: S.hud.fontName || tx("ui.eigene2") }[S.hud.font] || ""} · ${S.hud.size} px`, [
@@ -2916,9 +2916,9 @@ const MODULES = {
         blendChipCtl(tx("ui.mischmodus"), "bgEl.blend", "#bgElCv"),
         colorCtl(tx("ui.einfaerben"), "bgEl.tint", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#5FD4FF"] }),
         note(tx("ed.element.auto_originalfarben_des_svg")),
-        button("SVG tauschen", () => $("#bgElIn").click()),
+        button(tx("ed.svg.tauschen"), () => $("#bgElIn").click()),
         button(tx("ui.element_entfernen"), () => { edit((p) => { p.bgEl.svg = ""; p.bgEl.name = ""; p.bgEl.on = false }); renderPanel() }),
-      ] : [note(tx("ed.element.eigenes_svg_in_den")), button("SVG laden", () => $("#bgElIn").click(), "primary", true)])
+      ] : [note(tx("ed.element.eigenes_svg_in_den")), button(tx("ed.svg.laden"), () => $("#bgElIn").click(), "primary", true)])
       elf.classList.add("keepOn")
       // 27a: Licht und Dichte gelten für alle Ebenen → auf die Bühne
       const lf = fold("licht", tx("ui.licht"), ["light"], () => (S.light.enabled ? tx("ed.licht.an_schatten", { depth: pc(S.light.depth), v: S.light.back ? tx("ed.licht.gegenlicht") : "" }) : tx("ui.aus")), [toggle(tx("ui.licht2"), "light.enabled", () => renderPanel()), ...(S.light.enabled ? MODULES.licht.build() : [note(tx("ed.licht.licht_aus_alle_partikel"))])])
@@ -3519,7 +3519,7 @@ function renderPanelInner(anim) {
   { const h = $("h2", P); if (h) requestAnimationFrame(() => { let fs = 22; h.style.fontSize = ""; while (h.scrollWidth > h.clientWidth + 1 && fs > 13) h.style.fontSize = --fs + "px" }) }
   foldPhoneOpen = false
   ctrls = M.build()
-  if (MOD_ON[mod] && !MOD_ON[mod].get()) { const k = mod, b = button(`${TITLES[k] || M.title} einschalten`, () => { MOD_ON[k].set(true); syncDockOn(); renderPanel(); syncUI() }, "primary", true); b.classList.add("onBtn", "keepOn"); ctrls.unshift(b) } // 27a2
+  if (MOD_ON[mod] && !MOD_ON[mod].get()) { const k = mod, b = button(tx("ed.mod.einschalten", { v: TITLES[k] || M.title }), () => { MOD_ON[k].set(true); syncDockOn(); renderPanel(); syncUI() }, "primary", true); b.classList.add("onBtn", "keepOn"); ctrls.unshift(b) } // 27a2
   ctrls.forEach((c) => { c.classList.add("pc"); P.appendChild(c) })
   if (keepY) { P.scrollTop = keepY; requestAnimationFrame(() => (P.scrollTop = keepY)) }
   syncModOff()
@@ -3547,7 +3547,7 @@ function syncUI() {
   $("#emptyHintT").textContent = S.layers.length > 1 ? tx("ed.syncUI.ebene_ist_leer", { v: S.layer + 1 }) : tx("ui.leere_ebene")
   if ($("#layerName").contentEditable !== "true") $("#layerName").textContent = S.layers[S.layer].name ? S.layers[S.layer].name.toUpperCase() : emp ? tx("ui.leer") : name
   let meta = s.type === "text" ? tx("ui.text") : tx("ui.grundform")
-  if (s.type === "svg") meta = s.builtin ? "SVG · eingebaut" : s.inline ? `SVG · ${fmtKB(s.inline.length)} · eingebettet` : tx("ed.syncUI.svg_verknuepft", { v: fmtKB(s.link ? s.link.size : 0) })
+  if (s.type === "svg") meta = s.builtin ? tx("ed.src.svg_eingebaut") : s.inline ? `SVG · ${fmtKB(s.inline.length)} · eingebettet` : tx("ed.syncUI.svg_verknuepft", { v: fmtKB(s.link ? s.link.size : 0) })
   if (missingLink) meta = tx("ui.verknuepfung_fehlt")
   if (emp) meta = tx("ui.noch_kein_objekt")
   $("#layerMeta").textContent = meta
@@ -5817,7 +5817,7 @@ function download(name, blob) {
 const stillName = (ext) => tx("ed.stillName.phasik_bild", { v: (S.meta.name || tx("ui.szene")).replace(/[^\wäöüÄÖÜß-]+/g, "-"), v2: String(still.sc.frame).padStart(4, "0"), v3: STILL.mode === "flat" ? "_flach" : "", ext: ext })
 press($("#stillSave"), () => {
   if (!still) return
-  if (STILL.mode !== "png") { download(stillName("svg"), new Blob([stillSVG()], { type: "image/svg+xml" })); toast("<b>SVG</b> gesichert") }
+  if (STILL.mode !== "png") { download(stillName("svg"), new Blob([stillSVG()], { type: "image/svg+xml" })); toast(tx("ed.svg.gespeichert")) }
   else {
     const k = STILL.scale, cv = document.createElement("canvas")
     cv.width = still.sc.W * k; cv.height = still.sc.H * k
