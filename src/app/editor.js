@@ -5581,7 +5581,7 @@ function renderStillPreview() {
   const kb = svgOut ? fmtKB(new Blob([stillSVG()]).size) : null
   const nl = still.layers.length
   $("#stillInfo").textContent = tx("ed.renderStillPreview.bild_punkte", { v: String(still.sc.frame).padStart(4, "0"), W: still.sc.W, H: still.sc.H, v2: nl > 1 ? tx("ed.renderStillPreview.ebenen", { nl: nl }) : "", v3: n.toLocaleString(LOC) }) + (kb ? ` · ≈ ${kb}` : "")
-  $("#stillSave .lbl").textContent = svgOut ? "SVG sichern" : `PNG sichern (${still.sc.W * STILL.scale} px)`
+  $("#stillSave .lbl").textContent = svgOut ? tx("html.stillSave.svg_sichern") : tx("ed.stillSave.png_speichern", { v: still.sc.W * STILL.scale })
   $("#stillCopy").style.display = svgOut ? "" : "none"
   const nh = still.layers.reduce((a, Ls) => a + Ls.hairs.filter((hh) => keepIdx(hh.i, STILL.density)).length, 0)
   if (nh) $("#stillInfo").textContent += tx("ed.renderStillPreview.haare", { v: nh.toLocaleString(LOC) })
