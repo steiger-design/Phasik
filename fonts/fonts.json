@@ -382,15 +382,6 @@
     "b": "tiny5/tiny5-b.ttf"
    },
    "license": "OFL-1.1"
-  },
-  {
-   "id": "witch",
-   "n": "Witch of Thebes",
-   "g": "pixel",
-   "s": {
-    "r": "witch/witch-r.otf"
-   },
-   "license": "free (public-domain source)"
   }
  ]
 }

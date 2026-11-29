@@ -2,7 +2,7 @@
 
 Phasik ships a curated set of freely licensed typefaces for its text tool. Text is converted to outlines in the browser – exports contain shapes, never font files.
 
-Each folder holds the original font files and the license text that came with them. Only fonts under SIL OFL 1.1, CC0 or CC BY-SA are included – plus Witch of Thebes, drawn from a public-domain source and released free for any use.
+Each folder holds the original font files and the license text that came with them. Only fonts under SIL OFL 1.1, CC0 or CC BY-SA are included.
 
 `fonts.json` lists all families with their groups and styles (`r` regular, `b` bold, `i` italic, `bi` bold italic). The build script embeds them into `dist/phasik.html`.
 
@@ -46,6 +46,5 @@ Each folder holds the original font files and the license text that came with th
 | Playwrite AT | Schreibschrift | SIL Open Font License 1.1 |  [license](./playwrite/LICENSE.txt) |
 | Silkscreen | Pixel & Zeichen | SIL Open Font License 1.1 |  [license](./silkscreen/LICENSE.txt) |
 | Tiny5 Duo | Pixel & Zeichen | SIL Open Font License 1.1 |  [license](./tiny5/LICENSE.txt) |
-| Witch of Thebes | Pixel & Zeichen | Free, based on a public-domain source | by IndigoAvemour [license](./witch/LICENSE.txt) |
 
 Fonts under CC BY-SA 4.0 (Multivac, Unicephalon) require attribution to their author; derivatives of the fonts themselves must be shared under the same license.

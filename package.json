@@ -3,7 +3,7 @@
   "version": "0.1.0-beta.1",
   "private": true,
   "description": "Particle instrument for designers – SVGs, shapes and text become animated 3D particle clouds.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Arne Steiger",
   "type": "module",
   "scripts": {

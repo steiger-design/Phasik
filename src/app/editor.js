@@ -3369,7 +3369,7 @@ function fontPicker(read, pick) {
   el.innerHTML = `<div class="label">${tx("ui.schrift")} <span class="fpn">${order.length}</span></div>` +
     `<button class="fpCur" aria-expanded="${fpOpen}" title="${tx("ui.schriften_zeigen")}"><span style="font:${fpCss(id)}">${fpName(id)}</span><i>${fpOpen ? "▴" : "▾"}</i></button>` +
     `<div class="fpList" tabindex="0"${fpOpen ? "" : " hidden"}>` + groups.map(([g, n, ids]) => `<div class="fpG">${n.toUpperCase()}</div>` +
-      ids.map((k) => `<button class="fpRow${k === id ? " on" : ""}" data-f="${k}" tabindex="-1" title="${fpName(k)}"><span style="font:${fpCss(k)}">${fpName(k)}</span>${k === "witch" ? tx("ui.witch_of_thebes") : ""}</button>`).join("")).join("") + `</div>`
+      ids.map((k) => `<button class="fpRow${k === id ? " on" : ""}" data-f="${k}" tabindex="-1" title="${fpName(k)}"><span style="font:${fpCss(k)}">${fpName(k)}</span></button>`).join("")).join("") + `</div>`
   const cur = $(".fpCur", el), list = $(".fpList", el)
   const warm = () => { PH_FONTS.fonts.forEach((f) => phPreview(f.id)) }
   if (PH_BY_ID[id]) phPreview(id)

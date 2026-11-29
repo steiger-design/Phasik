@@ -146,8 +146,7 @@ Contributions, bug reports and ideas are welcome – open an issue or use the fe
 
 Built with [three.js](https://threejs.org) and [opentype.js](https://opentype.js.org). UI type: IBM Plex Mono and Silkscreen. Every typeface in the text tool, its designer and license: [fonts/README.md](fonts/README.md).
 
-<!-- TODO: add LICENSE file (MIT) before the repo goes public -->
-MIT © 2026 Arne Steiger. Free for personal and commercial work. The bundled typefaces keep their own licenses.
+[MIT](LICENSE) © 2026 Arne Steiger. Free for personal and commercial work. The bundled typefaces keep their own licenses.
 
 <br>
 
