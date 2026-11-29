@@ -4,7 +4,7 @@
 
 <p align="center"><img src=".github/readme/frame-top.svg" alt="" width="100%"></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-hero-dark.svg"><img src=".github/readme/t-hero-light.svg" alt="A particle instrument for designers" width="594"></picture></p>
+<p align="center"><img src=".github/readme/t-hero.svg" alt="A particle instrument for designers" width="594"></p>
 
 <p align="center">
   Turn SVGs, shapes and type into living 3D particle clouds –<br>
@@ -16,24 +16,24 @@
   <a href="#"><img src=".github/readme/btn-try.svg" alt="Try it live" height="48"></a>
   &nbsp;
   <!-- TODO: link to the latest release -->
-  <a href="#"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-download-dark.svg"><img src=".github/readme/btn-download-light.svg" alt="Download" height="48"></picture></a>
+  <a href="#"><img src=".github/readme/btn-download.svg" alt="Download" height="48"></a>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/badges-dark.svg"><img src=".github/readme/badges-light.svg" alt="v0.1 beta · MIT · no account · works offline · DE · EN" height="26"></picture>
+  <img src=".github/readme/badges.svg" alt="v0.1 beta · MIT · no account · works offline · DE · EN" height="26">
 </p>
 
 <p align="center"><img src=".github/readme/frame-bottom.svg" alt="" width="100%"></p>
 
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-move-dark.svg"><img src=".github/readme/t-move-light.svg" alt="See it move" width="244"></picture></p>
+<p align="center"><img src=".github/readme/t-move.svg" alt="See it move" width="244"></p>
 
 https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
 
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-made-dark.svg"><img src=".github/readme/t-made-light.svg" alt="Made in Phasik" width="319"></picture></p>
+<p align="center"><img src=".github/readme/t-made.svg" alt="Made in Phasik" width="319"></p>
 
 <p align="center">Every effect works on every shape – mix them on up to eight layers.</p>
 
@@ -52,17 +52,17 @@ https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
 
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-inout-dark.svg"><img src=".github/readme/t-inout-light.svg" alt="Shape in · anything out" width="522"></picture></p>
+<p align="center"><img src=".github/readme/t-inout.svg" alt="Shape in · anything out" width="522"></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/in-out-dark.svg"><img src=".github/readme/in-out-light.svg" alt="In: your SVG, a basic shape or type. Out: PNG, SVG, MP4, WebM, a Framer component or a preset" width="760"></picture></p>
+<p align="center"><img src=".github/readme/in-out.svg" alt="In: your SVG, a basic shape or type. Out: PNG, SVG, MP4, WebM, a Framer component or a preset" width="760"></p>
 
 <p align="center">SVG exports are real vectors, grouped by layer and effect – editable in Illustrator or Figma.<br>Videos loop seamlessly. The Framer component drops straight into your site.</p>
 
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-can-dark.svg"><img src=".github/readme/t-can-light.svg" alt="Everything it can do" width="460"></picture></p>
+<p align="center"><img src=".github/readme/t-can.svg" alt="Everything it can do" width="460"></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/features-dark.svg"><img src=".github/readme/features-light.svg" alt="Sources: your SVG, type or a basic shape. Look: dots, grain, brush, glow and fur. Motion: wind, force points and touch. Randomize: new look, same shape. Stage: formats, backgrounds, room and shadow. Export: PNG, SVG, video, Framer, preset." width="100%"></picture></p>
+<p align="center"><img src=".github/readme/features.svg" alt="Sources: your SVG, type or a basic shape. Look: dots, grain, brush, glow and fur. Motion: wind, force points and touch. Randomize: new look, same shape. Stage: formats, backgrounds, room and shadow. Export: PNG, SVG, video, Framer, preset." width="100%"></p>
 
 <details>
 <summary><b>All the details</b></summary>
@@ -83,7 +83,7 @@ https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
 
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-start-dark.svg"><img src=".github/readme/t-start-light.svg" alt="Get started" width="251"></picture></p>
+<p align="center"><img src=".github/readme/t-start.svg" alt="Get started" width="251"></p>
 
 **Online** – open the live version and start playing. <!-- TODO: link -->
 
@@ -97,7 +97,7 @@ Works best in a current Chrome, Edge, Safari or Firefox on desktop or tablet; ph
 
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-next-dark.svg"><img src=".github/readme/t-next-light.svg" alt="Planned next" width="292"></picture></p>
+<p align="center"><img src=".github/readme/t-next.svg" alt="Planned next" width="292"></p>
 
 <p align="center"><i>One shape, many states – where Phasik is heading.</i></p>
 
@@ -117,7 +117,7 @@ Works best in a current Chrome, Edge, Safari or Firefox on desktop or tablet; ph
 
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-build-dark.svg"><img src=".github/readme/t-build-light.svg" alt="Build from source" width="394"></picture></p>
+<p align="center"><img src=".github/readme/t-build.svg" alt="Build from source" width="394"></p>
 
 ```sh
 npm install
@@ -142,7 +142,7 @@ Contributions, bug reports and ideas are welcome – open an issue or use the fe
 
 <br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-credits-dark.svg"><img src=".github/readme/t-credits-light.svg" alt="Credits and license" width="431"></picture></p>
+<p align="center"><img src=".github/readme/t-credits.svg" alt="Credits and license" width="431"></p>
 
 Built with [three.js](https://threejs.org) and [opentype.js](https://opentype.js.org). UI type: IBM Plex Mono and Silkscreen. Every typeface in the text tool, its designer and license: [fonts/README.md](fonts/README.md).
 

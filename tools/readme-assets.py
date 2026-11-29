@@ -86,13 +86,13 @@ def badges(name, items, pal):
     save(name, round(x - gap), h, body, " · ".join(items))
 
 
-def in_out(name, pal):
+def in_out(name, pal, boxfg=None):
     W, H = 760, 120
     body = f'<path d="{chamfer(1, 20, 250, 80, 10)}" fill="none" stroke="{pal["muted"]}" stroke-width="1.5" stroke-dasharray="5 5"/>'
     for i, t in enumerate(["SVG", "SHAPE", "TYPE"]):
         d, tw = text_path(PX, t, 13, 0, 0, 1.6)
         d, _ = text_path(PX, t, 13, 126 - tw / 2, 44 + i * 22, 1.6)
-        body += f'<path d="{d}" fill="{pal["chipfg"]}"/>'
+        body += f'<path d="{d}" fill="{boxfg or pal["chipfg"]}"/>'
     body += f'<path d="M278,60 H330" stroke="{SIGNAL}" stroke-width="2.5"/><path d="M322,52 L332,60 L322,68" fill="none" stroke="{SIGNAL}" stroke-width="2.5"/>'
     x, y = 360, 22
     for t in ["PNG", "SVG", "MP4", "WEBM", "FRAMER", "PRESET"]:
@@ -116,15 +116,15 @@ INK = {"light": "#1F2328", "dark": "#F0F6FC"}
 SOFT = {"light": "#59636E", "dark": "#9198A1"}
 
 
-def title(name, lines, mode, size=26, track=5.5, lead=1.55):
-    """Centered Silkscreen title, one color per GitHub theme."""
+def title(name, lines, color, size=26, track=5.5, lead=1.55):
+    """Centered Silkscreen title in one color that reads on light and dark GitHub."""
     widths = [text_path(PX, t, size, 0, 0, track)[1] for t in lines]
     W = round(max(widths)) + 4
     H = round(size * 0.9 + (len(lines) - 1) * size * lead) + 4
     body = ""
     for i, t in enumerate(lines):
         d, _ = text_path(PX, t, size, (W - widths[i]) / 2, size * 0.8 + 2 + i * size * lead, track)
-        body += f'<path d="{d}" fill="{INK[mode]}"/>'
+        body += f'<path d="{d}" fill="{color}"/>'
     save(name, W, H, body, " ".join(lines).title())
     return W
 
@@ -363,14 +363,15 @@ TITLES = {
     "t-build": ["BUILD FROM SOURCE"],
     "t-credits": ["CREDITS AND LICENSE"],
 }
+# One file per graphic: GitHub picks <picture> sources by the OS setting, not by the GitHub theme,
+# so theme-switched images break when the two differ. Everything below reads on white and on dark.
 widths = {}
-for mode, pal in (("light", LIGHT), ("dark", DARK)):
-    button(f"btn-download-{mode}.svg", "Download", "none", pal["line"], stroke=pal["line"], arrow="down")
-    badges(f"badges-{mode}.svg", ["v0.1 beta", "MIT", "no account", "works offline", "DE · EN"], pal)
-    in_out(f"in-out-{mode}.svg", pal)
-    feature_grid(f"features-{mode}.svg", mode)
-    for k, lines in TITLES.items():
-        widths[k] = title(f"{k}-{mode}.svg", lines, mode, size=34 if k == "t-hero" else 26)
+button("btn-download.svg", "Download", "none", SIGNAL, stroke=SIGNAL, arrow="down")
+badges("badges.svg", ["v0.1 beta", "MIT", "no account", "works offline", "DE · EN"], DARK)
+in_out("in-out.svg", DARK, boxfg=SIGNAL)
+feature_grid("features.svg", "dark")
+for k, lines in TITLES.items():
+    widths[k] = title(f"{k}.svg", lines, SIGNAL, size=34 if k == "t-hero" else 26)
 frame("frame-top.svg", True)
 frame("frame-bottom.svg", False)
 for k, f in {"states": icon_states, "photo": icon_photo, "loop": icon_loop, "component": icon_component,
