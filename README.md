@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
   <tr>
     <td width="33%"><img src=".github/readme/tile-combine.webp" alt="Shapes added to and subtracted from one another, glowing blue" width="100%"><br><img src=".github/readme/l-combine.svg" alt="Add · Subtract" height="22"></td>
     <td width="33%"><img src=".github/readme/tile-scan.webp" alt="A glowing green cube with HUD markers and glitch" width="100%"><br><img src=".github/readme/l-scan.svg" alt="Scan" height="22"></td>
-    <td width="33%"><!-- TODO: third tile --></td>
+    <td width="33%"><img src=".github/readme/tile-touch.webp" alt="A 3D letter a as a neural net that lights up where you touch it" width="100%"><br><img src=".github/readme/l-touch.svg" alt="Type · Touch" height="22"></td>
   </tr>
 </table>
 

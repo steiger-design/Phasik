@@ -376,7 +376,7 @@ frame("frame-bottom.svg", False)
 for k, f in {"states": icon_states, "photo": icon_photo, "loop": icon_loop, "component": icon_component,
              "fonts": icon_fonts, "help": icon_help, "blur": icon_blur}.items():
     small_icon(f"i-{k}.svg", f())
-for k, t in {"fur": "FUR", "growth": "GROWTH", "wind": "WIND", "combine": "ADD · SUBTRACT", "scan": "SCAN"}.items():
+for k, t in {"fur": "FUR", "growth": "GROWTH", "wind": "WIND", "combine": "ADD · SUBTRACT", "scan": "SCAN", "touch": "TYPE · TOUCH"}.items():
     label(f"l-{k}.svg", t)
 print("title widths:", widths)
 print("ok:", sorted(p.name for p in OUT.iterdir()))
