@@ -1,7 +1,3 @@
-
-
-https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
-
 <p align="center">
   <img src=".github/readme/hero.webp" alt="The Phasik wordmark as a living particle cloud with fur, glow and a growing net" width="100%">
 </p>
@@ -33,8 +29,7 @@ https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/t-move-dark.svg"><img src=".github/readme/t-move-light.svg" alt="See it move" width="244"></picture></p>
 
-<!-- VIDEO: open this file in GitHub's web editor and drag Phasik_Tool_in_use_README.mp4 (Material/Videos) onto the empty line below. GitHub uploads it and puts a link there that plays as a video. -->
-
+https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
 
 <br>
 
