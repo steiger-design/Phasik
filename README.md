@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
     <td width="33%"><img src=".github/readme/tile-wind.webp" alt="A sphere scattering in the wind" width="100%"><br><img src=".github/readme/l-wind.svg" alt="Wind" height="22"></td>
   </tr>
   <tr>
-    <td width="33%"><img src=".github/readme/tile-glow.webp" alt="Extruded lettering with blue light rays" width="100%"><br><img src=".github/readme/l-glow.svg" alt="Glow" height="22"></td>
+    <td width="33%"><img src=".github/readme/tile-combine.webp" alt="Shapes added to and subtracted from one another, glowing blue" width="100%"><br><img src=".github/readme/l-combine.svg" alt="Add · Subtract" height="22"></td>
     <td width="33%"><img src=".github/readme/tile-scan.webp" alt="A glowing green cube with HUD markers and glitch" width="100%"><br><img src=".github/readme/l-scan.svg" alt="Scan" height="22"></td>
     <td width="33%"><!-- TODO: third tile --></td>
   </tr>
