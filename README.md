@@ -151,9 +151,5 @@ MIT © 2026 Arne Steiger. Free for personal and commercial work. The bundled typ
 
 <br>
 
-<p align="center">
-  <img src=".github/readme/outro.webp" alt="The Phasik wordmark melting into streaks of light" width="100%">
-</p>
-
 <p align="center"><img src=".github/readme/wordmark.svg" alt="Phasik" width="140" height="23"></p>
 <p align="center"><sub>made in Hamburg by <a href="https://arnesteiger.de">Arne Steiger</a></sub></p>
