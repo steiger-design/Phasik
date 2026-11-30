@@ -967,3 +967,5 @@ body.visitor #formBox *,body.visitor #windHandle *,body.visitor #vortLayer *{poi
   #langW{right:76px}
   #keysBtn span{display:none} #keysBtn{min-width:44px;min-height:36px;justify-content:center}
 }
+/* 28p2: Wind aus → Windrose nur sichtbar (grau), solange das Wind-Panel offen ist */
+body.windoff:not(.windpanel) #windSvg,body.windoff:not(.windpanel) #windHandle,body.windoff:not(.windpanel) #windDeg,body.windoff:not(.windpanel) #vortSvg,body.windoff:not(.windpanel) #vortLayer{opacity:0!important;pointer-events:none!important}

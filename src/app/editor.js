@@ -3335,7 +3335,7 @@ const HUD_ICONS = {
 // 27a: Dock = diese Ebene, in Gruppen Objekt · Effekte · Bewegung (Licht/Hintergrund → Bühne, Looks → Ebenen-Menü). „plus“ (Ebenen) nur am Handy
 const ORDER = ["buehne", "|buehne", "quelle", "darst", "|Effekte", "glow", "fell", "wuchs", "wind", "glitch", "scan", "|Bewegung", "pendel", "touch", "|plus", "plus"]
 const TITLES = { quelle: tx("ui.quelle2"), darst: tx("ui.darstellung2"), licht: tx("ui.licht2"), fell: tx("ui.fell2"), wuchs: tx("ui.wachstum2"), glow: tx("ui.glow2"), pendel: tx("ui.animation2"), touch: tx("ui.beruehrung2"), wind: tx("ui.wind2"), glitch: tx("ui.glitch2"), scan: tx("ui.scan2"), plus: tx("ui.ebenen_faechern"), wuerfel: tx("ui.looks_zufall"), buehne: tx("html.bgCard.title.buehne_format_hintergrund") }
-let mod = innerWidth < 900 ? null : "wind", ctrls = []
+let mod = innerWidth < 900 ? null : "quelle", ctrls = [] // 28p2: Start ohne Wind – Panel „Quelle“ statt „Wind“
 const dock = $("#dock")
 $$("#toolSeg svg").forEach((s) => s.setAttribute("stroke-width", "1.35")) // 27a4: 18er-Raster auf 20 px → 1,5 px wie die Effekt-Icons
 { const v = $("#vrot svg"); if (v) v.setAttribute("stroke-width", "1.35"); const r = $("#vreset svg"); if (r) r.setAttribute("stroke-width", "1.5") }
@@ -3569,7 +3569,7 @@ stage.addEventListener("pointerdown", () => { if (isPhone() && mod && !sheetPeek
 function renderPanel(...a) { if (growPick && mod !== "wuchs") { growPick = false; ALL.setSeedPick(null); document.body.classList.remove("seedpick") } return renderPanelInner(...a) }
 function renderPanelInner(anim) {
   const P = $("#panel"), pw = $("#panelW")
-  $$(".tile", dock).forEach((t) => t.classList.toggle("on", t.dataset.m === mod || (t.dataset.m === "buehne" && mod === "hgrund")))
+  $$(".tile", dock).forEach((t) => t.classList.toggle("on", t.dataset.m === mod || (t.dataset.m === "buehne" && mod === "hgrund"))); document.body.classList.toggle("windpanel", mod === "wind")
   document.body.classList.toggle("wind-on", mod === "wind" && !document.body.classList.contains("visitor"))
   if (!mod && focusOn) setFocus(false, true)
   if (!mod) { pw.style.display = "none"; sheetPeek = false; pw.classList.remove("peek"); syncSheet(); return }
@@ -4497,7 +4497,7 @@ $("#emptySvg").addEventListener("click", () => { tick(8); $("#fileIn").click() }
 // 28p: Startszene – Phasik-Logo, das sich aus der Wolke zusammensetzt, langsam dreht, dezenter Glow. Kein Fell: der Kern des Tools zuerst
 const START_LOOK = { id: null, set: { source: { type: "svg", builtin: "as-logo", name: tx("ui.as_logo"), mode: "all" },
   form: { extrusion: 0.5, pointSize: 0.9, depth: 0.75 }, glow: { enabled: true, outer: 0.35, inner: 0.15, radius: 0.4 }, fur: { enabled: false },
-  wind: { strength: 0.2, turbulence: 0.15, trails: 0.3 }, motion: { intro: true, introStyle: "cloud", spin: 0.06, drift: 0.4 },
+  wind: { enabled: false }, interaction: { touch: "glitch" }, motion: { intro: true, introStyle: "cloud", spin: 0.06, drift: 0.4 }, // 28p2: kein Wind, als Berührung nur Glitch
   background: { enabled: true, type: "radial", color: "#2A211C", color2: "#0E0C0B", cx: 0.5, cy: 0.45, spread: 1.1 } } }
 const LOOKS = [
   { id: "typo", name: tx("ui.typo"), tip: tx("ed.x.text_mit_fell_waechst"),
@@ -6315,7 +6315,7 @@ addEventListener("blur", () => (window.__phIdle = true))
   if (!start) { try { const s = localStorage.getItem(LS); if (s) start = JSON.parse(s) } catch (e) {} }
   const firstVisit = !start
   S = normalize(start || DEFAULT)
-  if (firstVisit) { const L = START_LOOK; for (const k of ["form", "glow", "wind", "fur", "motion"]) S[k] = deepMerge(clone(DEFAULT[k]), L.set[k] || {}); S.source = clone(L.set.source); S.background = deepMerge(clone(DEFAULT.background), L.set.background); curLook = L.id; renderLooks() }
+  if (firstVisit) { const L = START_LOOK; for (const k of ["form", "glow", "wind", "fur", "motion", "interaction"]) S[k] = deepMerge(clone(DEFAULT[k]), L.set[k] || {}); S.source = clone(L.set.source); S.background = deepMerge(clone(DEFAULT.background), L.set.background); curLook = L.id; renderLooks() }
   if (S.source.type === "svg" && !S.source.builtin) lastSvg = clone(S.source)
   reconcileEngines()
   apply(); ALL.setCamera(fitCam(innerWidth, innerHeight)); layout(); renderPanel(); renderStack(); commitHistory(); syncTransport()
