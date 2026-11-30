@@ -39,7 +39,7 @@ const DEFAULT = {
   hud: { style: "tech", frame: "square", colors: { frame: "auto", line: "auto", text: "signal", mark: "signal" }, font: "mono", fontName: "", size: 10, stroke: 1, lineWidth: 1, fill: 0, count: 10,
          words: ["SIGNAL", "PHASE", "DRIFT", "NODE", "TRACE", "LOCK", "VECTOR", "FLUX", "STATE"], dingbats: true,
          mark: "auto", markWhere: "corner", markShare: 0.3, markSize: 1, markSvg: "", markName: "", fillGrad: false, fillColor2: "auto", fillBlend: "normal", // 19a: Zeichen + Füllung
-         wire: { shape: "off", show: "always", div: 4, color: "auto", opacity: 0.6, stroke: 1 }, // 19c: Drahtgitter
+         wire: { shape: "off", show: "always", div: 4, color: "auto", opacity: 0.6, stroke: 1, gap: 0.06 }, // 19c: Drahtgitter
          hero: { on: false, count: 3, size: 120, items: [{ label: "ART DIRECTION", img: "", name: "" }, { label: "CONCEPT", img: "", name: "" }, { label: "UX/UI", img: "", name: "" }] } }, // 19b: Hero-Tracker
   room: { on: false, style: "raster", depth: 0.5, horizon: 0.5, cells: 8, color: "auto", opacity: 0.35, stroke: 1, ceiling: false, blend: "normal", fade: 0 },
   bgEl: { on: false, svg: "", name: "", x: 0.5, y: 0.5, size: 0.6, rot: 0, opacity: 1, blend: "normal", tint: "auto" },
@@ -485,7 +485,7 @@ function toFlat(p) {
     hudFont: hudFontStack(p.hud), hudTextSize: p.hud.size, hudStroke: p.hud.stroke, hudLineW: p.hud.lineWidth, hudFill: p.hud.fill,
     hudCount: p.hud.count, hudWords: p.hud.words.join(", "), hudDingbats: p.hud.dingbats,
     hudMark: p.hud.dingbats === false && (p.hud.mark || "auto") === "auto" ? "off" : p.hud.mark || "auto", hudMarkWhere: p.hud.markWhere || "corner", hudMarkShare: p.hud.markShare ?? 0.3, hudMarkSize: p.hud.markSize ?? 1, hudMarkSvg: p.hud.markSvg || "",
-    hudWire: (!(p.fx && p.fx.wire === false) && p.hud.wire && (p.hud.wire.show !== "scan" || ["scan", "both"].includes(p.interaction.touch)) && p.hud.wire.shape) || "off", /* 27b: eigener Schalter, „nur beim Scan“ braucht Scan · 27b-Fix: //-Kommentar hatte hudWireShow/hudWireDiv stillgelegt */ hudWireShow: (p.hud.wire && p.hud.wire.show) || "always", hudWireDiv: p.hud.wire ? p.hud.wire.div : 4,
+    hudWire: (!(p.fx && p.fx.wire === false) && p.hud.wire && (p.hud.wire.show !== "scan" || ["scan", "both"].includes(p.interaction.touch)) && p.hud.wire.shape) || "off", /* 27b: eigener Schalter, „nur beim Scan“ braucht Scan · 27b-Fix: //-Kommentar hatte hudWireShow/hudWireDiv stillgelegt */ hudWireShow: (p.hud.wire && p.hud.wire.show) || "always", hudWireDiv: p.hud.wire ? p.hud.wire.div : 4, hudWireGap: p.hud.wire && p.hud.wire.gap != null ? p.hud.wire.gap : 0.06,
     hudWireCol: p.hud.wire && p.hud.wire.color && p.hud.wire.color !== "auto" ? (p.hud.wire.color === "signal" ? "#E8461E" : p.hud.wire.color) : "", hudWireA: p.hud.wire ? p.hud.wire.opacity : 0.6, hudWireW: p.hud.wire ? p.hud.wire.stroke : 1,
     hudHero: !!(p.hud.hero && p.hud.hero.on), hudHeroCount: p.hud.hero ? p.hud.hero.count : 0, hudHeroSize: p.hud.hero ? p.hud.hero.size : 120,
     hudHeroLabels: ((p.hud.hero && p.hud.hero.items) || []).map((x) => String(x.label || "").toUpperCase()), hudHeroImgs: ((p.hud.hero && p.hud.hero.items) || []).map((x) => x.img || ""),
@@ -2952,7 +2952,7 @@ const MODULES = {
       const tot = () => shares().reduce((x, y) => x + y, 0), mixed = () => S.layers.some((L, i) => layerDensity(i) !== S.budget)
       const df = fold("dichte", tx("ui.dichte_alle"), ["budget"], () => tx("ed.dichte.partikel", { v: mixed() ? tx("ui.gemischt") : BN[S.budget] || tx("ui.normal"), v2: tot().toLocaleString(LOC) }), [
         segCtl("", null, [["normal", tx("ui.normal")], ["fein", tx("ui.fein")], ["max", tx("ui.sehr_fein")]], true, { get: () => (mixed() ? "" : S.budget), pick: (v) => { edit((p) => { p.budget = v; p.layers.forEach((L) => (L.density = "")) }); scheduleRebalance(60); toast(tx("ed.dichte.dichte_partikel_gesamt_ebenen", { v: BN[v], v2: tot().toLocaleString(LOC) })); renderPanel() } }),
-        note(tx("ed.dichte.alle_text", { v: tot().toLocaleString(LOC) }) + (densCapped() ? tx("ed.dichteL.gedeckelt", { v: DENS_CAP().toLocaleString(LOC) }) : "")),
+        note((mixed() ? tx("ed.dichte.gemischt", { v: S.layers.map((L, i) => L.empty ? "" : `${escX(layerLabel(i))} ${densName(layerDensity(i))}`).filter(Boolean).join(" · ") }) : "") + tx("ed.dichte.alle_text", { v: tot().toLocaleString(LOC) }) + (densCapped() ? tx("ed.dichteL.gedeckelt", { v: DENS_CAP().toLocaleString(LOC) }) : "")), // 30.11.: gemischt sichtbar machen
       ])
       df.classList.add("keepOn")
       out.push(elf, rm, lf, sh, df, note(tx("ed.x.buehne_alles_was_fuer")))
@@ -3360,6 +3360,7 @@ function wireFold() { // 27b: Drahtgitter gehört zur Darstellung – eigener Sc
       toggleFn(tx("ui.nur_beim_scan2"), () => S.hud.wire.show === "scan", (v) => setP("hud.wire.show", v ? "scan" : "always")),
       ...(S.hud.wire.show === "scan" && !touchHas("scan") ? [note(tx("ed.wire.scan_ist_unter_beruehrung"))] : []),
       slider({ label: tx("ui.teilung"), path: "hud.wire.div", min: 1, max: 8, step: 1 }),
+      slider({ label: tx("ui.abstand"), path: "hud.wire.gap", min: 0, max: 0.6, step: 0.01, unit: "%" }), // 30.11. (Arne): Abstand zur Form
       colorCtl(tx("ui.farbe"), "hud.wire.color", { auto: true, colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#3E9B5C"] }),
       slider({ label: tx("ui.deckkraft"), path: "hud.wire.opacity", min: 0.05, max: 1, step: 0.05, unit: "%" }),
       slider({ label: tx("ui.strich"), path: "hud.wire.stroke", min: 0.25, max: 4, step: 0.25 }),
@@ -3913,7 +3914,7 @@ function arrangeEvent(kind, fi, v) {
   const fb = $("#formBox")
   if (engine && tool === "arrange" && !document.body.classList.contains("visitor")) {
     const ei = engIdx(Math.min(selForm, formCount() - 1)), b = ei < 0 ? null : engine.formBox(ei)
-    if (b) { fb.style.left = b.x0 - 8 + "px"; fb.style.top = b.y0 - 8 + "px"; fb.style.width = b.x1 - b.x0 + 16 + "px"; fb.style.height = b.y1 - b.y0 + 16 + "px"; fb.querySelector("span").textContent = `${Math.min(selForm, formCount() - 1) + 1} · ${formLabel(Math.min(selForm, formCount() - 1))}`; fb.classList.add("on") }
+    if (b) { fb.classList.toggle("inner", !!b.inner); fb.style.left = b.x0 - 8 + "px"; fb.style.top = b.y0 - 8 + "px"; fb.style.width = b.x1 - b.x0 + 16 + "px"; fb.style.height = b.y1 - b.y0 + 16 + "px"; fb.querySelector("span").textContent = `${Math.min(selForm, formCount() - 1) + 1} · ${formLabel(Math.min(selForm, formCount() - 1))}${b.inner ? tx("ed.formBox.innen") : ""}`; fb.classList.add("on") }
     else fb.classList.remove("on")
   } else fb.classList.remove("on")
   requestAnimationFrame(boxLoop)
@@ -4152,8 +4153,8 @@ function renderStack(anim) {
     $$(".lghost", box).forEach((g) => (g.style.top = parseFloat(g.style.top) + ADD_P + "px"))
     const a = document.createElement("button"); a.className = "lghost addg sh fr"; a.style.top = "0px"; a.style.setProperty("--s", 1 - (back + 1) * 0.045); a.style.zIndex = 0
     a.setAttribute("aria-label", tx("ui.neue_leere_ebene")); a.title = tx("ed.renderStack.neue_leere_ebene_grundform")
-    a.innerHTML = `<span class="sh fr"><b>+</b><em style="font-style:normal">${tx("ui.neue_ebene")}</em></span>`
-    a.addEventListener("click", (e) => { e.stopPropagation(); tick(8); addLayer() })
+    a.innerHTML = `<span class="sh fr"><b>+</b><em style="font-style:normal">${tx("ui.neue_ebene")}</em><i class="addScene" title="${tx("ed.addScene.title")}">${tx("ui.szene_als_ebenen")}</i></span>`
+    a.addEventListener("click", (e) => { e.stopPropagation(); tick(8); if (e.target.closest(".addScene")) return $("#sceneIn").click(); addLayer() })
     box.insertBefore(a, box.firstChild)
   }
   $("#lstack").style.paddingTop = back * GHOST_P + (canAdd ? ADD_P : 0) + "px"
@@ -5093,7 +5094,7 @@ async function openExport() {
   const linkOk = code.length <= LINK_MAX // 30.11.: Handy-Link nur, wenn er kurz genug ist
   $("#codeLen").textContent = tx("ed.openExport.zeichen", { v: code.length.toLocaleString(LOC) }) + (linkOk ? tx("ed.openExport.passt_in_einen_link") : tx("ed.scene.link_zu_lang"))
   $("#copyLink").style.display = linkOk ? "" : "none"
-  $("#sceneAsk").style.display = "none"; renderRecent()
+  renderRecent()
   $("#jsonPre").textContent = JSON.stringify(p, (k, v) => (k === "inline" && v.length > 300 ? v.slice(0, 300) + " … (" + fmtKB(v.length) + ")" : v), 2)
   requestAnimationFrame(() => $("#expTabs")._place())
   if (expTab === "still") enterStill()
@@ -5177,7 +5178,7 @@ function askOpen(p) {
   sceneAskP = p
   $("#sceneAskT").innerHTML = tx("ed.scene.oeffnen_frage", { name: escX(sceneName(p)) })
   const room = MAX_LAYERS - S.layers.length; $("#sceneAdd").disabled = room <= 0; $("#sceneAdd").title = room <= 0 ? tx("ed.scene.voll", { max: MAX_LAYERS }) : ""
-  const box = $("#sceneAsk"); box.style.display = ""; box.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" })
+  const d = $("#sceneDlg"); d.classList.add("open"); setTimeout(() => $("#sceneReplace").focus(), 30)
 }
 async function openReplace(p) {
   await addRecent(true) // erst die jetzige Szene sichern
@@ -5208,9 +5209,14 @@ $("#sceneIn").addEventListener("change", async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return
   try { const p = await decode(await f.text()); if (!p || typeof p !== "object" || !p.source) throw 0; askOpen(p) } catch (err) { toast(tx("ed.scene.kein_format")) }
 })
-press($("#sceneReplace"), () => { const p = sceneAskP; $("#sceneAsk").style.display = "none"; if (p) openReplace(p) })
-press($("#sceneAdd"), () => { const p = sceneAskP; $("#sceneAsk").style.display = "none"; if (p) openAddLayers(p) })
-press($("#sceneCancel"), () => { sceneAskP = null; $("#sceneAsk").style.display = "none" })
+press($("#sceneReplace"), () => { const p = sceneAskP; closeSceneDlg(); if (p) openReplace(p) })
+press($("#sceneAdd"), () => { const p = sceneAskP; closeSceneDlg(); if (p) openAddLayers(p) })
+press($("#sceneCancel"), () => { sceneAskP = null; closeSceneDlg() })
+function closeSceneDlg() { $("#sceneDlg").classList.remove("open") }
+$("#sceneDlg").addEventListener("click", (e) => { if (e.target.id === "sceneDlg") { sceneAskP = null; closeSceneDlg() } })
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#sceneDlg").classList.contains("open")) { e.stopImmediatePropagation(); e.preventDefault(); sceneAskP = null; closeSceneDlg() } }, true)
+// 30.11. (Arne): Szene öffnen auch direkt im Editor – Icon im Ebenen-Kopf und an „+ Neue Ebene“
+press($("#sceneOpenBtn"), () => $("#sceneIn").click())
 
 // =====================================================================
 // STANDBILD · anhalten, Einzelbild, Stempel, Vektor-Export
@@ -5739,7 +5745,7 @@ function renderStillPreview() {
   const nh = still.layers.reduce((a, Ls) => a + Ls.hairs.filter((hh) => keepIdx(hh.i, STILL.density)).length, 0)
   if (nh) $("#stillInfo").textContent += tx("ed.renderStillPreview.haare", { v: nh.toLocaleString(LOC) })
   const notes = {
-    edit: tx("ed.renderStillPreview.editierbar_jedes_partikel_und") + (STILL.symbols && still.layers.some((l) => !isCircle(l.k)) ? tx("ed.renderStillPreview.formen_als_symbol_in") : ""),
+    edit: tx("ed.renderStillPreview.editierbar_jedes_partikel_und") + (still.layers.some((l) => !isCircle(l.k) && l.k !== "plate" && l.k !== "custom") ? (STILL.symbols ? tx("ed.renderStillPreview.formen_als_symbol_in") : "") : tx("ed.still.instanzen_tipp")),
     flat: tx("ed.renderStillPreview.geplaettet_je_farbe_und"),
     png: tx("ed.renderStillPreview.bild_png_mit_transparentem"),
   }
@@ -5751,7 +5757,7 @@ let stillCtls = []
 function buildStillCtl() {
   const box = $("#stillCtl"); box.innerHTML = ""
   stillCtls = [
-    segCtl(tx("ui.stufe"), "still.mode", [["edit", ICN.still.edit, tx("ui.editierbar")], ["flat", ICN.still.flat, tx("ui.geplaettet2")], ["png", ICN.still.png, tx("ui.bild")]], true),
+    segCtl(tx("ui.stufe"), "still.mode", [["edit", ICN.still.edit + `<small class="segcap">${tx("ui.editierbar")}</small>`, tx("ui.editierbar")], ["flat", ICN.still.flat + `<small class="segcap">${tx("ui.geplaettet2")}</small>`, tx("ui.geplaettet2")], ["png", ICN.still.png + `<small class="segcap">${tx("ui.pixel")}</small>`, tx("ui.pixel")]], false), // 30.11.: Stufen mit Beschriftung
     slider({ label: tx("ui.dichte"), path: "still.density", min: 0.1, max: 1, step: 0.05, unit: "%" }),
   ]
   const lp = S.layers.map((_, i) => layerPreset(i)).filter((p, i) => S.layers[i].visible && !S.layers[i].empty)
@@ -5770,7 +5776,7 @@ function buildStillCtl() {
     el._sync = sync; sync(); stillCtls.push(el)
   }
   const kk = (p) => (SHAPES[p.form.particle.shape] ? p.form.particle.shape : "dot")
-  if (STILL.mode === "edit" && lp.some((p) => !isCircle(kk(p)) && kk(p) !== "custom")) stillCtls.splice(1, 0, toggle(tx("ui.formen_als_symbol"), "still.symbols"))
+  if (STILL.mode === "edit" && lp.some((p) => !isCircle(kk(p)) && kk(p) !== "custom" && kk(p) !== "plate")) stillCtls.splice(1, 0, toggle(tx("ui.formen_als_symbol"), "still.symbols"))
   if (STILL.mode === "png") stillCtls.splice(1, 0, segCtl(tx("ui.groesse"), "still.scale", [["1", "1×"], ["2", "2×"], ["4", "4×"]]))
   stillCtls.forEach((c) => box.appendChild(c))
   requestAnimationFrame(() => $$(".segx", box).forEach((s) => s._place && s._place()))

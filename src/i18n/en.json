@@ -1292,10 +1292,10 @@
  "ed.renderStillPreview.ebenen": " · {nl} layers",
  "ed.renderStillPreview.bild_punkte": "Frame {v} · {W} × {H}{v2} · {v3} dots",
  "ed.renderStillPreview.haare": " · {v} hairs",
- "ed.renderStillPreview.editierbar_jedes_partikel_und": "Editable: every particle and every hair separately. ",
+ "ed.renderStillPreview.editierbar_jedes_partikel_und": "<b>Editable:</b> every particle and every hair is its own object – in Illustrator you can grab, move and recolor each one. Large file. ",
  "ed.renderStillPreview.formen_als_symbol_in": "Particles as instances: one template, every particle refers to it – smaller file, swappable for all at once in Illustrator’s Symbols panel. ",
- "ed.renderStillPreview.geplaettet_je_farbe_und": "Flattened: one compound path per color and opacity step – stays vector, Illustrator stays fast. Tiny particles are dropped. ",
- "ed.renderStillPreview.bild_png_mit_transparentem": "Image: PNG with transparent background. ",
+ "ed.renderStillPreview.geplaettet_je_farbe_und": "<b>Flattened:</b> equal colors are merged into one path. You can still change layers and colors, but no longer single particles. Small file, Illustrator stays fast; tiny particles are dropped. ",
+ "ed.renderStillPreview.bild_png_mit_transparentem": "<b>Pixel:</b> a finished image (PNG) with a transparent background – no longer editable as vector. ",
  "ed.renderStillPreview.glow_liegt_als_eingebettetes": "Glow sits as an embedded image on its own layer. ",
  "ed.renderStillPreview.jede_ebene_ist_eine": "Each layer is its own group with its blend mode. ",
  "ed.renderStillPreview.addieren_kennt_illustrator_nicht": "Illustrator doesn’t know “Add” – there it becomes “Screen”. ",
@@ -1489,5 +1489,13 @@
  "ed.dichteL.gedeckelt": " The scene is above {v} particles – all layers are trimmed together a little.",
  "ui.dichte_alle": "DENSITY OF ALL LAYERS",
  "ui.gemischt": "mixed",
- "ed.dichte.alle_text": "Sets all layers to the same density ({v} particles in total). Adjust single layers under Appearance → Density."
+ "ed.dichte.alle_text": "Sets all layers to the same density ({v} particles in total). Adjust single layers under Appearance → Density.",
+ "ed.formBox.innen": " · inside",
+ "ed.dichte.gemischt": "<b>Currently mixed:</b> {v}. ",
+ "ed.still.instanzen_tipp": "Tip: with a particle shape (e.g. square or cross, under Appearance) particles can also be exported as instances here. ",
+ "html.sceneDlg.titel": "Open scene",
+ "html.sceneOpenBtn.title": "Open scene (.phasik)",
+ "html.sceneOpenBtn.aria": "Open scene",
+ "ui.szene_als_ebenen": "Scene …",
+ "ed.addScene.title": "Open a saved scene – replace or add as layers"
 }

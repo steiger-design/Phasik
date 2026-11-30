@@ -345,6 +345,7 @@ body.visitor .pop{display:none!important}
 .fmenu{display:none;gap:4px;flex-wrap:wrap;padding:4px 0 2px}.fmenu.open{display:flex}.fmenu .fic{width:16px;height:16px;display:block}
 .fmenu button{border:0;background:var(--soft);color:var(--tinte);font:inherit;font-size:10.5px;padding:6px 8px;cursor:pointer;--k:4px;--rtl:3px;--rtr:3px;--rbr:3px;--rbl:3px}
 #formBox{position:absolute;z-index:4;pointer-events:none;border:1px dashed var(--lc);opacity:0;transition:opacity .2s}
+#formBox.inner{border-style:dotted} /* 30.11.: Form liegt ganz in einer anderen – Rahmen aus ihrer Lage/Größe */
 #formBox.on{opacity:.9}
 #formBox span{position:absolute;left:-1px;top:-18px;font-size:10px;color:var(--lc);white-space:nowrap}
 /* Griffe: Fasen-Ecken zum Skalieren (Fase zeigt nach außen), Drehknopf über der Box */
@@ -938,3 +939,14 @@ body.lempty #dock #toolSeg{opacity:.35}
 .rscene .rn{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rscene .rt{font-size:9px;opacity:.6}
 #codeDet>summary{cursor:pointer;margin:4px 0 10px}
+.segx .segcap{display:block;font-size:10px;line-height:1.1;margin-top:3px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis} /* 30.11.: Beschriftung unter Icons (Standbild-Stufe) */
+.segx:has(.segcap){display:flex;width:100%}
+.segx:has(.segcap) button{flex:1 1 0;min-width:0;padding:8px 4px}
+.label:has(+ .segx .segcap) .lval{display:none}
+#sceneDlg{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:color-mix(in srgb,var(--grund) 40%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#sceneDlg.open{display:grid}
+#sceneDlgBox{width:min(520px,calc(100vw - 32px));padding:22px 24px 16px;border-radius:14px}
+#sceneDlgBox h3{margin:0 0 8px}
+#sceneDlgBox p{margin:0 0 14px}
+.lghost.addg .addScene{margin-left:auto;font-style:normal;font-size:11px;opacity:.75;padding:2px 6px;border-radius:4px}
+@media (hover:hover) and (pointer:fine){ .lghost.addg .addScene:hover{opacity:1;background:var(--soft);color:var(--signal)} }

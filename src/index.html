@@ -81,7 +81,7 @@
 <!-- Links: Ebenen + Besucher -->
 <div class="ui" id="left">
   <div class="lhead"><div><h3 data-t="html.left.ebenen">EBENEN</h3><div class="sub" data-t="html.left.reihenfolge_tiefe">Reihenfolge = Tiefe</div></div>
-    <div class="licons"><button class="tb sh" id="importBtn" title="SVG importieren (oder auf die Bühne ziehen)" aria-label="SVG importieren" data-t-title="html.importBtn.title.svg_importieren_oder" data-t-aria="html.importBtn.aria.svg_importieren"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="1.5" y="3" width="13" height="10.5"/><path d="M1.5 11l3.6-3.4 3 2.6 2.2-1.8 4.2 3.4"/><path d="M11.5 1v4.2M9.6 3.1l1.9-2.1 1.9 2.1" stroke-linecap="round"/></svg></button><button class="tb sh" id="fanBtn" title="Auffächern – alle Ebenen im Überblick" aria-label="Auffächern" data-t-title="html.fanBtn.title.faechern_alle_ebenen" data-t-aria="html.fanBtn.aria.faechern"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="9" width="12" height="5"/><path d="M3.5 6.5h9M5 4h6"/></svg></button></div></div>
+    <div class="licons"><button class="tb sh" id="importBtn" title="SVG importieren (oder auf die Bühne ziehen)" aria-label="SVG importieren" data-t-title="html.importBtn.title.svg_importieren_oder" data-t-aria="html.importBtn.aria.svg_importieren"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="1.5" y="3" width="13" height="10.5"/><path d="M1.5 11l3.6-3.4 3 2.6 2.2-1.8 4.2 3.4"/><path d="M11.5 1v4.2M9.6 3.1l1.9-2.1 1.9 2.1" stroke-linecap="round"/></svg></button><button class="tb sh" id="sceneOpenBtn" title="Szene öffnen (.phasik)" aria-label="Szene öffnen" data-t-title="html.sceneOpenBtn.title" data-t-aria="html.sceneOpenBtn.aria"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.5 3.5h4.2l1.5 1.6h7.3v8.4h-13z"/><path d="M8 12.2V7.4M6 9.3l2-2 2 2" stroke-linecap="round"/></svg></button><button class="tb sh" id="fanBtn" title="Auffächern – alle Ebenen im Überblick" aria-label="Auffächern" data-t-title="html.fanBtn.title.faechern_alle_ebenen" data-t-aria="html.fanBtn.aria.faechern"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="9" width="12" height="5"/><path d="M3.5 6.5h9M5 4h6"/></svg></button></div></div>
   <div id="lstack"><div id="ghosts"></div>
   <div class="card gw" id="layerCard" style="position:relative"><i class="gsh"></i>
     <div class="edge sh fr"></div>
@@ -177,6 +177,18 @@
     <button data-v="auto" data-t="html.wheelSeg.automatisch">Automatisch</button><button data-v="zoom" data-t="html.wheelSeg.zoomt">Zoomt</button><button data-v="pan" data-t="html.wheelSeg.verschiebt">Verschiebt</button>
   </div>
 </div></div></div>
+<div id="sceneDlg" role="dialog" aria-modal="true" aria-labelledby="sceneDlgT">
+  <div class="sh fr glass" id="sceneDlgBox">
+    <h3 id="sceneDlgT" data-t="html.sceneDlg.titel">Szene öffnen</h3>
+    <p id="sceneAskT"></p>
+    <div class="actions">
+      <button class="btn primary sh fr k10 melt press" id="sceneReplace"><span class="lbl" data-t="html.sceneReplace.ersetzen">Aktuelle Szene ersetzen</span></button>
+      <button class="btn ghost sh fr k10 melt press" id="sceneAdd"><span class="lbl" data-t="html.sceneAdd.als_ebenen">Als Ebenen hinzufügen</span></button>
+      <button class="btn ghost sh fr k10 melt press" id="sceneCancel"><span class="lbl" data-t="html.sceneCancel.abbrechen">Abbrechen</span></button>
+    </div>
+    <div class="note" data-t="html.sceneAsk.hinweis">Ersetzen: deine jetzige Szene landet vorher unter „Zuletzt verwendet“. Hinzufügen: die Ebenen kommen zu deinen dazu, Hintergrund und Bühne bleiben deine.</div>
+  </div>
+</div>
 <div id="exp" role="dialog" aria-modal="true" aria-label="Export" data-t-aria="html.exp.aria.export">
   <div id="expW"><i class="gsh" style="position:absolute;inset:14px 10px 0;background:var(--shadow);filter:blur(22px);transform:translateY(14px);border-radius:24px;z-index:-1"></i>
     <div class="sh fr glass" id="expBox">
@@ -232,15 +244,6 @@
           <button class="btn ghost sh fr k10 melt press" id="sceneOpen"><span class="lbl" data-t="html.sceneOpen.szene_oeffnen">Szene öffnen …</span></button>
         </div>
         <input type="file" id="sceneIn" accept=".phasik,.json,application/json,text/plain" hidden>
-        <div class="sceneAsk sh fr" id="sceneAsk" style="display:none">
-          <p id="sceneAskT"></p>
-          <div class="actions">
-            <button class="btn primary sh fr k10 melt press" id="sceneReplace"><span class="lbl" data-t="html.sceneReplace.ersetzen">Aktuelle Szene ersetzen</span></button>
-            <button class="btn ghost sh fr k10 melt press" id="sceneAdd"><span class="lbl" data-t="html.sceneAdd.als_ebenen">Als Ebenen hinzufügen</span></button>
-            <button class="btn ghost sh fr k10 melt press" id="sceneCancel"><span class="lbl" data-t="html.sceneCancel.abbrechen">Abbrechen</span></button>
-          </div>
-          <div class="note" data-t="html.sceneAsk.hinweis">Ersetzen: deine jetzige Szene landet vorher unter „Zuletzt verwendet“. Hinzufügen: die Ebenen kommen zu deinen dazu, Hintergrund und Bühne bleiben deine.</div>
-        </div>
         <div class="label" style="margin-top:18px" data-t="html.recent.zuletzt_verwendet">Zuletzt verwendet</div>
         <div class="recentScenes" id="recentScenes"></div>
         <details id="codeDet"><summary data-t="html.codeDet.code">Code für Framer und zum Teilen</summary>

@@ -2821,7 +2821,7 @@ function createEngine(host, initial, OPTS = {}) {
         if (!P.hudWire || P.hudWire === "off") return
         const fade = P.hudWireShow === "scan" ? (live ? scan.amt : 1) : 1; if (fade < 0.01) return
         group.updateMatrixWorld()
-        const hr = uniforms.uHullR.value, pad = 1.06, n = Math.max(1, Math.round(P.hudWireDiv || 4))
+        const hr = uniforms.uHullR.value, pad = 1 + Math.max(0, P.hudWireGap ?? 0.06), n = Math.max(1, Math.round(P.hudWireDiv || 4))
         const M = group.matrixWorld, C0 = shapeBox || { cx: 0, cy: 0, cz: 0 }, C = new THREE.Vector3(C0.cx, C0.cy, C0.cz).applyMatrix4(M).project(cam).z
         const SB = shapeBox || { cx: 0, cy: 0, cz: 0, ex: hr.x, ey: hr.y, ez: hr.z, r: Math.max(hr.x, hr.y, hr.z) }
         const pr = (x, y, z) => { vTmp.set(x + SB.cx, y + SB.cy, z + SB.cz).applyMatrix4(M).project(cam); return [(vTmp.x * 0.5 + 0.5) * w, (-vTmp.y * 0.5 + 0.5) * h, vTmp.z] }
@@ -3146,7 +3146,22 @@ function createEngine(host, initial, OPTS = {}) {
             project(i, pTmp); if (pTmp.z > 1) continue
             n++; if (pTmp.x < x0) x0 = pTmp.x; if (pTmp.x > x1) x1 = pTmp.x; if (pTmp.y < y0) y0 = pTmp.y; if (pTmp.y > y1) y1 = pTmp.y
         }
-        return n > 3 ? { x0, y0, x1, y1 } : null
+        if (n > 3) return { x0, y0, x1, y1 }
+        // 30.11. (Arne): Form ohne eigene Partikel (liegt ganz in einer anderen) → Rahmen aus Lage und Größe der Form selbst
+        const F = FORMS[fi]; if (!F) return null
+        if (!F._lb) {
+            if (F.type === "svg") { const pts = formLocalPoints(F, false), b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < pts.length; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], pts[i + k]); b[k + 3] = Math.max(b[k + 3], pts[i + k]) } F._lb = b }
+            else { const e = F.type === "cube" ? 0.82 : F.type === "torus" ? 1.14 : 1.05; F._lb = [-e, -e, -e, e, e, e] }
+        }
+        const L = F._lb, R = F.R, sx = F.s * F.kx, sy = F.s * F.ky, sz = F.s * F.kz
+        for (let c = 0; c < 8; c++) {
+            const lx = (c & 1 ? L[3] : L[0]) * sx, ly = (c & 2 ? L[4] : L[1]) * sy, lz = (c & 4 ? L[5] : L[2]) * sz
+            vTmp.set(R[0] * lx + R[3] * ly + R[6] * lz + F.px, R[1] * lx + R[4] * ly + R[7] * lz + F.py, R[2] * lx + R[5] * ly + R[8] * lz + F.pz).applyMatrix4(group.matrixWorld).project(camera)
+            if (vTmp.z > 1) continue
+            const X = (vTmp.x * 0.5 + 0.5) * W, Y = (-vTmp.y * 0.5 + 0.5) * H
+            if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y
+        }
+        return x1 > x0 ? { x0, y0, x1, y1, inner: true } : null
     }
 
     // 11a: Bildschirm-Rahmen des ganzen Objekts (Ruhelage, ohne Wind/Fell-Ausreißer) – für den Bodenschatten

@@ -1292,10 +1292,10 @@
  "ed.renderStillPreview.ebenen": " · {nl} Ebenen",
  "ed.renderStillPreview.bild_punkte": "Frame {v} · {W} × {H}{v2} · {v3} Punkte",
  "ed.renderStillPreview.haare": " · {v} Haare",
- "ed.renderStillPreview.editierbar_jedes_partikel_und": "Editierbar: jedes Partikel und jedes Haar einzeln. ",
+ "ed.renderStillPreview.editierbar_jedes_partikel_und": "<b>Editierbar:</b> Jedes Partikel und jedes Haar ist ein eigenes Objekt – in Illustrator einzeln anfassbar, verschiebbar, umfärbbar. Große Datei. ",
  "ed.renderStillPreview.formen_als_symbol_in": "Partikel als Instanzen: eine Vorlage, jedes Partikel verweist darauf – kleinere Datei, in Illustrator im Symbole-Panel für alle auf einmal tauschbar. ",
- "ed.renderStillPreview.geplaettet_je_farbe_und": "Reduziert: je Farbe und Deckkraft-Stufe ein zusammengesetzter Pfad – bleibt Vektor, Illustrator bleibt schnell. Winzige Partikel fallen weg. ",
- "ed.renderStillPreview.bild_png_mit_transparentem": "Bild: PNG mit transparentem Grund. ",
+ "ed.renderStillPreview.geplaettet_je_farbe_und": "<b>Reduziert:</b> Gleiche Farben sind zu einem Pfad verschmolzen. Ebenen und Farben änderst du noch, einzelne Partikel nicht mehr. Kleine Datei, Illustrator bleibt schnell; winzige Partikel fallen weg. ",
+ "ed.renderStillPreview.bild_png_mit_transparentem": "<b>Pixel:</b> ein fertiges Bild (PNG) mit transparentem Grund – nicht mehr als Vektor bearbeitbar. ",
  "ed.renderStillPreview.glow_liegt_als_eingebettetes": "Glow liegt als eingebettetes Bild auf einer eigenen Ebene. ",
  "ed.renderStillPreview.jede_ebene_ist_eine": "Jede Ebene ist eine eigene Gruppe mit ihrer Füllmethode. ",
  "ed.renderStillPreview.addieren_kennt_illustrator_nicht": "„Addieren“ kennt Illustrator nicht – dort wird es „Negativ multiplizieren“. ",
@@ -1489,5 +1489,13 @@
  "ed.dichteL.gedeckelt": " Die Szene liegt über {v} Partikeln – alle Ebenen werden gemeinsam etwas gekürzt.",
  "ui.dichte_alle": "DICHTE ALLER EBENEN",
  "ui.gemischt": "gemischt",
- "ed.dichte.alle_text": "Setzt alle Ebenen auf dieselbe Dichte ({v} Partikel gesamt). Einzeln stellst du sie unter Darstellung → Dichte ein."
+ "ed.dichte.alle_text": "Setzt alle Ebenen auf dieselbe Dichte ({v} Partikel gesamt). Einzeln stellst du sie unter Darstellung → Dichte ein.",
+ "ed.formBox.innen": " · liegt innen",
+ "ed.dichte.gemischt": "<b>Gerade gemischt:</b> {v}. ",
+ "ed.still.instanzen_tipp": "Tipp: Mit einer Partikelform (z. B. Quadrat oder Kreuz, unter Darstellung) lassen sich die Partikel hier auch als Instanzen exportieren. ",
+ "html.sceneDlg.titel": "Szene öffnen",
+ "html.sceneOpenBtn.title": "Szene öffnen (.phasik)",
+ "html.sceneOpenBtn.aria": "Szene öffnen",
+ "ui.szene_als_ebenen": "Szene …",
+ "ed.addScene.title": "Gespeicherte Szene öffnen – ersetzen oder als Ebenen dazunehmen"
 }
