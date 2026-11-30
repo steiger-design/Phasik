@@ -1497,5 +1497,20 @@
  "html.sceneOpenBtn.title": "Open scene (.phasik)",
  "html.sceneOpenBtn.aria": "Open scene",
  "ui.szene_als_ebenen": "Scene …",
- "ed.addScene.title": "Open a saved scene – replace or add as layers"
+ "ed.addScene.title": "Open a saved scene – replace or add as layers",
+ "ed.framer.kopf": "// Phasik – particle component for Framer (Phasik_03 · scene “{name}” from {app}, {date})",
+ "ed.still.editierbar_kl": "editable",
+ "ed.still.braucht_webgl2": "Still export needs WebGL2 with float buffers – not available in this browser.",
+ "ed.still.shader": "The graphics card can't render the still (shader error).",
+ "ed.schatten.weich": "soft",
+ "ed.vortex.gekippt": "tilted",
+ "ed.axis.entlang": "along {a}",
+ "ed.gl.beidseitig": "both sides",
+ "ed.gl.innen": "inward ",
+ "ed.png.gesichert": "<b>PNG</b> saved ({w} × {h})",
+ "ed.fmt.hoch": "portrait",
+ "ed.fmt.quer": "landscape",
+ "ed.file.szene": "Scene",
+ "ed.deleteLayer.neu_anfangen": "Layer deleted – start fresh: basic shape, text or SVG",
+ "ed.grad.bleibt_stehen": "stays put"
 }

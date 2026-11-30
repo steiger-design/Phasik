@@ -1497,5 +1497,20 @@
  "html.sceneOpenBtn.title": "Szene öffnen (.phasik)",
  "html.sceneOpenBtn.aria": "Szene öffnen",
  "ui.szene_als_ebenen": "Szene …",
- "ed.addScene.title": "Gespeicherte Szene öffnen – ersetzen oder als Ebenen dazunehmen"
+ "ed.addScene.title": "Gespeicherte Szene öffnen – ersetzen oder als Ebenen dazunehmen",
+ "ed.framer.kopf": "// Phasik – Partikel-Komponente für Framer (Phasik_03 · Szene „{name}“ aus {app}, {date})",
+ "ed.still.editierbar_kl": "editierbar",
+ "ed.still.braucht_webgl2": "Der Standbild-Export braucht WebGL2 mit Float-Puffern – in diesem Browser nicht verfügbar.",
+ "ed.still.shader": "Die Grafikkarte kann das Standbild nicht rechnen (Shader-Fehler).",
+ "ed.schatten.weich": "weich",
+ "ed.vortex.gekippt": "gekippt",
+ "ed.axis.entlang": "entlang {a}",
+ "ed.gl.beidseitig": "beidseitig",
+ "ed.gl.innen": "innen ",
+ "ed.png.gesichert": "<b>PNG</b> gesichert ({w} × {h})",
+ "ed.fmt.hoch": "hoch",
+ "ed.fmt.quer": "quer",
+ "ed.file.szene": "Szene",
+ "ed.deleteLayer.neu_anfangen": "Ebene gelöscht – neu anfangen: Grundform, Text oder SVG",
+ "ed.grad.bleibt_stehen": "bleibt stehen"
 }

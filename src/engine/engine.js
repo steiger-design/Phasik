@@ -757,7 +757,8 @@ const QUAD_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(pos
 function createEngine(host, initial, OPTS = {}) {
     let P = { ...initial }
     const isSmall = Math.min(window.innerWidth, window.innerHeight) < 700 || window.matchMedia("(pointer: coarse)").matches
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // 28p: „Bewegung reduzieren“ gilt im Export (Besucher). Der Editor zeigt das Werk, wie es ist (OPTS.fullMotion) – sonst stünde dort alles still
+    const reduceMotion = !OPTS.fullMotion && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     // Partikelbudget: Desktop 24.000 / Handy 12.000 – bei mehreren Ebenen teilt der Editor es auf (OPTS.count)
     // 24c: Dichte wählbar (Normal · Fein · Sehr fein) – OPTS.budget = Gesamtbudget aller Ebenen
     const N = Math.max(2000, Math.round((OPTS.budget || (isSmall ? 12000 : 24000)) * Math.min(1, OPTS.share || 1)))
