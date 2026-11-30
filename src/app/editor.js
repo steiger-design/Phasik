@@ -3782,7 +3782,7 @@ function renderFormRows() {
     const op = i === 0 ? "" : OPS[S.forms[i - 1].op][0], on = tool === "arrange" && i === selForm
     const hid = formHidden(i)
     h += `<div class="frow sh${on ? " on" : ""}${hid ? " hid" : ""}" data-i="${i}" role="button" tabindex="0" title="${i === 0 ? tx("ui.basis") : OPS[S.forms[i - 1].op][1]}"><span class="op">${op || "●"}</span><span class="fn">${escX(formLabel(i))}</span><span class="ft">${i === 0 ? tx("ui.basis") : OPS[S.forms[i - 1].op][1]}</span>` +
-      (one ? "" : `<span class="fx"><button class="feye" aria-label="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}" title="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="${tx("ui.form_entfernen")}" title="${tx("ui.form_entfernen")}"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>`) + `</div>`
+      `<span class="fx">${formCount() < 6 ? `<button class="fdup" aria-label="${tx("ui.form_duplizieren")}" title="${tx("ui.form_duplizieren")} (⌘D)">${DUP_IC}</button>` : ""}` + (one ? "</span>" : `<button class="feye" aria-label="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}" title="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="${tx("ui.form_entfernen")}" title="${tx("ui.form_entfernen")}"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>`) + `</div>`
   }
   if (formCount() < 6) h += `<button class="frow add" id="addForm"><span class="op">+</span><span class="fn">${tx("ui.form_hinzufuegen")}</span></button><div class="fmenu" id="formMenu">${[["sphere", tx("ui.kugel")], ["cube", tx("ui.wuerfel2")], ["torus", tx("ui.torus2")], ["flat", tx("ui.flache_form")], ["text", tx("ui.text")], ["svg", tx("ed.addForm.svg_laden")]].map(([k, n]) => `<button class="sh" data-k="${k}" title="${n}" aria-label="${n}">${SHAPE_ICONS[k]}</button>`).join("")}</div>`
   box.innerHTML = h // Liste immer sichtbar, auch bei nur einer Form (Arne 29.11.)
@@ -3791,6 +3791,7 @@ function renderFormRows() {
     b.addEventListener("click", (e) => {
       if (e.target.closest(".feye")) { e.stopPropagation(); return toggleFormVis(i) }
       if (e.target.closest(".fdel")) { e.stopPropagation(); return removeForm(i) }
+      if (e.target.closest(".fdup")) { e.stopPropagation(); return dupForm(i) }
       tick(6); selForm = i; if (tool !== "arrange") setTool("arrange"); else { autoPanel("anord", true); renderFormRows() }
     })
   })
@@ -3815,6 +3816,16 @@ function removeForm(i) {
   })
   selForm = 0; refreshCustomShape(); renderFormRows(); renderPanel(); renderMixer(); syncUI()
   toast(tx("ed.removeForm.entfernt", { name: escX(name) }) + (i === 0 ? tx("ed.removeForm.naechste_form_ist_jetzt") : ""), () => undo(-1))
+}
+// Form duplizieren (Arne 29.11.): Kopie liegt genau auf dem Original und ist gleich ausgewählt – ziehen oder per Zahl verschieben
+const DUP_IC = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="3.5" width="7" height="7"/><path d="M3.5 3.5V1.5h7v7h-2"/></svg>'
+function dupForm(i) {
+  if (formCount() >= 6) return toast(tx("ed.dupForm.maximal"))
+  if (S.layers[S.layer] && S.layers[S.layer].locked) return toast(tx("ui.ebene_ist_gesperrt"))
+  const name = formLabel(i)
+  edit((p) => { const f = i === 0 ? { source: clone(p.source), op: "union", t: clone(p.form.t) } : clone(p.forms[i - 1]); f.hidden = false; p.forms.splice(i, 0, f) })
+  selForm = i + 1; refreshCustomShape(); if (tool !== "arrange") setTool("arrange"); else { renderPanel(); renderFormRows() }
+  renderMixer(); syncUI(); toast(tx("ed.dupForm.dupliziert", { name: escX(name) }), () => undo(-1))
 }
 // Neue Formen landen mittig auf der Grundform (Arne 29.11.: vorher schräg versetzt, musste immer nachgerückt werden)
 const baseXYZ = (p) => ({ x: p.form.t.x ?? 0, y: p.form.t.y ?? 0, z: p.form.t.z ?? 0 })
@@ -4208,7 +4219,7 @@ function syncCard() {
   $("#cLock").innerHTML = L.locked ? LOCK_ON : LOCK_OFF; $("#cLock").classList.toggle("on", L.locked); $("#cLock").title = $("#cLock").ariaLabel = L.locked ? tx("ui.entsperren") : tx("ui.sperren")
   c.classList.toggle("locked", L.locked)
   $("#cDel").style.display = S.layers.length < 2 ? "none" : ""
-  $("#cDup").disabled = S.layers.length >= MAX_LAYERS; $("#cDup").title = S.layers.length >= MAX_LAYERS ? tx("ed.syncCard.hoechstens_ebenen", { MAXLAYERS: MAX_LAYERS }) : tx("ui.duplizieren")
+  $("#cDup").disabled = S.layers.length >= MAX_LAYERS; $("#cDup").title = S.layers.length >= MAX_LAYERS ? tx("ed.syncCard.hoechstens_ebenen", { MAXLAYERS: MAX_LAYERS }) : tx("ui.ebene_duplizieren")
   const ln = $("#layerName"); if (ln.contentEditable !== "true") ln.textContent = layerLabel(S.layer)
   applyLock()
 }
@@ -5204,6 +5215,8 @@ function mixHex(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return "#" + A.
 const keepIdx = (i, d) => d >= 0.999 || ((Math.imul(i + 1, 2654435761) >>> 0) % 10000) / 10000 < d
 let still = null // { sc, parts, trails }
 // Standbild über alle sichtbaren Ebenen: je Ebene Partikel/Schlieren/Fell aus ihrer Engine, gleiche Kamera, gleiches Bild
+// Standbild-Chips HUD/Glitch nur anbieten, wenn im Bild wirklich etwas davon ist (Arne 29.11.)
+const stillHas = (k) => LE.some((x, i) => S.layers[i] && S.layers[i].visible && !S.layers[i].empty && x.eng.stillHas && x.eng.stillHas()[k])
 function computeStill() {
   const layers = []
   LE.forEach((x, i) => {
@@ -5627,7 +5640,6 @@ function renderStillPreview() {
   const nl = still.layers.length
   $("#stillInfo").textContent = tx("ed.renderStillPreview.bild_punkte", { v: String(still.sc.frame).padStart(4, "0"), W: still.sc.W, H: still.sc.H, v2: nl > 1 ? tx("ed.renderStillPreview.ebenen", { nl: nl }) : "", v3: n.toLocaleString(LOC) }) + (kb ? ` · ≈ ${kb}` : "")
   $("#stillSave .lbl").textContent = svgOut ? tx("html.stillSave.svg_sichern") : tx("ed.stillSave.png_speichern", { v: still.sc.W * STILL.scale })
-  $("#stillCopy").style.display = svgOut ? "" : "none"
   const nh = still.layers.reduce((a, Ls) => a + Ls.hairs.filter((hh) => keepIdx(hh.i, STILL.density)).length, 0)
   if (nh) $("#stillInfo").textContent += tx("ed.renderStillPreview.haare", { v: nh.toLocaleString(LOC) })
   const notes = {
@@ -5649,7 +5661,7 @@ function buildStillCtl() {
   const lp = S.layers.map((_, i) => layerPreset(i)).filter((p, i) => S.layers[i].visible && !S.layers[i].empty)
   // „Im Bild“: alles auf einen Blick – was nicht in der Szene ist, steht ausgegraut da (statt zu verschwinden)
   {
-    const items = [["bg", tx("ui.hintergrund"), S.background.enabled], ["shadow", tx("ui.schatten"), (S.floor || DEFAULT.floor).shadow > 0.001], ["face", tx("ui.flaeche2"), lp.some((p) => p.form.face && p.form.face.on)], ["light", tx("ui.licht2"), lp.some((p) => p.light && p.light.enabled)], ["glow", tx("ui.glow2"), lp.some((p) => p.glow.enabled)], ["fur", tx("ui.fell2"), lp.some((p) => p.fur.enabled)], ["hud", "HUD", true], ["glitch", tx("ui.glitch2"), true], ["trails", tx("ui.schlieren"), true]]
+    const items = [["bg", tx("ui.hintergrund"), S.background.enabled], ["shadow", tx("ui.schatten"), (S.floor || DEFAULT.floor).shadow > 0.001], ["face", tx("ui.flaeche2"), lp.some((p) => p.form.face && p.form.face.on)], ["light", tx("ui.licht2"), lp.some((p) => p.light && p.light.enabled)], ["glow", tx("ui.glow2"), lp.some((p) => p.glow.enabled)], ["fur", tx("ui.fell2"), lp.some((p) => p.fur.enabled)], ["hud", "HUD", stillHas("hud")], ["glitch", tx("ui.glitch2"), stillHas("glitch") || !!(still && still.cgl)], ["trails", tx("ui.schlieren"), true]]
     const el = document.createElement("div"); el.innerHTML = `<div class="label">${tx("ui.im_bild")}</div><div class="ichips"></div>`
     const box2 = $(".ichips", el)
     const sync = () => $$("button", box2).forEach((b) => b.classList.toggle("on", !b.disabled && !!STILL[b.dataset.k]))
@@ -5855,7 +5867,6 @@ press($("#stillSave"), () => {
     cv.toBlob((b) => { if (!b) return toast(tx("ed.x.png_zu_gross_fuer")); download(stillName("png"), b); toast(`<b>PNG</b> gesichert (${cv.width} × ${cv.height})`) }, "image/png")
   }
 })
-press($("#stillCopy"), async () => { if (!still) return; const ok = await copyText(stillSVG()); toast(ok ? tx("ed.x.svg_code_kopiert_in") : tx("ed.x.kopieren_blockiert_svg_sichern")) })
 
 // =====================================================================
 // TASTATUR
@@ -5870,6 +5881,7 @@ addEventListener("keydown", (e) => {
     if (!e.shiftKey && engine && engine.paused && engine.stampCount) { engine.popStamp(); syncTransport(); toast(tx("ui.letzten_effekt_entfernt")); return }
     undo(e.shiftKey ? 1 : -1); return
   }
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "d") { e.preventDefault(); if (!isVisitor() && !isEmptyL(S.layer)) dupForm(tool === "arrange" ? Math.min(selForm, formCount() - 1) : 0); return } // Form duplizieren
   if (e.metaKey || e.ctrlKey || e.altKey) return
   if ((e.key === "Delete" || e.key === "Backspace") && engine && engine.paused && !overStack && engine.deleteSelected()) { e.preventDefault(); return }
   const vis = isVisitor()
