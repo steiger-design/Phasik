@@ -517,7 +517,7 @@ const ENGINE_OPTS = {
   onResize: fitCam,
   onLayout: () => layout(),
   onBuilt: () => drawMini(),
-  onError: (e) => toast(e && /Formen ergeben/.test(e.message) ? e.message : tx("ed.x.svg_konnte_nicht_gelesen")),
+  onError: (e) => toast(e && /Formen ergeben/.test(e.message) ? tx("ed.x.formen_ergeben_nichts") : tx("ed.x.svg_konnte_nicht_gelesen")),
   onPause: (b) => syncTransport(),
   onArrange: (kind, fi, v) => arrangeEvent(kind, fi, v),
   onPaint: (kind) => {
@@ -743,7 +743,7 @@ function addLayer(mode) {
   if (dup) {
     d = clone(src.data || layerData(S)); const t = d.form.t
     t.x = +Math.min(2.5, (t.x || 0) + 0.35).toFixed(3); t.y = +Math.min(2.5, (t.y || 0) + 0.2).toFixed(3)
-  } else { d = layerData(normalize({})); d.wind.enabled = false } // 24e: neue Ebene startet ohne Wind
+  } else { d = layerData(normalize({})); d.wind.enabled = false; d.fx = { ...(d.fx || {}), wire: false } } // 24e: neue Ebene startet ohne Wind · ohne Drahtgitter
   const at = S.layer + 1
   S.layers.splice(at, 0, { id: "L" + Date.now().toString(36), name: dup && src.name ? src.name.slice(0, 34) + tx("ed.addLayer.kopie") : "", visible: true, locked: false,
     opacity: dup ? src.opacity : 1, motion: dup ? src.motion : 1, blend: dup ? src.blend : "normal", color: freeColor(S.layers), empty: !dup, data: d })
@@ -1416,6 +1416,8 @@ document.addEventListener("selectionchange", () => { const sel = getSelection(),
 // =====================================================================
 const hist = { stack: [], i: -1, t: 0 }
 function commitHistory() {
+  // Regler/Zahleneingabe an Formen enden hier: schnelle Vorschau aus, fein neu bauen, Formliste wieder frei
+  if (formsDragging) { formsDragging = false; apply(); renderFormRows() }
   const snap = JSON.stringify(S)
   if (hist.stack[hist.i] === snap) return
   hist.stack = hist.stack.slice(0, hist.i + 1); hist.stack.push(snap)
@@ -1868,7 +1870,7 @@ function importAse(file) {
     let n = 0; cols.forEach((c) => { if (!seen.has(c.hex) && pal.length < 48) { pal.push(c); seen.add(c.hex); n++ } })
     UIST.palette = pal; saveUI(); renderPal()
     toast(tx("ed.importAse.farben_aus_in_deiner", { n: n, name: escX(file.name), v: n < cols.length ? tx("ed.importAse.schon_da_oder_voll", { v: cols.length - n }) : "" }))
-  }).catch((e) => toast(tx("ed.importAse.ase_konnte_nicht_gelesen") + escX(e.message || String(e))))
+  }).catch((e) => toast(tx("ed.importAse.ase_konnte_nicht_gelesen") + escX(/keine ASE/.test(e.message || "") ? tx("ed.importAse.keine_ase") : e.message || String(e))))
 }
 let palPick = null
 function renderPal() {
@@ -2949,7 +2951,7 @@ const MODULES = {
         slider({ label: tx("ui.groesse"), path: tp + ".s", min: 0.2, max: 2.5, step: 0.02 }),
       )
       // Lage-Werte vergleichen sich mit der Standard-Lage (auch bei weiteren Formen), Zurücksetzen ebenso
-      const T = () => getT(S, i), tChg = (ks) => () => ks.some((k) => (T()[k] ?? DEFAULT.form.t[k]) !== DEFAULT.form.t[k]), tReset = (ks) => () => edit((p) => { const t = getT(p, i); ks.forEach((k) => (t[k] = DEFAULT.form.t[k])) })
+      const T = () => (i < formCount() ? getT(S, i) : DEFAULT.form.t), tChg = (ks) => () => ks.some((k) => (T()[k] ?? DEFAULT.form.t[k]) !== DEFAULT.form.t[k]), tReset = (ks) => () => edit((p) => { const t = getT(p, i); ks.forEach((k) => (t[k] = DEFAULT.form.t[k])) })
       out.push(
         fold("strecken", tx("ui.strecken"), [], () => `${pc(T().sx ?? 1)} · ${pc(T().sy ?? 1)} · ${pc(T().sz ?? 1)}`, [
           slider({ label: tx("ui.breite_x"), path: tp + ".sx", min: 0.1, max: 4, step: 0.05, unit: "%", fmt: (v) => Math.round(v * 100) }),
@@ -3030,7 +3032,7 @@ const MODULES = {
       const pickChan = (v) => { B.chan = v; if (v.startsWith("fur") || v === "comb") B.furLast = v; B.mode = PCH_MODES[v][0][0]; syncBrush(); saveUI(); renderPanel() }
       const furOff = isFur && !S.fur.enabled
       const pw = painted ? paintWhat(S.layer) : "" // 26a2
-      const head = pw ? [note(tx("ed.x.auf_dieser_ebene_gemalt", { pw: pw, v: S.fx && S.fx.paint === false ? " (gerade ausgeblendet)" : "" })), button(tx("ui.alles_gemalte_loeschen"), () => { savePaint(""); setP("paint.inv.dens", false); renderPanel(); renderStack(); toast(tx("ui.alles_gemalte_geloescht"), () => undo(-1)) })] : []
+      const head = pw ? [note(tx("ed.x.auf_dieser_ebene_gemalt", { pw: pw, v: S.fx && S.fx.paint === false ? tx("ed.x.gerade_ausgeblendet") : "" })), button(tx("ui.alles_gemalte_loeschen"), () => { savePaint(""); setP("paint.inv.dens", false); renderPanel(); renderStack(); toast(tx("ui.alles_gemalte_geloescht"), () => undo(-1)) })] : []
       return [...head,
         segCtl(tx("ui.kanal"), null, [["dens", ICN.paint.dens, tx("ed.x.dichte_ausduennen_und_zurueckholen")], ["size", ICN.paint.size, tx("ed.x.groesse_partikel_groesser_oder")], ["color", ICN.paint.color, tx("ed.x.farbe_auf_die_form")], ["relief", ICN.paint.relief, tx("ed.x.relief_form_aufblasen_eindruecken")], ["fur", ICN.paint.fur, tx("ed.x.fell_laenge_dicke_und")]], true,
           { get: () => (isFur ? "fur" : ch), pick: (v) => pickChan(v === "fur" ? B.furLast || "furLen" : v) }),
@@ -3111,6 +3113,8 @@ const MOD_ON = {
   glitch: { get: () => touchHas("glitch"), set: (v) => setTouch("glitch", v) },
   scan: { get: () => touchHas("scan"), set: (v) => setTouch("scan", v) },
 }
+// Berührung: Punkt nur, wenn wirklich etwas beim Antippen passiert (Arne 29.11.: Punkt war „abweichend vom Standard“, auch wenn alles aus war)
+const DOT_ON = { touch: () => { const I = S.interaction; return (I.touch && I.touch !== "none") || !!(I.ember && I.ember.on) || !!(I.bolt && I.bolt.on) || !!(I.storm && I.storm.on) } }
 // 11a: Effekt aus → ganzer Panel-Inhalt gedimmt (Schalter, Segmente, Regler), damit nichts „an“ aussieht
 function syncModOff() { const P = $("#panel"), d = mod && MOD_ON[mod]; if (P) P.classList.toggle("modoff", !!d && !d.get()) }
 function syncDockOn() { $$(".tile", dock).forEach((t) => { const d = MOD_ON[t.dataset.m]; t.classList.toggle("off", !!d && !d.get()); t.classList.toggle("act", !!d && d.get()) }); syncModOff(); document.body.classList.toggle("windoff", !S.wind.enabled) }
@@ -3309,10 +3313,24 @@ ORDER.forEach((k) => {
   press(b, () => { if (lpDone) { lpDone = false; return } const M = MODULES[k]; if (M.action) return M.action(); if (mod === k && innerWidth < 900 && sheetPeek) { setPeek(false); return } if (mod === k && innerWidth < 900) { mod = null } else mod = k; renderPanel(true) })
   dock.appendChild(b)
 })
+// Drahtgitter: EIN Schalter je Ebene (Arne 29.11.: Karte und Panel liefen auseinander). Aussehen (Form, Teilung, Farbe …) gilt für alle Ebenen
+const wireOnL = (i) => S.hud.wire.shape !== "off" && fxGet(i, "fx.wire")
+function setWireL(i, v) {
+  if (S.layers[i] && S.layers[i].locked) return toast(tx("ui.ebene_ist_gesperrt"))
+  const others = S.layers.map((_, j) => j).filter((j) => j !== i)
+  edit((p) => {
+    const w = p.hud.wire, wasOff = w.shape === "off"
+    const fxOf = (j) => { if (j === p.layer) { p.fx = p.fx || {}; return p.fx } const L = p.layers[j]; L.data = L.data || {}; L.data.fx = L.data.fx || {}; return L.data.fx }
+    fxOf(i).wire = v
+    if (v && wasOff) { w.shape = w.last || "sphere"; others.forEach((j) => (fxOf(j).wire = false)) } // Einschalten wirkt nur auf diese Ebene
+  })
+  others.forEach((j) => { const x = LE[j]; if (x) x.eng.update(flatFor(j)) })
+  syncDockOn(); renderStack(); renderMixer(); if (mod) renderPanel(); syncUI()
+}
 function wireFold() { // 27b: Drahtgitter gehört zur Darstellung – eigener Schalter, „nur beim Scan“ als Option
-  const on = S.hud.wire.shape !== "off"
-  return fold("wire", tx("ui.drahtgitter"), ["hud.wire"], () => (!on ? tx("ui.aus") : `${S.hud.wire.shape === "box" ? tx("ui.wuerfel2") : tx("ui.kugel")} · ${S.hud.wire.show === "scan" ? tx("ui.nur_beim_scan") + (touchHas("scan") ? "" : tx("ed.wire.scan_aus")) : "immer"}`), [
-    toggleFn(tx("ui.drahtgitter2"), () => S.hud.wire.shape !== "off", (v) => edit((p) => { const w = p.hud.wire; if (v) w.shape = w.last || "sphere"; else { if (w.shape !== "off") w.last = w.shape; w.shape = "off" } })),
+  const on = wireOnL(S.layer)
+  return fold("wire", tx("ui.drahtgitter"), ["hud.wire"], () => (!on ? tx("ui.aus") : `${S.hud.wire.shape === "box" ? tx("ui.wuerfel2") : tx("ui.kugel")} · ${S.hud.wire.show === "scan" ? tx("ui.nur_beim_scan") + (touchHas("scan") ? "" : tx("ed.wire.scan_aus")) : tx("ui.immer")}`), [
+    toggleFn(tx("ui.drahtgitter2"), () => wireOnL(S.layer), (v) => setWireL(S.layer, v)),
     ...(on ? [
       segCtl(tx("ui.form2"), null, [["sphere", WIRE_IC.sphere, tx("ui.kugelgitter")], ["box", WIRE_IC.box, tx("ui.wuerfelrahmen")]], true, { get: () => S.hud.wire.shape, pick: (v) => { setP("hud.wire.shape", v); renderPanel() } }),
       toggleFn(tx("ui.nur_beim_scan2"), () => S.hud.wire.show === "scan", (v) => setP("hud.wire.show", v ? "scan" : "always")),
@@ -3538,7 +3556,7 @@ function syncUI() {
   ctrls.forEach((c) => c._sync && c._sync())
   if (document.body.classList.contains("paused")) try { syncStampOff() } catch (e) {} // 26a
   { const o = $("#cFx"); if (o) { const n = fxRow(S.layer); n.id = "cFx"; o.replaceWith(n) } } // 18a: Effekt-Schalter auf der Karte aktuell halten
-  $$(".tile", dock).forEach((t) => { const M = MODULES[t.dataset.m]; t.classList.toggle("changed", !MOD_ON[t.dataset.m] && !!(M.keys && changed(M.keys))) }) // 27a2: bei Effekten zeigt der Punkt „an“
+  $$(".tile", dock).forEach((t) => { const M = MODULES[t.dataset.m]; t.classList.toggle("changed", !MOD_ON[t.dataset.m] && (DOT_ON[t.dataset.m] ? DOT_ON[t.dataset.m]() : !!(M.keys && changed(M.keys)))) }) // 27a2: bei Effekten zeigt der Punkt „an“
   // Ebene / Dock-Label
   const s = S.source
   const name = srcName(s)
@@ -3548,7 +3566,7 @@ function syncUI() {
   $("#emptyHintT").textContent = S.layers.length > 1 ? tx("ed.syncUI.ebene_ist_leer", { v: S.layer + 1 }) : tx("ui.leere_ebene")
   if ($("#layerName").contentEditable !== "true") $("#layerName").textContent = S.layers[S.layer].name ? S.layers[S.layer].name.toUpperCase() : emp ? tx("ui.leer") : name
   let meta = s.type === "text" ? tx("ui.text") : tx("ui.grundform")
-  if (s.type === "svg") meta = s.builtin ? tx("ed.src.svg_eingebaut") : s.inline ? `SVG · ${fmtKB(s.inline.length)} · eingebettet` : tx("ed.syncUI.svg_verknuepft", { v: fmtKB(s.link ? s.link.size : 0) })
+  if (s.type === "svg") meta = s.builtin ? tx("ed.src.svg_eingebaut") : s.inline ? tx("ed.syncUI.svg_eingebettet", { v: fmtKB(s.inline.length) }) : tx("ed.syncUI.svg_verknuepft", { v: fmtKB(s.link ? s.link.size : 0) })
   if (missingLink) meta = tx("ui.verknuepfung_fehlt")
   if (emp) meta = tx("ui.noch_kein_objekt")
   $("#layerMeta").textContent = meta
@@ -3564,7 +3582,7 @@ function syncUI() {
   const bp = $("#bgPrev"); bp.style.background = bgCss(S.background); bp.classList.toggle("off", !S.background.enabled)
   $("#bgEye").innerHTML = S.background.enabled ? EYE_ON : EYE_OFF; $("#bgCard").classList.toggle("on", mod === "hgrund")
   const cz = Math.round(S.camera.zoom * 100), moved = S.camera.x || S.camera.y
-  $("#cropBtn").textContent = narrow ? `${cz} %${moved ? " ·⇄" : ""}` : tx("ed.syncUI.ausschnitt", { cz: cz, v: moved ? " · versetzt" : "" })
+  $("#cropBtn").textContent = narrow ? `${cz} %${moved ? " ·⇄" : ""}` : tx("ed.syncUI.ausschnitt", { cz: cz, v: moved ? tx("ed.syncUI.versetzt") : "" })
   $("#cropBtn").classList.toggle("dimmed", cz === 100 && !moved)
   $("#bgSw").classList.toggle("on", S.background.enabled)
   $$("#bgSwatches .swatch[data-v]").forEach((b) => b.classList.toggle("on", S.background.enabled && b.dataset.v === S.background.color))
@@ -3761,8 +3779,8 @@ function renderFormRows() {
     h += `<div class="frow sh${on ? " on" : ""}${hid ? " hid" : ""}" data-i="${i}" role="button" tabindex="0" title="${i === 0 ? tx("ui.basis") : OPS[S.forms[i - 1].op][1]}"><span class="op">${op || "●"}</span><span class="fn">${escX(formLabel(i))}</span><span class="ft">${i === 0 ? tx("ui.basis") : OPS[S.forms[i - 1].op][1]}</span>` +
       (one ? "" : `<span class="fx"><button class="feye" aria-label="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}" title="${hid ? tx("ui.einblenden") : tx("ui.ausblenden")}">${(hid ? EYE_OFF : EYE_ON).replace(/width="16" height="16"/, 'width="13" height="13"')}</button><button class="fdel" aria-label="${tx("ui.form_entfernen")}" title="${tx("ui.form_entfernen")}"><svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></span>`) + `</div>`
   }
-  if (formCount() < 6) h += `<button class="frow add" id="addForm"><span class="op">+</span><span class="fn">${tx("ui.form_hinzufuegen")}</span></button><div class="fmenu" id="formMenu">${[["sphere", tx("ui.kugel")], ["cube", tx("ui.wuerfel2")], ["torus", tx("ui.torus2")], ["flat", tx("ui.flache_form")], ["text", tx("ui.text")], ["svg", "SVG laden …"]].map(([k, n]) => `<button class="sh" data-k="${k}" title="${n}" aria-label="${n}">${SHAPE_ICONS[k]}</button>`).join("")}</div>`
-  box.innerHTML = one && tool !== "arrange" ? h.replace(/<div class="frow sh[^"]*" data-i="0"[\s\S]*?<\/div>/, "") : h
+  if (formCount() < 6) h += `<button class="frow add" id="addForm"><span class="op">+</span><span class="fn">${tx("ui.form_hinzufuegen")}</span></button><div class="fmenu" id="formMenu">${[["sphere", tx("ui.kugel")], ["cube", tx("ui.wuerfel2")], ["torus", tx("ui.torus2")], ["flat", tx("ui.flache_form")], ["text", tx("ui.text")], ["svg", tx("ed.addForm.svg_laden")]].map(([k, n]) => `<button class="sh" data-k="${k}" title="${n}" aria-label="${n}">${SHAPE_ICONS[k]}</button>`).join("")}</div>`
+  box.innerHTML = h // Liste immer sichtbar, auch bei nur einer Form (Arne 29.11.)
   $$(".frow[data-i]", box).forEach((b) => {
     const i = +b.dataset.i
     b.addEventListener("click", (e) => {
@@ -3791,12 +3809,14 @@ function removeForm(i) {
     if (p.form.hidden && p.forms.every((f) => f.hidden)) p.form.hidden = false // eine Form bleibt immer sichtbar
   })
   selForm = 0; refreshCustomShape(); renderFormRows(); renderPanel(); renderMixer(); syncUI()
-  toast(`<b>${escX(name)}</b> entfernt` + (i === 0 ? tx("ed.removeForm.naechste_form_ist_jetzt") : ""), () => undo(-1))
+  toast(tx("ed.removeForm.entfernt", { name: escX(name) }) + (i === 0 ? tx("ed.removeForm.naechste_form_ist_jetzt") : ""), () => undo(-1))
 }
+// Neue Formen landen mittig auf der Grundform (Arne 29.11.: vorher schräg versetzt, musste immer nachgerückt werden)
+const baseXYZ = (p) => ({ x: p.form.t.x ?? 0, y: p.form.t.y ?? 0, z: p.form.t.z ?? 0 })
 function addForm(k) {
   if (k === "svg") { pendingFormSvg = Date.now(); $("#fileIn").click(); return }
   const n = S.forms.length, txt = k === "text", flat = k === "flat"
-  edit((p) => p.forms.push({ source: txt ? clone(lastText || TEXT_DEF) : flat ? clone(lastFlat || FLAT_DEF) : { type: "primitive", shape: k }, op: "union", t: { ...clone(DEFAULT.form.t), x: 0.9 - n * 0.3, y: 0.35 - n * 0.25, s: 0.6 } }))
+  edit((p) => p.forms.push({ source: txt ? clone(lastText || TEXT_DEF) : flat ? clone(lastFlat || FLAT_DEF) : { type: "primitive", shape: k }, op: "union", t: { ...clone(DEFAULT.form.t), ...baseXYZ(p), s: 0.6 } }))
   selForm = n + 1; setTool("arrange"); toast(tx("ed.addForm.hinzugefuegt_ziehen_zum_verschieben", { v: txt ? tx("ui.text") : flat ? tx("ui.flache_form") : NAMES[k] }))
 }
 let pendingFormSvg = false
@@ -4108,7 +4128,7 @@ function renderStack(anim) {
     `<button class="bchip sh${L.blend !== "normal" ? " set" : ""}" id="cBlend" title="${tx("ed.html.mischmodus_wie_diese_ebene")}">${ICN.lblend[L.blend] || ""}${BLEND_NAMES[L.blend]}</button>` +
     (L.hull && hullName(L) ? hullChip(L, "cHull") : "") +
     (linkMates(S.layer).length ? `<button class="bchip sh set lkc" id="cLink" title="${tx("ed.html.verknuepft_verschieben_drehen_und")}">${LINK_IC}${linkMates(S.layer).length + 1}</button>` : "") +
-    (L.visible ? "" : "<span>ausgeblendet</span>") : ""
+    (L.visible ? "" : `<span>${tx("ui.ausgeblendet")}</span>`) : ""
   if ($("#cHull")) $("#cHull").addEventListener("click", (e) => { e.stopPropagation(); openHull(S.layer) })
   if ($("#cLink")) $("#cLink").addEventListener("click", (e) => { e.stopPropagation(); toggleMixer(true) })
   if (n > 1) { $("#cBlend").addEventListener("click", (e) => { e.stopPropagation(); openBlend(e.currentTarget, S.layer) }); $("#cCol").addEventListener("click", (e) => { e.stopPropagation(); openCol(e.currentTarget, S.layer) }) }
@@ -4124,7 +4144,7 @@ const FX = [
   ["glow", "glow.enabled", tx("ui.glow2")], ["fur", "fur.enabled", tx("ui.fell2")], ["wind", "wind.enabled", tx("ui.wind2")],
   ["deform", "fx.deform", tx("ui.verformer"), (d) => (d.deform || []).length > 0], ["paint", "fx.paint", tx("ui.gemaltes"), (d) => !!(d.paint && (d.paint.d || d.paint.v1))],
   ["wuchs", "grow.on", tx("ui.wachstum2"), (d) => !!(d.grow && (d.grow.seeds || []).length)], // 26a
-  ["wire", "fx.wire", tx("ui.drahtgitter2"), () => S.hud.wire.shape !== "off" && (S.hud.wire.show !== "scan" || touchHas("scan"))], // 26a3 · 27b
+  ["wire", "fx.wire", tx("ui.drahtgitter2"), () => S.hud.wire.shape !== "off" && (S.hud.wire.show !== "scan" || touchHas("scan"))], // 26a3 · 27b · Schalten über setWireL (gleich wie im Panel)
 ]
 const fxData = (i) => (i === S.layer ? S : { ...S, ...(S.layers[i].data || {}) })
 const fxGet = (i, path) => { const v = get(fxData(i), path); return path.startsWith("fx.") ? v !== false : !!v }
@@ -4136,6 +4156,7 @@ function fxIcon(k) {
   return svgIcon(k === "fur" ? "fell" : k)
 }
 function fxToggle(i, path) {
+  if (path === "fx.wire") return setWireL(i, !wireOnL(i))
   if (S.layers[i].locked) return toast(tx("ui.ebene_ist_gesperrt"))
   const v = !fxGet(i, path); tick(8)
   if (i === S.layer) setP(path, v)
@@ -4150,7 +4171,7 @@ function fxRow(i) {
   FX.filter((f) => !f[3] || f[3](d)).forEach(([k, path, name]) => {
     const on = fxGet(i, path), b = document.createElement("button")
     b.className = "fxb sh" + (on ? " on" : ""); b.title = tx("ed.fxRow.schalten_einstellungen_bleiben", { name: name, v: on ? tx("ui.aus") : tx("ui.ein") })
-    if (k === "paint") { const w = paintWhat(i); b.title = tx("ed.fxRow.gemaltes_bleibt_erhalten_loeschen", { v: w ? ": " + w : "", v2: on ? "ausblenden" : "einblenden" }) } // 26a2
+    if (k === "paint") { const w = paintWhat(i); b.title = tx("ed.fxRow.gemaltes_bleibt_erhalten_loeschen", { v: w ? ": " + w : "", v2: on ? tx("ui.ausblenden").toLowerCase() : tx("ui.einblenden").toLowerCase() }) } // 26a2
     b.setAttribute("aria-label", b.title)
     b.innerHTML = fxIcon(k); b.addEventListener("click", (e) => { e.stopPropagation(); fxToggle(i, path) }); el.appendChild(b)
   })
@@ -4700,7 +4721,7 @@ async function loadSvgFile(file) {
   svgCache[name] = text
   const src = size <= INLINE_MAX ? { type: "svg", name, inline: text, mode: S.source.mode || "all" } : { type: "svg", name, link: { name, size, hash: hashStr(text) }, mode: S.source.mode || "all" }
   if (relink && S.source.link.name !== name) toast(tx("ed.loadSvgFile.neu_verknuepft_statt", { name: name, name2: S.source.link.name }))
-  else toast(size <= INLINE_MAX ? `<b>${name}</b> eingebettet (${fmtKB(size)})` : tx("ed.loadSvgFile.verknuepft_zu_gross_fuers", { name: name, size: fmtKB(size) }))
+  else toast(size <= INLINE_MAX ? tx("ed.loadSvgFile.eingebettet", { name: name, size: fmtKB(size) }) : tx("ed.loadSvgFile.verknuepft_zu_gross_fuers", { name: name, size: fmtKB(size) }))
   lastSvg = clone(src)
   edit((p) => (p.source = src))
   mod = "quelle"; renderPanel(true)
@@ -4716,7 +4737,7 @@ $("#fileIn").addEventListener("change", async (e) => {
     svgCache[name] = text
     const src = size <= INLINE_MAX ? { type: "svg", name, inline: text, mode: "all" } : { type: "svg", name, link: { name, size, hash: hashStr(text) }, mode: "all" }
     const n = S.forms.length
-    edit((p) => p.forms.push({ source: src, op: "union", t: { ...clone(DEFAULT.form.t), x: 0.9 - n * 0.3, y: 0.35 - n * 0.25, s: 0.6 } }))
+    edit((p) => p.forms.push({ source: src, op: "union", t: { ...clone(DEFAULT.form.t), ...baseXYZ(p), s: 0.6 } }))
     selForm = n + 1; setTool("arrange"); toast(tx("ed.x.als_form_hinzugefuegt", { name: escX(name) }))
     return
   }
@@ -5188,7 +5209,7 @@ function computeStill() {
     layers.push(r)
   })
   const top = layers.find((l) => l.act) || layers[layers.length - 1]
-  if (!layers.length) throw new Error("Alle Ebenen sind ausgeblendet")
+  if (!layers.length) throw new Error(tx("ed.x.alle_ebenen_ausgeblendet"))
   still = { layers, sc: top.sc, hudSc: (layers.find((l) => l.act) || top).sc, frameH: lastFrameH, cgl: cglCapture(), shadow: shadowFromStage(top.sc.W) }
   return still
 }

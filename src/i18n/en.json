@@ -1446,5 +1446,16 @@
  "ed.svg.laden": "Load SVG",
  "ed.svg.tauschen_name": "Replace SVG ({v})",
  "ed.mod.einschalten": "Turn on {v}",
- "ed.svg.gespeichert": "<b>SVG</b> downloaded"
+ "ed.svg.gespeichert": "<b>SVG</b> downloaded",
+ "ui.immer": "always",
+ "ed.x.gerade_ausgeblendet": " (currently hidden)",
+ "ed.syncUI.svg_eingebettet": "SVG · {v} · embedded",
+ "ed.syncUI.versetzt": " · offset",
+ "ed.removeForm.entfernt": "<b>{name}</b> removed",
+ "ui.ausgeblendet": "hidden",
+ "ed.loadSvgFile.eingebettet": "<b>{name}</b> embedded ({size})",
+ "ed.x.alle_ebenen_ausgeblendet": "All layers are hidden",
+ "ed.addForm.svg_laden": "Load SVG …",
+ "ed.x.formen_ergeben_nichts": "The shapes add up to nothing – change the operation or position.",
+ "ed.importAse.keine_ase": "not an ASE file"
 }
