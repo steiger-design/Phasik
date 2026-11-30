@@ -181,7 +181,7 @@
   <div id="expW"><i class="gsh" style="position:absolute;inset:14px 10px 0;background:var(--shadow);filter:blur(22px);transform:translateY(14px);border-radius:24px;z-index:-1"></i>
     <div class="sh fr glass" id="expBox">
       <div class="head"><div><h2 data-t="html.expBox.export">EXPORT</h2><div class="sub" id="expSub">Szene · Engine 0.4 (Prototyp)</div></div><button class="sh fr" id="expClose" aria-label="Schließen" data-t-aria="html.expClose.aria.schliessen">×</button></div>
-      <div class="segx sh fr light" id="expTabs" style="background:var(--soft)"><span class="ind sh"></span><button data-v="framer" data-t="html.expTabs.framer">Framer</button><button data-v="preset" data-t="html.expTabs.preset">Preset</button><button data-v="still" data-t="html.expTabs.standbild">Standbild</button><button data-v="video" data-t="html.expTabs.video">Video</button></div>
+      <div class="segx sh fr light" id="expTabs" style="background:var(--soft)"><span class="ind sh"></span><button data-v="framer" data-t="html.expTabs.framer">Framer</button><button data-v="preset" data-t="html.expTabs.preset">Szene</button><button data-v="still" data-t="html.expTabs.standbild">Standbild</button><button data-v="video" data-t="html.expTabs.video">Video</button></div>
 
       <div class="tabpane on" data-pane="framer">
         <p data-t-html="html.expTabs.b_komponente_installieren"><b data-t="html.expTabs.komponente_installieren_einmalig">Komponente installieren (einmalig).</b> Der Code ist die echte Phasik_03-Komponente – mit deiner Szene als Startwerten. In Framer bleiben alle Regler editierbar.</p>
@@ -226,19 +226,38 @@
       </div>
 
       <div class="tabpane" data-pane="preset">
-        <p data-t-html="html.vidNote.b_szene_als"><b data-t="html.vidNote.szene_als_preset">Szene als Preset.</b> Ein Format für Editor, Phone-Link und Framer. Der Link trägt alles im #-Fragment – nichts geht an einen Server.</p>
-        <div class="codebox sh fr" id="codeBox"></div>
-        <div class="sub" id="codeLen" style="margin-bottom:14px"></div>
+        <p><b data-t="html.scene.titel">Szene sichern.</b> <span data-t="html.scene.text">Alles auf der Bühne – Ebenen, Formen, Effekte, Hintergrund – als Datei. Bleibt auf deinem Gerät, nichts geht an einen Server.</span></p>
         <div class="actions">
-          <button class="btn primary sh fr k10 melt press" id="copyPreset" data-bubble><span class="lbl" data-t="html.copyPreset.preset_kopieren">Preset kopieren</span></button>
-          <button class="btn ghost sh fr k10 melt press" id="copyLink"><span class="lbl" data-t="html.copyLink.link_kopieren">Link kopieren</span></button>
-          <button class="btn ghost sh fr k10 melt press" id="pasteToggle"><span class="lbl" data-t="html.pasteToggle.preset_einfuegen">Preset einfügen</span></button>
+          <button class="btn primary sh fr k10 melt press" id="sceneSave" data-bubble><span class="lbl" data-t="html.sceneSave.szene_speichern">Szene speichern</span></button>
+          <button class="btn ghost sh fr k10 melt press" id="sceneOpen"><span class="lbl" data-t="html.sceneOpen.szene_oeffnen">Szene öffnen …</span></button>
         </div>
-        <div id="pasteBox" style="display:none;margin-top:12px">
-          <textarea class="text sh fr" id="pasteIn" rows="3" placeholder="phs1.… oder JSON einfügen" data-t-ph="html.pasteIn.ph.phs1_oder_json"></textarea>
-          <button class="btn sh fr k10 melt press" id="pasteApply" data-bubble><span class="lbl" data-t="html.pasteApply.uebernehmen">Übernehmen</span></button>
+        <input type="file" id="sceneIn" accept=".phasik,.json,application/json,text/plain" hidden>
+        <div class="sceneAsk sh fr" id="sceneAsk" style="display:none">
+          <p id="sceneAskT"></p>
+          <div class="actions">
+            <button class="btn primary sh fr k10 melt press" id="sceneReplace"><span class="lbl" data-t="html.sceneReplace.ersetzen">Aktuelle Szene ersetzen</span></button>
+            <button class="btn ghost sh fr k10 melt press" id="sceneAdd"><span class="lbl" data-t="html.sceneAdd.als_ebenen">Als Ebenen hinzufügen</span></button>
+            <button class="btn ghost sh fr k10 melt press" id="sceneCancel"><span class="lbl" data-t="html.sceneCancel.abbrechen">Abbrechen</span></button>
+          </div>
+          <div class="note" data-t="html.sceneAsk.hinweis">Ersetzen: deine jetzige Szene landet vorher unter „Zuletzt verwendet“. Hinzufügen: die Ebenen kommen zu deinen dazu, Hintergrund und Bühne bleiben deine.</div>
         </div>
-        <details><summary data-t="html.pasteApply.klartext_json_ansehen">Raw-JSON anzeigen</summary><pre id="jsonPre"></pre></details>
+        <div class="label" style="margin-top:18px" data-t="html.recent.zuletzt_verwendet">Zuletzt verwendet</div>
+        <div class="recentScenes" id="recentScenes"></div>
+        <details id="codeDet"><summary data-t="html.codeDet.code">Code für Framer und zum Teilen</summary>
+          <p class="note" data-t="html.codeDet.text">Die ganze Szene als Text – fürs Feld „Szene“ der Framer-Komponente oder zum Weitergeben.</p>
+          <div class="codebox sh fr" id="codeBox"></div>
+          <div class="sub" id="codeLen" style="margin-bottom:14px"></div>
+          <div class="actions">
+            <button class="btn ghost sh fr k10 melt press" id="copyPreset"><span class="lbl" data-t="html.copyPreset.preset_kopieren">Code kopieren</span></button>
+            <button class="btn ghost sh fr k10 melt press" id="copyLink"><span class="lbl" data-t="html.copyLink.link_kopieren">Link kopieren</span></button>
+            <button class="btn ghost sh fr k10 melt press" id="pasteToggle"><span class="lbl" data-t="html.pasteToggle.preset_einfuegen">Code einfügen</span></button>
+          </div>
+          <div id="pasteBox" style="display:none;margin-top:12px">
+            <textarea class="text sh fr" id="pasteIn" rows="3" placeholder="phs1.… oder JSON einfügen" data-t-ph="html.pasteIn.ph.phs1_oder_json"></textarea>
+            <button class="btn sh fr k10 melt press" id="pasteApply" data-bubble><span class="lbl" data-t="html.pasteApply.uebernehmen">Übernehmen</span></button>
+          </div>
+          <details><summary data-t="html.pasteApply.klartext_json_ansehen">Raw-JSON anzeigen</summary><pre id="jsonPre"></pre></details>
+        </details>
       </div>
     </div>
   </div>

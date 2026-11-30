@@ -4981,7 +4981,7 @@ async function encode(obj) {
   return "phs0." + b64url(new TextEncoder().encode(json))
 }
 async function decode(str) {
-  str = str.trim().replace(/^.*#/, "")
+  str = str.trim(); if (!str.startsWith("{")) str = str.replace(/^.*#/, "") // Link → nur das #-Fragment; JSON nicht anfassen (Farben enthalten „#“)
   if (str.startsWith("{")) return JSON.parse(str)
   if (str.startsWith("phs0.")) return JSON.parse(new TextDecoder().decode(unb64url(str.slice(5))))
   if (str.startsWith("phs1.")) {
@@ -5086,7 +5086,10 @@ async function openExport() {
   $("#expSub").textContent = tx("ed.openExport.schema_v1_engine", { name: S.meta.name, ENGINEV: ENGINE_V })
   const p = presetForExport(), code = await encode(withoutLinkedSource(p))
   $("#codeBox").textContent = code
-  $("#codeLen").textContent = tx("ed.openExport.zeichen", { v: code.length.toLocaleString(LOC) }) + (code.length > 2000 ? tx("ed.openExport.ueber_2_000_fuer") : tx("ed.openExport.passt_in_einen_link"))
+  const linkOk = code.length <= LINK_MAX // 30.11.: Handy-Link nur, wenn er kurz genug ist
+  $("#codeLen").textContent = tx("ed.openExport.zeichen", { v: code.length.toLocaleString(LOC) }) + (linkOk ? tx("ed.openExport.passt_in_einen_link") : tx("ed.scene.link_zu_lang"))
+  $("#copyLink").style.display = linkOk ? "" : "none"
+  $("#sceneAsk").style.display = "none"; renderRecent()
   $("#jsonPre").textContent = JSON.stringify(p, (k, v) => (k === "inline" && v.length > 300 ? v.slice(0, 300) + " … (" + fmtKB(v.length) + ")" : v), 2)
   requestAnimationFrame(() => $("#expTabs")._place())
   if (expTab === "still") enterStill()
@@ -5127,9 +5130,83 @@ press($("#copyLink"), async () => {
 press($("#pasteToggle"), () => { const b = $("#pasteBox"); b.style.display = b.style.display === "none" ? "block" : "none"; if (b.style.display === "block") $("#pasteIn").focus() })
 $("#pasteIn").addEventListener("keydown", (e) => e.stopPropagation())
 press($("#pasteApply"), async () => {
-  try { applyPreset(await decode($("#pasteIn").value), tx("ui.preset_uebernommen")); closeExp(); $("#pasteIn").value = "" }
-  catch (e) { toast(tx("ed.x.das_ist_kein_gueltiges")) }
+  let p; try { p = await decode($("#pasteIn").value) } catch (e) { return toast(tx("ed.x.das_ist_kein_gueltiges")) }
+  if (!p || typeof p !== "object" || !p.source) return toast(tx("ed.x.das_ist_kein_gueltiges"))
+  $("#pasteIn").value = ""; $("#pasteBox").style.display = "none"; askOpen(p)
 })
+
+// ---------- 30.11. SZENE · speichern, öffnen (ersetzen oder als Ebenen dazu), zuletzt verwendet ----------
+const LINK_MAX = 8000, RECENT_KEY = "phasik-recent-scenes", RECENT_N = 5, RECENT_MAX = 1500000
+const sceneName = (p) => ((p && p.meta && p.meta.name && !UNTITLED.has(p.meta.name)) ? p.meta.name : tx("ui.unbenannt"))
+const fileSafe = (n) => n.replace(/[^\wäöüÄÖÜß-]+/g, "-").replace(/^-+|-+$/g, "") || "Szene"
+function loadRecent() { try { const a = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(a) ? a : [] } catch (e) { return [] } }
+function saveRecent(a) {
+  while (a.length) { try { localStorage.setItem(RECENT_KEY, JSON.stringify(a)); return true } catch (e) { a.pop() } } // Speicher voll → ältesten Eintrag opfern
+  try { localStorage.removeItem(RECENT_KEY) } catch (e) {} return false
+}
+// Vorschaubild: Hintergrund + alle sichtbaren Ebenen als Punktwolke (wie die Ebenen-Miniaturen)
+function sceneThumb() {
+  const w = 192, h = 120, cv = document.createElement("canvas"); cv.width = w; cv.height = h; const ctx = cv.getContext("2d")
+  const bg = S.background.enabled ? bgTone(S.background) : isDark() ? "#1A1816" : "#E6E1D8"; ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h)
+  const lum = (() => { const [r, g, b] = hx2(bg); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 })(), col = lum > 0.5 ? "#1A1816" : "#ECE6DB", a = aspectOf(S.output)
+  const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h; const tx2 = tmp.getContext("2d")
+  LE.forEach((x, i) => { const L = S.layers[i]; if (!L || !L.visible || L.empty || !x.eng.snapshot) return; x.eng.snapshot(tx2, w, h, col, a); ctx.globalAlpha = L.opacity ?? 1; ctx.drawImage(tmp, 0, 0); ctx.globalAlpha = 1 })
+  try { return cv.toDataURL("image/webp", 0.7) } catch (e) { return "" }
+}
+async function addRecent(quiet) {
+  const p = presetForExport(), code = await encode(p)
+  if (code.length > RECENT_MAX) { if (!quiet) toast(tx("ed.scene.zu_gross")); return false }
+  const a = loadRecent().filter((r) => r.code !== code)
+  a.unshift({ id: Date.now().toString(36), name: sceneName(p), t: Date.now(), thumb: sceneThumb(), code })
+  return saveRecent(a.slice(0, RECENT_N))
+}
+function renderRecent() {
+  const box = $("#recentScenes"); if (!box) return
+  const a = loadRecent()
+  if (!a.length) { box.innerHTML = `<div class="note">${tx("ed.scene.leer")}</div>`; return }
+  const fmt = (t) => new Date(t).toLocaleString(LOC, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+  box.innerHTML = a.map((r, k) => `<button class="rscene sh fr" data-k="${k}" title="${escX(r.name)}">${r.thumb ? `<img src="${r.thumb}" alt="">` : `<span class="rph"></span>`}<span class="rn">${escX(r.name)}</span><span class="rt">${fmt(r.t)}</span></button>`).join("")
+  $$(".rscene", box).forEach((b) => b.addEventListener("click", async () => { tick(6); const r = loadRecent()[+b.dataset.k]; if (!r) return; try { askOpen(await decode(r.code)) } catch (e) { toast(tx("ed.scene.kein_format")) } }))
+}
+let sceneAskP = null
+function askOpen(p) {
+  sceneAskP = p
+  $("#sceneAskT").innerHTML = tx("ed.scene.oeffnen_frage", { name: escX(sceneName(p)) })
+  const room = MAX_LAYERS - S.layers.length; $("#sceneAdd").disabled = room <= 0; $("#sceneAdd").title = room <= 0 ? tx("ed.scene.voll", { max: MAX_LAYERS }) : ""
+  const box = $("#sceneAsk"); box.style.display = ""; box.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" })
+}
+async function openReplace(p) {
+  await addRecent(true) // erst die jetzige Szene sichern
+  applyPreset(p, tx("ed.scene.ersetzt", { name: escX(sceneName(p)) })); closeExp()
+}
+function openAddLayers(p) {
+  const P = normalize(p), room = MAX_LAYERS - S.layers.length
+  if (room <= 0) return toast(tx("ed.scene.voll", { max: MAX_LAYERS }))
+  const src = P.layers.map((L, j) => ({ L, d: j === P.layer ? layerData(P) : L.data })).filter((x) => x.d && !x.L.empty)
+  const take = src.slice(0, room)
+  if (!take.length) return toast(tx("ed.scene.kein_format"))
+  stashActive()
+  const first = S.layers.length
+  take.forEach(({ L, d }, k) => S.layers.push({ id: "L" + Date.now().toString(36) + k, name: (L.name || "").slice(0, 40), visible: L.visible !== false, locked: false, opacity: L.opacity ?? 1, motion: L.motion ?? 1, blend: L.blend || "normal", color: freeColor(S.layers), empty: false, data: clone(d) }))
+  loadLayer(first); selForm = 0
+  reconcileEngines(); sceneSig = ""
+  apply(); layout(); refreshCustomShape(); renderPanel(); renderStack(true); renderMixer(); commitHistory()
+  toast(take.length < src.length ? tx("ed.scene.zu_viele", { n: take.length, m: src.length, max: MAX_LAYERS }) : tx("ed.scene.hinzugefuegt", { n: take.length, name: escX(sceneName(P)) }), () => undo(-1))
+  closeExp()
+}
+press($("#sceneSave"), async () => {
+  const p = presetForExport(), name = fileSafe(sceneName(p))
+  download(`Phasik_${name}.phasik`, new Blob([JSON.stringify(p)], { type: "application/json" }))
+  await addRecent(true); renderRecent(); toast(tx("ed.scene.gespeichert", { name: escX(name + ".phasik") }))
+})
+press($("#sceneOpen"), () => $("#sceneIn").click())
+$("#sceneIn").addEventListener("change", async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return
+  try { const p = await decode(await f.text()); if (!p || typeof p !== "object" || !p.source) throw 0; askOpen(p) } catch (err) { toast(tx("ed.scene.kein_format")) }
+})
+press($("#sceneReplace"), () => { const p = sceneAskP; $("#sceneAsk").style.display = "none"; if (p) openReplace(p) })
+press($("#sceneAdd"), () => { const p = sceneAskP; $("#sceneAsk").style.display = "none"; if (p) openAddLayers(p) })
+press($("#sceneCancel"), () => { sceneAskP = null; $("#sceneAsk").style.display = "none" })
 
 // =====================================================================
 // STANDBILD · anhalten, Einzelbild, Stempel, Vektor-Export
