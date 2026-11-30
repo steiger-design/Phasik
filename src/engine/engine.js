@@ -2501,6 +2501,14 @@ function createEngine(host, initial, OPTS = {}) {
         let hx = 0.2, hy = 0.2, hz = 0.12
         for (let i = 0; i < N; i++) { hx = Math.max(hx, Math.abs(next[i * 3])); hy = Math.max(hy, Math.abs(next[i * 3 + 1])); hz = Math.max(hz, Math.abs(next[i * 3 + 2])) }
         uniforms.uHullR.value.set(hx * 1.08, hy * 1.08, hz * 1.08 + 0.08)
+        // Drahtgitter + Mitte für neue Ebenen: echte Bounding-Box der Form (Form kann außerhalb des Nullpunkts liegen)
+        { let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity
+          for (let i = 0; i < N; i++) { const x = next[i * 3], y = next[i * 3 + 1], z = next[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z }
+          if (N && isFinite(x0)) {
+            const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2; let r2 = 0
+            for (let i = 0; i < N; i++) { const dx = next[i * 3] - cx, dy = next[i * 3 + 1] - cy, dz = next[i * 3 + 2] - cz, d = dx * dx + dy * dy + dz * dz; if (d > r2) r2 = d }
+            shapeBox = { cx, cy, cz, ex: Math.max(0.05, (x1 - x0) / 2), ey: Math.max(0.05, (y1 - y0) / 2), ez: Math.max(0.05, (z1 - z0) / 2), r: Math.max(0.05, Math.sqrt(r2)) }
+          } }
         if (fur) fur.touch()
     }
 
@@ -2808,17 +2816,19 @@ function createEngine(host, initial, OPTS = {}) {
     }
     // 19c: Drahtgitter um die Form – Würfelrahmen oder Kugelgitter, dreht mit; hintere Linien schwächer
     const wireOn = () => !!P.hudWire && P.hudWire !== "off" && (P.hudWireShow !== "scan" || scan.amt > 0.01)
+    let shapeBox = null // 30.11.: Mitte + Ausdehnung der Form (Objektraum) – Drahtgitter liegt um die Form, nicht um den Nullpunkt
     function drawWire(ctx, cam, w, h, s, live) {
         if (!P.hudWire || P.hudWire === "off") return
         const fade = P.hudWireShow === "scan" ? (live ? scan.amt : 1) : 1; if (fade < 0.01) return
         group.updateMatrixWorld()
         const hr = uniforms.uHullR.value, pad = 1.06, n = Math.max(1, Math.round(P.hudWireDiv || 4))
-        const M = group.matrixWorld, C = new THREE.Vector3(0, 0, 0).applyMatrix4(M).project(cam).z
-        const pr = (x, y, z) => { vTmp.set(x, y, z).applyMatrix4(M).project(cam); return [(vTmp.x * 0.5 + 0.5) * w, (-vTmp.y * 0.5 + 0.5) * h, vTmp.z] }
+        const M = group.matrixWorld, C0 = shapeBox || { cx: 0, cy: 0, cz: 0 }, C = new THREE.Vector3(C0.cx, C0.cy, C0.cz).applyMatrix4(M).project(cam).z
+        const SB = shapeBox || { cx: 0, cy: 0, cz: 0, ex: hr.x, ey: hr.y, ez: hr.z, r: Math.max(hr.x, hr.y, hr.z) }
+        const pr = (x, y, z) => { vTmp.set(x + SB.cx, y + SB.cy, z + SB.cz).applyMatrix4(M).project(cam); return [(vTmp.x * 0.5 + 0.5) * w, (-vTmp.y * 0.5 + 0.5) * h, vTmp.z] }
         const segs = [] // [x1, y1, x2, y2, hinten]
         const line = (a, b, steps) => { let p0 = pr(a[0], a[1], a[2]); for (let k = 1; k <= steps; k++) { const t = k / steps, p1 = pr(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); segs.push([p0[0], p0[1], p1[0], p1[1], (p0[2] + p1[2]) / 2 > C]); p0 = p1 } }
         if (P.hudWire === "box") {
-            const X = hr.x * pad, Y = hr.y * pad, Z = hr.z * pad
+            const X = SB.ex * pad, Y = SB.ey * pad, Z = SB.ez * pad
             for (let i = 0; i <= n; i++) {
                 const u = -1 + (2 * i) / n
                 for (const sg of [-1, 1]) {
@@ -2828,7 +2838,7 @@ function createEngine(host, initial, OPTS = {}) {
                 }
             }
         } else {
-            const r = Math.max(hr.x, hr.y, hr.z) * pad, SEG = 40
+            const r = SB.r * pad, SEG = 40
             for (let i = 1; i < n * 2; i++) { // Breitenkreise
                 const la = -Math.PI / 2 + (i * Math.PI) / (n * 2), y = Math.sin(la) * r, rr = Math.cos(la) * r
                 let p0 = pr(rr, y, 0); for (let k = 1; k <= SEG; k++) { const a = (k / SEG) * Math.PI * 2, p1 = pr(Math.cos(a) * rr, y, Math.sin(a) * rr); segs.push([p0[0], p0[1], p1[0], p1[1], (p0[2] + p1[2]) / 2 > C]); p0 = p1 }
@@ -3968,7 +3978,7 @@ function createEngine(host, initial, OPTS = {}) {
     function setShape(o) { if (o.radius !== undefined) SH.radius = o.radius; if (o.hard !== undefined) SH.hard = o.hard; if (o.keep !== undefined) SH.keep = o.keep }
     function relaxShape() { SH.frozen = false; SH.dents.forEach((d) => (d.frozen = false)) }
     return { setSleep, get sleeping() { return sleeping }, update, destroy, setCamera, metrics, setView, intro, cancelDrag, snapshot, setPaused, step, exportScene, getState, saveView, restoreView,
-        setTool, setShape, relaxShape, setBrush, hullState, setHull, paintVisible, videoBegin, videoFrame, videoEnd, setSeedPick(fn) { seedPick = fn || null }, get seedPicking() { return !!seedPick }, randomSeeds, growReplay() { growth.restart() }, paintUsage, get growStat() { return growth.stat }, setMirror(on) { mirror = on ? mirror || document.createElement("canvas") : null }, get mirror() { return mirror }, hudCanvas: hud, paintSerialize, paintClear, paintBoxGet: () => (paintBox ? paintBox.slice() : null), formBox, objBox, feed: { down: onDown, move: onMove, up: onUp }, canvas, hud, pinchStart, pinchMove, pinchEnd, pinchWheel, get tool() { return SH.tool }, get shaped() { return SH.frozen || SH.dents.some((d) => d.frozen) },
+        setTool, setShape, relaxShape, setBrush, hullState, setHull, paintVisible, videoBegin, videoFrame, videoEnd, setSeedPick(fn) { seedPick = fn || null }, shapeCenter() { return shapeBox ? { x: shapeBox.cx, y: shapeBox.cy, z: shapeBox.cz } : null }, get seedPicking() { return !!seedPick }, randomSeeds, growReplay() { growth.restart() }, paintUsage, get growStat() { return growth.stat }, setMirror(on) { mirror = on ? mirror || document.createElement("canvas") : null }, get mirror() { return mirror }, hudCanvas: hud, paintSerialize, paintClear, paintBoxGet: () => (paintBox ? paintBox.slice() : null), formBox, objBox, feed: { down: onDown, move: onMove, up: onUp }, canvas, hud, pinchStart, pinchMove, pinchEnd, pinchWheel, get tool() { return SH.tool }, get shaped() { return SH.frozen || SH.dents.some((d) => d.frozen) },
         popStamp() { const st = stamps.pop(); if (st === selStamp) selStamp = null; if (st === hoverStamp) hoverStamp = null; syncStamps() }, clearStamps() { stamps.length = 0; selStamp = hoverStamp = null; syncStamps() },
         deleteSelected() { return selStamp ? removeStamp(selStamp) : false }, setHandles(b) { handles = !!b; if (!handles) selStamp = hoverStamp = null },
         get glitchCount() { return stamps.filter((s) => s.glitch).length }, get lightCount() { return stamps.filter((s) => s.light).length },

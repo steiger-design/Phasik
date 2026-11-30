@@ -743,7 +743,12 @@ function addLayer(mode) {
   if (dup) {
     d = clone(src.data || layerData(S)); const t = d.form.t
     t.x = +Math.min(2.5, (t.x || 0) + 0.35).toFixed(3); t.y = +Math.min(2.5, (t.y || 0) + 0.2).toFixed(3)
-  } else { d = layerData(normalize({})); d.wind.enabled = false; d.fx = { ...(d.fx || {}), wire: false } } // 24e: neue Ebene startet ohne Wind · ohne Drahtgitter
+  } else {
+    d = layerData(normalize({})); d.wind.enabled = false; d.fx = { ...(d.fx || {}), wire: false } // 24e: neue Ebene startet ohne Wind · ohne Drahtgitter
+    // 30.11. (Arne): erstes Objekt der neuen Ebene landet mittig über der Form der aktiven Ebene
+    const c = engine && engine.shapeCenter && engine.shapeCenter()
+    if (c) Object.assign(d.form.t, { x: +c.x.toFixed(3), y: +c.y.toFixed(3), z: +c.z.toFixed(3) })
+  }
   const at = S.layer + 1
   S.layers.splice(at, 0, { id: "L" + Date.now().toString(36), name: dup && src.name ? src.name.slice(0, 34) + tx("ed.addLayer.kopie") : "", visible: true, locked: false,
     opacity: dup ? src.opacity : 1, motion: dup ? src.motion : 1, blend: dup ? src.blend : "normal", color: freeColor(S.layers), empty: !dup, data: d })
