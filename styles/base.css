@@ -958,3 +958,12 @@ body.visitor #formBox *,body.visitor #windHandle *,body.visitor #vortLayer *{poi
 /* 28p: Bühnen-Karte deckend wie die Ebenen-Karte – bleibt auf Verläufen lesbar (iPad) */
 .bgCard{background:var(--glas);-webkit-backdrop-filter:blur(24px) saturate(1.1);backdrop-filter:blur(24px) saturate(1.1);box-shadow:inset 0 0 0 1px var(--line)}
 .bgCard.on{box-shadow:inset 0 0 0 1.5px var(--signal)}
+/* 28p: Bühne als erste Kachel im Dock – nur am Handy (am Rechner steht die Bühnen-Karte links) */
+@media (min-width:901px){ .tile[data-m=buehne],.dsep.dbuehne{display:none} }
+/* 28p: Handy-Kopfzeile – Sprache und Hell/Dunkel als je EIN Umschalter (zeigt, wohin es geht), Hilfe nur „?“ */
+@media (max-width: 900px){
+  #langSeg .ind,#themeSeg .ind,#langSeg button.on,#themeSeg button.on{display:none}
+  #langSeg button,#themeSeg button{min-width:44px;min-height:36px}
+  #langW{right:76px}
+  #keysBtn span{display:none} #keysBtn{min-width:44px;min-height:36px;justify-content:center}
+}

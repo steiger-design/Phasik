@@ -758,7 +758,7 @@ function addLayer(mode) {
   reconcileEngines(); sceneSig = ""
   apply(); layout(); refreshCustomShape(); renderPanel(); renderStack(true); renderMixer(); commitHistory()
   if (dup) toast(tx("ed.addLayer.kopie_angelegt_budget_je", { v: Math.round(engine.count / 100) * 100 }))
-  else toast(tx("ed.addLayer.leere_ebene_grundform_oder"))
+  else { toast(tx("ed.addLayer.leere_ebene_grundform_oder")); if (isPhone()) toggleMixer(false) } // 28p: Handy – Blatt zu, die Startauswahl liegt sofort frei
 }
 const isEmptyL = (i) => !!(S.layers[i] && S.layers[i].empty)
 // leere Ebene bekommt ihr erstes Objekt → normale Ebene, Partikelbudget neu verteilen
@@ -776,6 +776,7 @@ function deleteLayer(i) {
     S.layer = -1; loadLayer(0); selForm = 0
     reconcileEngines(); sceneSig = ""
     apply(); layout(); refreshCustomShape(); renderPanel(); renderStack(true); renderMixer(); commitHistory()
+    if (isPhone()) toggleMixer(false)
     return toast(tx("ed.deleteLayer.neu_anfangen"), () => undo(-1))
   }
   if (i === S.layer) { S.layers.splice(i, 1); S.layer = -1; loadLayer(Math.max(0, i - 1)) }
@@ -1568,9 +1569,11 @@ function bubble(el) {
 }
 function press(el, onRelease) {
   let held = false
-  const down = () => { held = true; el.classList.remove("crystal"); el.classList.add("is-pressed"); tick(6) }
+  let sx = 0, sy = 0
+  const down = (e) => { held = true; if (e && e.clientX != null) { sx = e.clientX; sy = e.clientY } el.classList.remove("crystal"); el.classList.add("is-pressed"); tick(6) }
   const up = (fire) => { if (!held) return; held = false; el.classList.remove("is-pressed"); crystal(el); tick(10); if (fire) { if (el.hasAttribute("data-bubble")) bubble(el); onRelease && onRelease() } }
   el.addEventListener("pointerdown", down)
+  el.addEventListener("pointermove", (e) => { if (held && e.pointerType !== "mouse" && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) up(false) }) // 28p: wer wischt, tippt nicht
   el.addEventListener("pointerup", () => up(true))
   el.addEventListener("pointercancel", () => up(false)); el.addEventListener("pointerleave", () => up(false))
   el.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); down() } })
@@ -2412,6 +2415,7 @@ const IC = {
   glitch: '<path d="M3 5.5h9M6.5 10h10.5M3 14.5h8"/>',
   scan: '<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><circle cx="10" cy="10" r="1.6"/>',
   touch: '<path d="M8.25 17.25v-7.5a1.5 1.5 0 0 1 3 0v3.25l3.1.55a1.7 1.7 0 0 1 1.4 1.95l-.35 1.75"/><path d="M5.3 9.4a4.5 4.5 0 1 1 8.9 0" opacity=".7"/>', // 27b
+  buehne: '<path d="M3.5 13V4h13v9"/><path d="M2 13h16"/><ellipse cx="10" cy="15.6" rx="4.2" ry="1.1"/><path d="M7 4c0 2.2 1.3 3.6 3 3.6S13 6.2 13 4"/>',
   plus: '<rect x="3.5" y="11" width="13" height="5.5"/><path d="M5 8h10M6.5 5h7"/>',
   wuerfel: '<rect x="3.25" y="3.25" width="13.5" height="13.5" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="7" r="1.2"/><circle cx="13" cy="13" r="1.2"/><circle cx="10" cy="10" r="1.2"/></g>',
 }
@@ -3104,6 +3108,7 @@ const MODULES = {
       ], { changed: () => false }),
     ] },
   plus: { action: () => toggleMixer() },
+  buehne: { action: () => { if (isPhone()) toggleMixer(false); openBg() } }, // 28p: Handy – Bühne direkt im Dock
   // 12b: Looks + Zufall als eigenes Panel (statt Platzhaltern auf der Ebenen-Karte)
   wuerfel: { title: tx("ui.looks"), sub: tx("ed.x.startpunkte_zufall_nur_die"), keys: [],
     build: () => {
@@ -3328,24 +3333,27 @@ const HUD_ICONS = {
   mark: '<svg class="fic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="3.5"/><path d="M8 1v3.5M8 11.5V15M1 8h3.5M11.5 8H15"/></svg>',
 }
 // 27a: Dock = diese Ebene, in Gruppen Objekt · Effekte · Bewegung (Licht/Hintergrund → Bühne, Looks → Ebenen-Menü). „plus“ (Ebenen) nur am Handy
-const ORDER = ["quelle", "darst", "|Effekte", "glow", "fell", "wuchs", "wind", "glitch", "scan", "|Bewegung", "pendel", "touch", "|plus", "plus"]
-const TITLES = { quelle: tx("ui.quelle2"), darst: tx("ui.darstellung2"), licht: tx("ui.licht2"), fell: tx("ui.fell2"), wuchs: tx("ui.wachstum2"), glow: tx("ui.glow2"), pendel: tx("ui.animation2"), touch: tx("ui.beruehrung2"), wind: tx("ui.wind2"), glitch: tx("ui.glitch2"), scan: tx("ui.scan2"), plus: tx("ui.ebenen_faechern"), wuerfel: tx("ui.looks_zufall") }
+const ORDER = ["buehne", "|buehne", "quelle", "darst", "|Effekte", "glow", "fell", "wuchs", "wind", "glitch", "scan", "|Bewegung", "pendel", "touch", "|plus", "plus"]
+const TITLES = { quelle: tx("ui.quelle2"), darst: tx("ui.darstellung2"), licht: tx("ui.licht2"), fell: tx("ui.fell2"), wuchs: tx("ui.wachstum2"), glow: tx("ui.glow2"), pendel: tx("ui.animation2"), touch: tx("ui.beruehrung2"), wind: tx("ui.wind2"), glitch: tx("ui.glitch2"), scan: tx("ui.scan2"), plus: tx("ui.ebenen_faechern"), wuerfel: tx("ui.looks_zufall"), buehne: tx("html.bgCard.title.buehne_format_hintergrund") }
 let mod = innerWidth < 900 ? null : "wind", ctrls = []
 const dock = $("#dock")
 $$("#toolSeg svg").forEach((s) => s.setAttribute("stroke-width", "1.35")) // 27a4: 18er-Raster auf 20 px → 1,5 px wie die Effekt-Icons
 { const v = $("#vrot svg"); if (v) v.setAttribute("stroke-width", "1.35"); const r = $("#vreset svg"); if (r) r.setAttribute("stroke-width", "1.5") }
 { const ts = $("#toolSeg"), s = document.createElement("span"); s.className = "dsep"; s.title = tx("ui.werkzeuge"); dock.append(ts, s) } // 27a2: eine Leiste – Werkzeuge vorn
 ORDER.forEach((k) => {
-  if (k[0] === "|") { const s = document.createElement("span"); s.className = "dsep" + (k === "|plus" ? " dplus" : ""); s.setAttribute("role", "separator"); s.title = k === "|plus" ? "" : tx(k === "|Effekte" ? "ui.effekte" : "ui.bewegung"); dock.appendChild(s); return }
+  if (k[0] === "|") { const s = document.createElement("span"); s.className = "dsep" + (k === "|plus" ? " dplus" : k === "|buehne" ? " dbuehne" : ""); s.setAttribute("role", "separator"); s.title = k === "|plus" || k === "|buehne" ? "" : tx(k === "|Effekte" ? "ui.effekte" : "ui.bewegung"); dock.appendChild(s); return }
   const b = document.createElement("button"); b.className = "tile sh melt"; b.dataset.m = k; b.title = TITLES[k]; b.setAttribute("aria-label", TITLES[k])
   b.innerHTML = svgIcon(k) + '<span class="dot"></span>'
   let lpT = 0, lpDone = false
-  b.addEventListener("pointerdown", () => { lpDone = false; clearTimeout(lpT); if (!MOD_ON[k] || focusOn) return; lpT = setTimeout(() => { lpDone = true; const d = MOD_ON[k], v = !d.get(); d.set(v); tick(14); syncDockOn(); if (mod === k) renderPanel(); toast(`<b>${TITLES[k]}</b> ${v ? tx("ui.an") : tx("ui.aus")}`) }, 520) })
+  let lx = 0, ly = 0
+  b.addEventListener("pointermove", (e) => { if (Math.hypot(e.clientX - lx, e.clientY - ly) > 8) clearTimeout(lpT) }) // 28p: Wischen über das Dock schaltet nichts
+  b.addEventListener("pointerdown", (e) => { lx = e.clientX; ly = e.clientY; lpDone = false; clearTimeout(lpT); if (!MOD_ON[k] || focusOn) return; lpT = setTimeout(() => { lpDone = true; const d = MOD_ON[k], v = !d.get(); d.set(v); tick(14); syncDockOn(); if (mod === k) renderPanel(); toast(`<b>${TITLES[k]}</b> ${v ? tx("ui.an") : tx("ui.aus")}`) }, 520) })
   ;["pointerup", "pointerleave", "pointercancel"].forEach((t) => b.addEventListener(t, () => clearTimeout(lpT)))
   b.title = TITLES[k] + (MOD_ON[k] ? tx("ed.x.lang_druecken_an_aus") : "")
   press(b, () => { if (lpDone) { lpDone = false; return } const M = MODULES[k]; if (M.action) return M.action(); if (mod === k && innerWidth < 900 && sheetPeek) { setPeek(false); return } if (mod === k && innerWidth < 900) { mod = null } else mod = k; renderPanel(true) })
   dock.appendChild(b)
 })
+{ const t = $('.tile[data-m="buehne"]', dock), sp = $('.dsep.dbuehne', dock); dock.prepend(t, sp) } // 28p: Bühne ganz vorn (nur Handy sichtbar)
 // Drahtgitter: EIN Schalter je Ebene (Arne 29.11.: Karte und Panel liefen auseinander). Aussehen (Form, Teilung, Farbe …) gilt für alle Ebenen
 const wireOnL = (i) => S.hud.wire.shape !== "off" && fxGet(i, "fx.wire")
 function setWireL(i, v) {
@@ -3561,7 +3569,7 @@ stage.addEventListener("pointerdown", () => { if (isPhone() && mod && !sheetPeek
 function renderPanel(...a) { if (growPick && mod !== "wuchs") { growPick = false; ALL.setSeedPick(null); document.body.classList.remove("seedpick") } return renderPanelInner(...a) }
 function renderPanelInner(anim) {
   const P = $("#panel"), pw = $("#panelW")
-  $$(".tile", dock).forEach((t) => t.classList.toggle("on", t.dataset.m === mod))
+  $$(".tile", dock).forEach((t) => t.classList.toggle("on", t.dataset.m === mod || (t.dataset.m === "buehne" && mod === "hgrund")))
   document.body.classList.toggle("wind-on", mod === "wind" && !document.body.classList.contains("visitor"))
   if (!mod && focusOn) setFocus(false, true)
   if (!mod) { pw.style.display = "none"; sheetPeek = false; pw.classList.remove("peek"); syncSheet(); return }
@@ -3737,6 +3745,7 @@ $("#aspectBtn").addEventListener("click", (e) => { e.stopPropagation(); $("#bgPo
 })
 function stageMeta() { return [FMT_BY_ID[S.output.format] ? FMT_BY_ID[S.output.format][1] : `${S.output.w}×${S.output.h}`, S.background.enabled ? bgName(S.background) : "transparent", S.room.on && tx("ui.raum2"), S.light.enabled && tx("ui.licht2")].filter(Boolean).join(" · ") } // 27a
 function openBg() { tick(8); $("#framePop").classList.remove("open"); $("#fmtPop").classList.remove("open"); if (mod === "hgrund" && !sheetPeek) closePanel(); else { mod = "hgrund"; renderPanel(true) } syncUI() }
+$("#stage").addEventListener("pointerdown", () => { if (isPhone() && $("#mixer").classList.contains("open")) toggleMixer(false) }, true) // 28p: Antippen der Bühne schließt das Ebenen-Blatt
 $("#bgCard").addEventListener("click", (e) => { if (e.target.closest("#bgEye")) { e.stopPropagation(); tick(8); edit((p) => (p.background.enabled = !p.background.enabled)); toast(S.background.enabled ? tx("ed.x.hintergrund_an_wird_exportiert") : tx("ed.x.hintergrund_aus_export_transparent")); if (mod === "hgrund") renderPanel(); return } openBg() })
 $("#bgSw").addEventListener("click", () => { tick(8); edit((p) => (p.background.enabled = !p.background.enabled)) })
 document.addEventListener("pointerdown", (e) => {
@@ -4347,7 +4356,7 @@ function renderMixer() {
       <div class="mbtns"><button class="eye sh${L.visible ? "" : " off"}" aria-label="${L.visible ? tx("ui.ausblenden") : tx("ui.einblenden")}" title="${L.visible ? tx("ui.ausblenden") : tx("ui.einblenden")}">${L.visible ? EYE_ON : EYE_OFF}</button>
       <button class="lock sh${L.locked ? " on" : ""}" aria-label="${L.locked ? tx("ui.entsperren") : tx("ui.sperren")}" title="${L.locked ? tx("ui.entsperren") : tx("ui.sperren")}">${L.locked ? LOCK_ON : LOCK_OFF}</button>
       <button class="up sh" aria-label="${tx("ui.nach_vorn")}" title="${tx("ui.nach_vorn")}"${i === n - 1 || L.locked ? " disabled" : ""}>↑</button><button class="dn sh" aria-label="${tx("ui.nach_hinten")}" title="${tx("ui.nach_hinten")}"${i === 0 || L.locked ? " disabled" : ""}>↓</button>
-      <button class="del sh" aria-label="${tx("ui.loeschen2")}" title="${tx("ui.loeschen2")}"${n < 2 || L.locked ? " disabled" : ""}>×</button></div></div>
+      <button class="del sh" aria-label="${tx("ui.loeschen2")}" title="${tx("ui.loeschen2")}"${L.locked ? " disabled" : ""}>${TRASH_IC.replace(/width="15" height="15"/, 'width="14" height="14"')}</button></div></div>
       <div class="mctl"></div>`
     // Formen der Ebene als Unterzeilen (bei mehr als einer Form) – Auge und ✕ wie auf der Karte
     const LD = act ? S : { ...S, ...L.data }
