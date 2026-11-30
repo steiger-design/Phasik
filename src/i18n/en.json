@@ -1512,5 +1512,13 @@
  "ed.fmt.quer": "landscape",
  "ed.file.szene": "Scene",
  "ed.deleteLayer.neu_anfangen": "Layer deleted – start fresh: basic shape, text or SVG",
- "ed.grad.bleibt_stehen": "stays put"
+ "ed.grad.bleibt_stehen": "stays put",
+ "ed.hero.einpassung": "Image in shape",
+ "ed.hero.fuellen": "Fill",
+ "ed.hero.fuellen_tip": "Image fills the shape, edges are cropped – for photos",
+ "ed.hero.einpassen": "Fit",
+ "ed.hero.einpassen_tip": "Whole image sits inside the shape – for logos",
+ "ed.hero.zoom": "Zoom",
+ "ed.hero.x": "Crop ↔",
+ "ed.hero.y": "Crop ↕"
 }

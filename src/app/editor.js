@@ -489,6 +489,8 @@ function toFlat(p) {
     hudWireCol: p.hud.wire && p.hud.wire.color && p.hud.wire.color !== "auto" ? (p.hud.wire.color === "signal" ? "#E8461E" : p.hud.wire.color) : "", hudWireA: p.hud.wire ? p.hud.wire.opacity : 0.6, hudWireW: p.hud.wire ? p.hud.wire.stroke : 1,
     hudHero: !!(p.hud.hero && p.hud.hero.on), hudHeroCount: p.hud.hero ? p.hud.hero.count : 0, hudHeroSize: p.hud.hero ? p.hud.hero.size : 120,
     hudHeroLabels: ((p.hud.hero && p.hud.hero.items) || []).map((x) => String(x.label || "").toUpperCase()), hudHeroImgs: ((p.hud.hero && p.hud.hero.items) || []).map((x) => x.img || ""),
+    hudHeroFits: ((p.hud.hero && p.hud.hero.items) || []).map((x) => (x.fit === "fit" || x.fit === "fill" ? x.fit : x.alpha ? "fit" : "fill")), hudHeroZooms: ((p.hud.hero && p.hud.hero.items) || []).map((x) => x.zoom ?? 1),
+    hudHeroXs: ((p.hud.hero && p.hud.hero.items) || []).map((x) => x.x || 0), hudHeroYs: ((p.hud.hero && p.hud.hero.items) || []).map((x) => x.y || 0),
     hudFillGrad: !!p.hud.fillGrad, hudFillCol2: p.hud.fillColor2 && p.hud.fillColor2 !== "auto" ? (p.hud.fillColor2 === "signal" ? "#E8461E" : p.hud.fillColor2) : "", hudFillBlend: BLENDS[p.hud.fillBlend] || "normal",
   }
 }
@@ -1082,7 +1084,8 @@ function pickHeroImg(k) {
       const k0 = Math.min(1, 480 / Math.max(im.naturalWidth || 480, im.naturalHeight || 480)), w = Math.max(1, Math.round((im.naturalWidth || 480) * k0)), h = Math.max(1, Math.round((im.naturalHeight || 480) * k0))
       const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url)
       const data = cv.toDataURL("image/png")
-      edit((p) => { p.hud.hero.items[k].img = data; p.hud.hero.items[k].name = f.name.replace(/\.[a-z0-9]+$/i, "") }); renderPanel(); toast(tx("ed.pickHeroImg.bild_fuer_hero_gesetzt", { v: k + 1 }))
+      let alpha = false; try { const d = cv.getContext("2d").getImageData(0, 0, w, h).data; for (let i = 3; i < d.length; i += 16) if (d[i] < 250) { alpha = true; break } } catch (e) {} // 28q: Transparenz → Logo → einpassen
+      edit((p) => { const it = p.hud.hero.items[k]; it.img = data; it.name = f.name.replace(/\.[a-z0-9]+$/i, ""); it.alpha = alpha; it.fit = "auto"; it.zoom = 1; it.x = 0; it.y = 0 }); renderPanel(); toast(tx("ed.pickHeroImg.bild_fuer_hero_gesetzt", { v: k + 1 }))
     }
     im.onerror = () => { URL.revokeObjectURL(url); toast(tx("ed.pickHeroImg.das_bild_liess_sich")) }
     im.src = url
@@ -2861,10 +2864,16 @@ const MODULES = {
         ...(S.hud.hero.on ? [
           slider({ label: tx("ui.anzahl"), path: "hud.hero.count", min: 1, max: 3, step: 1 }),
           slider({ label: tx("ui.groesse"), path: "hud.hero.size", min: 50, max: 260, step: 5, unit: " px", fmt: (v) => Math.round(v) }),
-          ...S.hud.hero.items.slice(0, S.hud.hero.count).flatMap((x, k) => [
+          ...S.hud.hero.items.slice(0, S.hud.hero.count).map((x) => (x.img && (x.zoom ??= 1, x.x ??= 0, x.y ??= 0), x)).flatMap((x, k) => [
             textCtl(tx("ed.hero.label", { v: k + 1 }), `hud.hero.items.${k}.label`, (v) => v.replace(/[\n<>]/g, "").slice(0, 32).toUpperCase(), (v) => v || ""),
             button(x.img ? tx("ed.hero.bild_tauschen", { v: k + 1, v2: escX(x.name || tx("ui.bild")) }) : tx("ed.hero.bild_laden", { v: k + 1 }), () => pickHeroImg(k)),
-            ...(x.img ? [button(tx("ed.hero.bild_entfernen", { v: k + 1 }), () => { edit((p) => { p.hud.hero.items[k].img = ""; p.hud.hero.items[k].name = "" }); renderPanel() })] : []),
+            ...(x.img ? [
+              segCtl(tx("ed.hero.einpassung"), null, [["fill", tx("ed.hero.fuellen"), tx("ed.hero.fuellen_tip")], ["fit", tx("ed.hero.einpassen"), tx("ed.hero.einpassen_tip")]], false,
+                { get: () => (x.fit === "fit" || x.fit === "fill" ? x.fit : x.alpha ? "fit" : "fill"), pick: (v) => { edit((p) => (p.hud.hero.items[k].fit = v)); renderPanel() } }),
+              slider({ label: tx("ed.hero.zoom"), path: `hud.hero.items.${k}.zoom`, min: 0.5, max: 3, step: 0.05, fmt: (v) => Math.round((v ?? 1) * 100), parse: (n) => n / 100, unit: " %" }),
+              slider({ label: tx("ed.hero.x"), path: `hud.hero.items.${k}.x`, min: -1, max: 1, step: 0.02, fmt: (v) => Math.round((v || 0) * 100), parse: (n) => n / 100, unit: " %" }),
+              slider({ label: tx("ed.hero.y"), path: `hud.hero.items.${k}.y`, min: -1, max: 1, step: 0.02, fmt: (v) => Math.round((v || 0) * 100), parse: (n) => n / 100, unit: " %" }),
+              button(tx("ed.hero.bild_entfernen", { v: k + 1 }), () => { edit((p) => { p.hud.hero.items[k].img = ""; p.hud.hero.items[k].name = "" }); renderPanel() })] : []),
           ]),
           note(tx("ed.hero.die_ersten_ziele_eines")),
         ] : []),
@@ -5337,6 +5346,10 @@ class SvgPen {
   }
   setLineDash(a) { this.dash = a || [] }
   setTransform() {} clearRect() {}
+  // 28q: Zuschnitt (Hero-Bilder auf Rahmenform) als SVG-clipPath
+  save() { (this.st = this.st || []).push(0) }
+  clip() { const id = "phClip" + (SvgPen.cid = (SvgPen.cid || 0) + 1); this.out.push(`<defs><clipPath id="${id}"><path d="${this.d}"/></clipPath></defs>`, `<g clip-path="url(#${id})">`); if (this.st && this.st.length) this.st[this.st.length - 1]++ }
+  restore() { const n = this.st && this.st.length ? this.st.pop() : 0; for (let i = 0; i < n; i++) this.out.push("</g>") }
 }
 
 // ---------- Szene auslesen und aufbereiten ----------

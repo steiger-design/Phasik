@@ -1512,5 +1512,13 @@
  "ed.fmt.quer": "quer",
  "ed.file.szene": "Szene",
  "ed.deleteLayer.neu_anfangen": "Ebene gelöscht – neu anfangen: Grundform, Text oder SVG",
- "ed.grad.bleibt_stehen": "bleibt stehen"
+ "ed.grad.bleibt_stehen": "bleibt stehen",
+ "ed.hero.einpassung": "Bild in der Form",
+ "ed.hero.fuellen": "Füllen",
+ "ed.hero.fuellen_tip": "Bild füllt die Form ganz, Ränder werden abgeschnitten – für Fotos",
+ "ed.hero.einpassen": "Einpassen",
+ "ed.hero.einpassen_tip": "Bild liegt komplett in der Form – für Logos",
+ "ed.hero.zoom": "Zoom",
+ "ed.hero.x": "Ausschnitt ↔",
+ "ed.hero.y": "Ausschnitt ↕"
 }

@@ -2809,11 +2809,19 @@ function createEngine(host, initial, OPTS = {}) {
     }
     const labOf = (it) => (isHero(it) ? (P.hudHeroLabels || [])[it.hero] || it.label : it.label)
     const sizeOf = (it) => (isHero(it) ? P.hudHeroSize || 120 : it.size)
-    function heroDraw(it, x, y, s) {
+    // 28q: Bild auf die Rahmenform zugeschnitten – Füllen (Foto) oder Einpassen (Logo), dazu Zoom + Versatz je Bild
+    const INSET = { square: 0.9, circle: 0.7, diamond: 0.68, hexagon: 0.84 }
+    function heroDraw(it, x, y, s, shape) {
         const im = heroImg(it.hero); if (!im || !hc.drawImage) return
         const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw || !ih) return
-        const q = s * 0.78, k = Math.min(q / iw, q / ih), w = iw * k, h = ih * k
-        hc.drawImage(im, x - w / 2, y - h / 2, w, h)
+        const k0 = it.hero, fit = (P.hudHeroFits || [])[k0] || "fill", z = Math.max(0.2, +((P.hudHeroZooms || [])[k0] ?? 1) || 1)
+        const ox = +((P.hudHeroXs || [])[k0] || 0), oy = +((P.hudHeroYs || [])[k0] || 0), sh = shape || "square"
+        const q = fit === "fit" ? s * (INSET[sh] || 0.9) : s, k = (fit === "fit" ? Math.min(q / iw, q / ih) : Math.max(q / iw, q / ih)) * z, w = iw * k, h = ih * k
+        const cx = x + ox * s * 0.5, cy = y + oy * s * 0.5
+        if (hc.clip) { hc.save(); framePath(x, y, s, sh); hc.clip() }
+        hc.drawImage(im, cx - w / 2, cy - h / 2, w, h)
+        if (hc.clip) hc.restore()
+        if (fit === "fill" && P.hudStyle !== "minimal" && P.hudStyle !== "brackets") { framePath(x, y, s, sh); hc.stroke() } // Kontur über dem Bild
     }
     // 19c: Drahtgitter um die Form – Würfelrahmen oder Kugelgitter, dreht mit; hintere Linien schwächer
     const wireOn = () => !!P.hudWire && P.hudWire !== "off" && (P.hudWireShow !== "scan" || scan.amt > 0.01)
@@ -2930,7 +2938,7 @@ function createEngine(host, initial, OPTS = {}) {
                 if (shape === "square") brackets(x, y, s)
                 else { hc.setLineDash([s * 0.22, s * 0.32]); framePath(x, y, s, shape); hc.stroke(); hc.setLineDash([]) }
             } else { framePath(x, y, s, shape); fillFrame(cFr, p.a, x, y, s); hc.stroke() }
-            if (isHero(it)) heroDraw(it, x, y, s)
+            if (isHero(it)) heroDraw(it, x, y, s, shape)
             if (P.hudStyle !== "minimal" || it.v < 0.35 || isHero(it)) {
                 hc.fillStyle = cTx
                 hc.fillText(labOf(it), x + s / 2 + 4, y - s / 2 + fs)
@@ -3868,7 +3876,7 @@ function createEngine(host, initial, OPTS = {}) {
                     if (shape === "square") brackets(x, y, sz)
                     else { hc.setLineDash([sz * 0.22, sz * 0.32]); framePath(x, y, sz, shape); hc.stroke(); hc.setLineDash([]) }
                 } else { framePath(x, y, sz, shape); fillFrame(cFr, 1, x, y, sz); hc.stroke() }
-                if (isHero(it)) heroDraw(it, x, y, sz)
+                if (isHero(it)) heroDraw(it, x, y, sz, shape)
                 if (P.hudStyle !== "minimal" || it.v < 0.35 || isHero(it)) {
                     hc.fillStyle = cTx; hc.fillText(labOf(it), x + sz / 2 + 4 * s, y - sz / 2 + fs)
                     if (P.hudStyle === "tech" && it.v > 0.5) {
