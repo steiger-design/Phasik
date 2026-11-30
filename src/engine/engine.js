@@ -3290,6 +3290,10 @@ function createEngine(host, initial, OPTS = {}) {
     let prev = performance.now()
     function clock() { return T }
     // ein Bild weiterrechnen und zeichnen (Live-Schleife und Video-Export teilen sich das)
+    // 30.11. Loop-Modus fürs Video: Frequenzen auf ganze Schwingungen je Videolänge runden → nach genau einer Länge steht alles wie am Anfang
+    const TAU = Math.PI * 2
+    const loopF = (w) => { const L = rec && rec.loopL; return L ? (Math.round((w * L) / TAU) * TAU) / L : w } // zu langsam für die Länge → steht still
+    const loopRate = (w) => { const L = rec && rec.loopL; if (!L) return w; const n = Math.round((w * L) / TAU); return n >= 1 ? (n * TAU) / L : w } // unter einer halben Drehung: bleibt (Überblendung fängt es ab)
     function tick(dt) {
         if (!paused) T += dt
         const t = T
@@ -3310,22 +3314,23 @@ function createEngine(host, initial, OPTS = {}) {
                 omega.multiplyScalar(Math.exp((-dt * 3) / Math.max(0.3, P.settle)))
             }
             // Dauerdrehung (optional)
-            if (P.spin > 0 && !reduceMotion && !paused && SH.tool !== "arrange") rotateBody(0, 1, 0, P.spin * 1.2 * dt * (P.spinDir || 1))
+            if (P.spin > 0 && !reduceMotion && !paused && SH.tool !== "arrange") rotateBody(0, 1, 0, loopRate(P.spin * 1.2) * dt * (P.spinDir || 1))
             // 3) Heimkehren: nach der Wartezeit langsam zurück in die Frontansicht
-            if (performance.now() - viewAnim < 1400) body.slerp(home, 1 - Math.exp(-dt * 5))
+            if (rec && rec.loopL) { /* Loop: keine Heimkehr während der Aufnahme */ }
+            else if (performance.now() - viewAnim < 1400) body.slerp(home, 1 - Math.exp(-dt * 5))
             else if (!paused && P.returnHome && P.spin <= 0 && idle > P.homeDelay && SH.tool !== "arrange") body.slerp(home, 1 - Math.exp(-dt * 0.8))
         }
         // 2) Wabern: sanftes Pendeln, beim Anfassen ausgeblendet
         wobbleAmt += ((dragging || SH.tool === "arrange" ? 0 : 1) - wobbleAmt) * (1 - Math.exp(-dt * 1.5))
         const d = (reduceMotion ? 0 : P.drift) * wobbleAmt
         euler.set(
-            Math.sin(t * 0.29 + 2) * 0.1 * d,
-            (Math.sin(t * 0.37) * 0.3 + Math.sin(t * 0.23 + 1) * 0.12) * d,
-            Math.sin(t * 0.19) * 0.04 * d
+            Math.sin(t * loopF(0.29) + 2) * 0.1 * d,
+            (Math.sin(t * loopF(0.37)) * 0.3 + Math.sin(t * loopF(0.23) + 1) * 0.12) * d,
+            Math.sin(t * loopF(0.19)) * 0.04 * d
         )
         wobble.setFromEuler(euler)
         group.quaternion.multiplyQuaternions(body, wobble)
-        group.position.y = Math.sin(t * 0.5) * 0.05 * d
+        group.position.y = Math.sin(t * loopF(0.5)) * 0.05 * d
         group.updateMatrixWorld()
         uniforms.uInvModel.value.copy(group.matrixWorld).invert()
         if (P.furOn) fur.tickLag(dt, P, dragging || !!SH.grab)
@@ -3794,7 +3799,8 @@ function createEngine(host, initial, OPTS = {}) {
     function videoBegin(o) {
         const aspect = o.aspect, Wo = Math.max(16, Math.round(o.width)), Ho = Math.max(16, Math.round(Wo / aspect)), ez = Math.max(6.2, 5.6 / aspect)
         if (raf) { cancelAnimationFrame(raf); raf = 0 }
-        rec = { W, H, PRv, cam: { ...CAM }, paused, T, pr: renderer.getPixelRatio() }
+        rec = { W, H, PRv, cam: { ...CAM }, paused, T, pr: renderer.getPixelRatio(), loopL: o.loopLen > 0 ? o.loopLen : 0, omega: omega.clone(), body: body.clone(), idle }
+        if (rec.loopL) omega.set(0, 0, 0) // 30.11. Loop: kein ausklingender Schwung – der wäre am Ende anders als am Anfang
         W = Wo; H = Ho; PRv = 1
         renderer.setPixelRatio(1); renderer.setSize(Wo, Ho, false); camera.aspect = aspect
         Object.assign(CAM, { z: ez, zoom: o.zoom || 1, panX: (o.ox || 0) * Ho, panY: (o.oy || 0) * Ho }); applyCam()
@@ -3811,7 +3817,7 @@ function createEngine(host, initial, OPTS = {}) {
         Object.assign(CAM, rec.cam); applyCam()
         { const bs = new THREE.Vector2(); renderer.getDrawingBufferSize(bs); fur.U.uRes.value.copy(bs); fur.U.uDpr.value = PRv }
         makeTargets(); resizeHud(W, H)
-        paused = rec.paused; T = rec.T; stampUniforms(); clearTrails()
+        paused = rec.paused; T = rec.T; omega.copy(rec.omega); body.copy(rec.body); idle = rec.idle; stampUniforms(); clearTrails() // Lage wie vor der Aufnahme
         rec = null; prev = performance.now()
         { const w = host.clientWidth, h = host.clientHeight; if (w && h && (w !== W || h !== H)) resize() } // Fenster während der Aufnahme verändert
         if (!raf && !destroyed) raf = requestAnimationFrame(frame)

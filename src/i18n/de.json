@@ -1480,5 +1480,11 @@
  "ed.scene.kein_format": "Diese Datei ist keine Phasik-Szene",
  "ed.scene.leer": "Noch leer. Beim Speichern und bevor du eine Szene ersetzt, landet sie hier.",
  "ed.scene.zu_gross": "Szene zu groß für „Zuletzt verwendet“ – bitte als Datei speichern",
- "ed.scene.link_zu_lang": " · für einen Link zu lang – Datei speichern"
+ "ed.scene.link_zu_lang": " · für einen Link zu lang – Datei speichern",
+ "ed.bg.weichheit": "Weichheit lässt die Farben sanft ineinanderlaufen – ohne harte Kante an den Stopps und ohne Grauschleier dazwischen.",
+ "ed.vid.loop_suche": "Nahtloser Loop: Drehung und Wabern werden so gerechnet, dass sie nach genau der Videolänge wieder am Anfang stehen. Eine sehr langsame Drehung, die in der Länge keine halbe Runde schafft, und frei fliegende Partikel fängt eine kurze Überblendung ab.",
+ "ed.vid.dreh_langsam": "Die Dauerdrehung schafft in dieser Länge keine halbe Runde – der Loop schließt dann nur über die Überblendung. Für einen sauberen Loop:",
+ "ed.vid.laenge_umdrehung": "Länge {v} s ({k} × eine Umdrehung)",
+ "ed.vid.dreh_zu_langsam": "Die Dauerdrehung ist für einen nahtlosen Loop bis 20 s zu langsam – Dauerdrehung erhöhen oder mit der Überblendung leben.",
+ "ed.vidInfo.etwa": "etwa "
 }

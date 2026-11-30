@@ -1,6 +1,6 @@
 // Phasik-Editor: Preset-Schema, Bühne, Ebenen, Zustand, UI, Module, Export, Standbild, Video, Start
 import { THREE, SHAPES, SHAPE_ORDER, parseColor, prepCustomShape, createEngine } from "../engine/engine.js"
-import { hx2, toHex, bgStops, stopsAt } from "../engine/gradient.js"
+import { hx2, toHex, bgStops, stopsAt, bgDrawStops } from "../engine/gradient.js"
 import { t as tx, lang, setLang } from "./i18n.js"
 const UNTITLED = new Set(["Unbenannt", "Untitled", ""])
 // Zahlen in der Sprache der Oberfläche: Dezimalkomma bzw. -punkt, Tausender
@@ -232,8 +232,8 @@ function bgTone(b) {
   return toHex(acc).toLowerCase()
 }
 function bgCss(b) {
-  if (b.type === "linear") return `linear-gradient(${b.angle ?? 180}deg, ${stopsCss(bgStops(b))})`
-  if (b.type === "radial") { const r = Math.round((b.spread ?? 1) * 100); return `radial-gradient(ellipse ${r}% ${r}% at ${Math.round((b.cx ?? 0.5) * 100)}% ${Math.round((b.cy ?? 0.5) * 100)}%, ${stopsCss(bgStops(b))})` }
+  if (b.type === "linear") return `linear-gradient(${b.angle ?? 180}deg, ${stopsCss(bgDrawStops(b))})`
+  if (b.type === "radial") { const r = Math.round((b.spread ?? 1) * 100); return `radial-gradient(ellipse ${r}% ${r}% at ${Math.round((b.cx ?? 0.5) * 100)}% ${Math.round((b.cy ?? 0.5) * 100)}%, ${stopsCss(bgDrawStops(b))})` }
   return b.color
 }
 function bgName(b) { return !b.enabled ? "transparent" : b.type === "linear" ? tx("ui.verlauf_linear") : b.type === "radial" ? tx("ui.verlauf_radial") : b.color }
@@ -247,17 +247,17 @@ function bgGeo(b, W, H) {
 }
 function bgSvg(b, W, H) {
   if (b.type !== "linear" && b.type !== "radial") return `<rect width="${W}" height="${H}" fill="${b.color}"/>`
-  const g = bgGeo(b, W, H), st = bgStops(b).map((x) => `<stop offset="${+x.p.toFixed(4)}" stop-color="${x.c}"/>`).join("")
+  const g = bgGeo(b, W, H), st = bgDrawStops(b).map((x) => `<stop offset="${+x.p.toFixed(4)}" stop-color="${x.c}"/>`).join("")
   const def = b.type === "linear"
     ? `<linearGradient id="phBg" gradientUnits="userSpaceOnUse" x1="${g.x1.toFixed(1)}" y1="${g.y1.toFixed(1)}" x2="${g.x2.toFixed(1)}" y2="${g.y2.toFixed(1)}">${st}</linearGradient>`
     : `<radialGradient id="phBg" gradientUnits="userSpaceOnUse" cx="${g.cx.toFixed(1)}" cy="${g.cy.toFixed(1)}" r="${g.r.toFixed(1)}" gradientTransform="translate(${g.cx.toFixed(1)} ${g.cy.toFixed(1)}) scale(1 ${g.k.toFixed(4)}) translate(${(-g.cx).toFixed(1)} ${(-g.cy).toFixed(1)})">${st}</radialGradient>`
   return `<defs>${def}</defs><rect width="${W}" height="${H}" fill="url(#phBg)"/>`
 }
 function bgPaint(ctx, b, W, H) {
-  if (b.type === "linear") { const g = bgGeo(b, W, H), gr = ctx.createLinearGradient(g.x1, g.y1, g.x2, g.y2); bgStops(b).forEach((x) => gr.addColorStop(x.p, x.c)); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); return }
+  if (b.type === "linear") { const g = bgGeo(b, W, H), gr = ctx.createLinearGradient(g.x1, g.y1, g.x2, g.y2); bgDrawStops(b).forEach((x) => gr.addColorStop(x.p, x.c)); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); return }
   if (b.type === "radial") {
     const g = bgGeo(b, W, H); ctx.save(); ctx.translate(g.cx, g.cy); ctx.scale(1, g.k)
-    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r); bgStops(b).forEach((x) => gr.addColorStop(x.p, x.c))
+    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r); bgDrawStops(b).forEach((x) => gr.addColorStop(x.p, x.c))
     ctx.fillStyle = gr; ctx.fillRect(-g.cx, -g.cy / g.k, W, H / g.k); ctx.restore(); return
   }
   ctx.fillStyle = b.color; ctx.fillRect(0, 0, W, H)
@@ -1095,10 +1095,10 @@ function blendChipCtl(label, path, previewEl) {
 // Verlauf wird in Rahmen-Koordinaten gebaut (wie im Export) und auf die ganze Bühne gemalt – Canvas-Verläufe laufen an den Enden in ihrer Farbe weiter
 function bgPaintExt(ctx, b, fx, fy, fw, fh, SW, SH) {
   ctx.save(); ctx.translate(fx, fy)
-  if (b.type === "linear") { const g = bgGeo(b, fw, fh), gr = ctx.createLinearGradient(g.x1, g.y1, g.x2, g.y2); bgStops(b).forEach((x) => gr.addColorStop(x.p, x.c)); ctx.fillStyle = gr; ctx.fillRect(-fx, -fy, SW, SH) }
+  if (b.type === "linear") { const g = bgGeo(b, fw, fh), gr = ctx.createLinearGradient(g.x1, g.y1, g.x2, g.y2); bgDrawStops(b).forEach((x) => gr.addColorStop(x.p, x.c)); ctx.fillStyle = gr; ctx.fillRect(-fx, -fy, SW, SH) }
   else if (b.type === "radial") {
     const g = bgGeo(b, fw, fh); ctx.translate(g.cx, g.cy); ctx.scale(1, g.k)
-    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r); bgStops(b).forEach((x) => gr.addColorStop(x.p, x.c))
+    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, g.r); bgDrawStops(b).forEach((x) => gr.addColorStop(x.p, x.c))
     ctx.fillStyle = gr; ctx.fillRect(-fx - g.cx, (-fy - g.cy) / g.k, SW, SH / g.k)
   } else { ctx.fillStyle = b.color; ctx.fillRect(-fx, -fy, SW, SH) }
   ctx.restore()
@@ -2891,6 +2891,7 @@ const MODULES = {
         // 13a: Verlauf mit bis zu 8 Farbstopps; Farbe 1/2 bleiben als erste/letzte Farbe mitgeführt (ältere Exporte, Looks)
         const setSt = (st, live) => edit((p) => { p.background.stops = st.map((x) => ({ p: x.p, c: x.c })); p.background.color = st[0].c; p.background.color2 = st[st.length - 1].c; p.background.enabled = true }, { live })
         out.push(gradCtl(tx("ui.verlauf"), { get: () => bgStops(S.background), set: setSt, colors: COLS }))
+        out.push(slider({ label: tx("ui.weichheit"), path: "background.soft", min: 0, max: 1, step: 0.05, unit: "%" }), note(tx("ed.bg.weichheit"))) // 30.11.
         out.push(button(tx("ui.umkehren"), () => { setSt(bgStops(S.background).map((x) => ({ p: +(1 - x.p).toFixed(3), c: x.c })).sort((a, c) => a.p - c.p), false); commitHistory(); renderPanel() }))
         if (b.type === "linear") out.push(fold("verlauf", tx("ui.richtung3"), ["background.angle"], () => `linear · ${Math.round(S.background.angle)}°`, [
           xyCtl(tx("ui.richtung"), { mode: "angle", get: () => S.background.angle ?? 180, set: (a, live) => edit((p) => (p.background.angle = a), { live }), reset: () => edit((p) => (p.background.angle = 180)) }),
@@ -5797,11 +5798,29 @@ function vidSize() {
   return { a, w, h }
 }
 function vidCodec() { return typeof VideoEncoder === "undefined" ? "" : "ok" }
+// 30.11.: langsame Dauerdrehung + nahtloser Loop → Länge auf ganze Umdrehungen anbieten (sonst bleibt nur die Überblendung)
+function loopTurn(L) {
+  let slow = null
+  S.layers.forEach((Ly, i) => { if (!Ly.visible || Ly.empty) return; const sp = (layerPreset(i).motion || {}).spin || 0; if (sp <= 0) return
+    const rate = sp * (Ly.motion ?? 1) * 1.2, turns = (rate * L) / (Math.PI * 2); if (turns < 0.5 && (!slow || rate < slow.rate)) slow = { rate } })
+  if (!slow) return null
+  const P = (Math.PI * 2) / slow.rate, k = Math.max(1, Math.round(L / P)), len = Math.round(k * P * 10) / 10
+  return len <= 20 ? { len, k } : { tooSlow: true }
+}
+function syncLoopHint() {
+  const el = $("#loopHint"); if (!el) return
+  const o = vidOpts(), r = o.loop ? loopTurn(o.len) : null
+  if (!r) { el.innerHTML = ""; return }
+  if (r.tooSlow) { el.innerHTML = `<div class="note">${tx("ed.vid.dreh_zu_langsam")}</div>`; return }
+  el.innerHTML = `<div class="note">${tx("ed.vid.dreh_langsam")}</div>`
+  const b = button(tx("ed.vid.laenge_umdrehung", { v: String(r.len).replace(".", DEC), k: r.k }), () => { UIST.video.len = r.len; saveUI(); vidCtls.forEach((c) => c._sync && c._sync()); vidInfo() }, "ghost"); el.appendChild(b)
+}
 function vidInfo() {
   const o = vidOpts(), z = vidSize()
-  $("#vidInfo").textContent = `${z.w} × ${z.h} · ${o.len} s · ${o.fps} fps${o.loop ? tx("ed.vidInfo.nahtlose_schleife") : ""}`
+  syncLoopHint()
+  $("#vidInfo").textContent = `${z.w} × ${z.h} · ${String(o.len).replace(".", DEC)} s · ${o.fps} fps${o.loop ? tx("ed.vidInfo.nahtlose_schleife") : ""}`
   const est = Math.round(((o.len + (o.loop ? 0.4 : 0)) * o.fps * (z.w * z.h) / (1920 * 1080)) / (isPhone() ? 4 : 12))
-  $("#vidNote").innerHTML = (vidCodec() ? tx("ed.vidInfo.wird_als_mp4_h", { v: est < 60 ? tx("ui.unter_einer_minute") : "etwa " + Math.round(est / 60) + tx("ed.vidInfo.minuten") }) : tx("ed.vidInfo.dieser_browser_kann_noch")) +
+  $("#vidNote").innerHTML = (vidCodec() ? tx("ed.vidInfo.wird_als_mp4_h", { v: est < 60 ? tx("ui.unter_einer_minute") : tx("ed.vidInfo.etwa") + Math.round(est / 60) + tx("ed.vidInfo.minuten") }) : tx("ed.vidInfo.dieser_browser_kann_noch")) +
     tx("ed.vidInfo.live_eingriffe_scan_glitch")
 }
 function buildVidCtl() {
@@ -5811,6 +5830,8 @@ function buildVidCtl() {
   add(segCtl(tx("ui.bilder_pro_sekunde"), "ui.video.fps", [["30", "30"], ["60", "60"]], true, { get: () => String(UIST.video.fps), pick: (v) => { UIST.video.fps = +v; saveUI(); vidInfo(); vidCtls.forEach((c) => c._sync && c._sync()) } }))
   add(segCtl(tx("ui.groesse"), "ui.video.scale", [["1", "100 %"], ["0.5", "50 %"]], true, { get: () => String(UIST.video.scale), pick: (v) => { UIST.video.scale = +v; saveUI(); vidInfo(); vidCtls.forEach((c) => c._sync && c._sync()) } }))
   add(toggle(tx("ui.ein_loop_nahtlos"), "ui.video.loop", () => vidInfo()))
+  add(note(tx("ed.vid.loop_suche"))) // 30.11.
+  { const lh = document.createElement("div"); lh.id = "loopHint"; box.appendChild(lh) }
   if ((S.floor || DEFAULT.floor).shadow > 0.001) add(toggle(tx("ui.bodenschatten2"), "ui.video.shadow"))
   add(note(tx("ed.buildVidCtl.ein_loop_das_ende")))
   requestAnimationFrame(() => $$(".segx", box).forEach((x) => x._place && x._place()))
@@ -5887,7 +5908,7 @@ async function renderVideo() {
   const keep = []
   try {
     enc.configure(cfg)
-    for (const l of layers) { l.size = l.x.eng.videoBegin({ aspect: z.a, width: z.w, zoom: S.camera.zoom, ox: S.camera.x, oy: S.camera.y }); began.push(l) }
+    for (const l of layers) { l.size = l.x.eng.videoBegin({ aspect: z.a, width: z.w, zoom: S.camera.zoom, ox: S.camera.x, oy: S.camera.y, loopLen: o.loop ? out / fps : 0 }); began.push(l) } // 30.11.: Loop-Modus – Drehung/Wabern schließen nach genau einer Länge
     const step = () => layers.forEach((l) => l.x.eng.videoFrame(1 / fps))
     const l0w = () => layers[0].size.width || z.w, l0h = () => layers[0].size.height || z.h
     // 21c: Bodenschatten folgt dem Objekt im Video wie auf der Bühne (gleiche Nachführung, je Bild umgerechnet)

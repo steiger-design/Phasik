@@ -1480,5 +1480,11 @@
  "ed.scene.kein_format": "This file is not a Phasik scene",
  "ed.scene.leer": "Empty so far. Scenes land here when you save them and before you replace one.",
  "ed.scene.zu_gross": "Scene too large for “Recent” – please download it as a file",
- "ed.scene.link_zu_lang": " · too long for a link – download the file"
+ "ed.scene.link_zu_lang": " · too long for a link – download the file",
+ "ed.bg.weichheit": "Softness lets the colors flow into each other – no hard edge at the stops and no gray haze in between.",
+ "ed.vid.loop_suche": "Seamless loop: rotation and sway are timed to return to their start after exactly the video length. A very slow spin that doesn’t make half a turn in that time, and free-flying particles, are covered by a short crossfade.",
+ "ed.vid.dreh_langsam": "The auto-rotation doesn’t make half a turn in this length – the loop then only closes through the crossfade. For a clean loop:",
+ "ed.vid.laenge_umdrehung": "Length {v} s ({k} × one turn)",
+ "ed.vid.dreh_zu_langsam": "The auto-rotation is too slow for a seamless loop up to 20 s – raise the auto-rotation or live with the crossfade.",
+ "ed.vidInfo.etwa": "about "
 }
