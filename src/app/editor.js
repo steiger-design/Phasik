@@ -2095,6 +2095,11 @@ function colorCtl(label, path, opts) {
   const rec = (UIST.recent || []).filter((c) => !list.some(([v]) => String(v).toUpperCase() === c)).slice(0, 4)
   if (rec.length) { const sp = document.createElement("span"); sp.className = "swsep"; sp.title = tx("ui.zuletzt_benutzt"); box.appendChild(sp)
     rec.forEach((c) => { const b = document.createElement("button"); b.className = "swatch sh rec"; b.style.setProperty("--c", c); b.title = tx("ed.colorCtl.zuletzt_benutzt") + c; b.dataset.v = c; b.addEventListener("click", () => { tick(8); edit((p) => set(p, path, c)) }); box.appendChild(b) }) }
+  // 30.11. (Arne): Farbfelder in benannte Gruppen – Palette · Eigene (Pipette, Wähler, Meine Palette, Verlauf) · Zuletzt benutzt
+  { const kids = [...box.children], grp = (lab, els) => { if (!els.length) return; const g = document.createElement("div"); g.className = "swg"; g.innerHTML = `<div class="swl">${lab}</div><div class="sws"></div>`; els.forEach((x) => $(".sws", g).appendChild(x)); box.appendChild(g) }
+    const pre = kids.filter((x) => x.matches(".swatch[data-v]:not(.rec)")), rec = kids.filter((x) => x.matches(".swatch.rec")), tools = kids.filter((x) => !pre.includes(x) && !rec.includes(x) && !x.matches(".swsep"))
+    box.textContent = ""; box.classList.add("grouped")
+    grp(tx("ui.farben_palette"), pre); grp(tx("ui.farben_eigene"), tools); grp(tx("ui.zuletzt_benutzt"), rec) }
   el._sync = () => {
     const v = get(S, path), gOn = !!(opts.gradient && opts.gradient.on()); let found = gOn
     $$(".swatch[data-v]", box).forEach((b) => { const on = !gOn && b.dataset.v.toUpperCase() === String(v).toUpperCase(); b.classList.toggle("on", on); found ||= on })
@@ -2361,6 +2366,15 @@ function fold(id, title, paths, sum, items, opt = {}) {
   return el
 }
 function sectionHead(t) { const el = document.createElement("div"); el.className = "shead px"; el.textContent = t; return el }
+// 30.11. Regel (Arne): Regler, die gerade nichts bewirken, sind gesperrt – mit Hinweis, was fehlt, und Knopf zum Einschalten
+function needs(ok, hint, onLabel, enable, items) {
+  if (ok) return items
+  const h = document.createElement("div"); h.className = "needhint"
+  h.appendChild(note(hint)); h.appendChild(button(onLabel, () => { tick(8); enable(); syncDockOn(); renderPanel(); syncUI() }, "ghost"))
+  const w = document.createElement("div"); w.className = "needoff"; w.setAttribute("aria-disabled", "true"); w.inert = true
+  items.forEach((x) => x && w.appendChild(x))
+  return [h, w]
+}
 function note(t) { const el = document.createElement("div"); el.className = "note"; el.innerHTML = t; return el }
 function textCtl(label, path, toVal, fromVal) {
   const el = document.createElement("div")
@@ -2481,7 +2495,7 @@ const MODULES = {
       ]),
       shapePicker(),
       ...(["kugel", "plate"].includes(S.form.particle.shape) ? [note(S.form.particle.shape === "kugel" ? tx("ed.x.kugel_wirkt_ab_mittlerer") : tx("ed.x.plaettchen_liegen_flach_auf"))] : []),
-      ...(S.form.particle.shape === "plate" ? [slider({ label: tx("ui.glitzer"), path: "form.particle.glitter", min: 0, max: 1, step: 0.05, unit: "%" })] : []),
+      ...(S.form.particle.shape === "plate" ? needs(!!(S.light && S.light.enabled), tx("ed.needs.glitzer_licht"), tx("ui.licht_einschalten"), () => setP("light.enabled", true), [slider({ label: tx("ui.glitzer"), path: "form.particle.glitter", min: 0, max: 1, step: 0.05, unit: "%" })]) : []),
       slider({ label: tx("ui.staubhof"), path: "form.dust", min: 0, max: 1, step: 0.05, unit: "%" }),
       ...((S.form.dust || 0) > 0 ? [slider({ label: tx("ui.weite"), path: "form.dustR", min: 0, max: 1, step: 0.05, unit: "%" })] : []),
       ...(S.form.particle.shape === "custom" ? [button(S.form.particle.svg ? tx("ui.andere_form_laden") : tx("ed.x.eigene_form_laden_svg"), () => $("#shapeIn").click(), "ghost"), note(S.form.particle.svg ? tx("ed.x.form", { v: escX(S.form.particle.name || tx("ui.eigene")) }) + (customPrep && customPrep.nodes > 400 ? tx("ed.x.sehr_detailreich_das_svg") : "") : tx("ed.x.ein_einfaches_svg_icon"))] : []),
@@ -2671,7 +2685,7 @@ const MODULES = {
           slider({ label: tx("ui.wabern"), path: "fur.waber", min: 0, max: 1, step: 0.05, unit: "%" }),
           slider({ label: tx("ui.dicke"), path: "fur.thickness", min: 0.2, max: 6, step: 0.1 }),
           slider({ label: tx("ed.strich.verjuengung_gleich_spitz"), path: "fur.taper", min: 0, max: 1, step: 0.05, unit: "%" }),
-          slider({ label: tx("ui.windfang"), path: "fur.catch", min: 0, max: 1, step: 0.05, unit: "%" }),
+          ...needs(S.wind.enabled, tx("ed.needs.windfang_wind"), tx("ui.wind_einschalten"), () => setP("wind.enabled", true), [slider({ label: tx("ui.windfang"), path: "fur.catch", min: 0, max: 1, step: 0.05, unit: "%" })]),
         ]),
         // 17c: Fell-Licht wohnt jetzt hier (Puls + eigene Lichtfarbe); Glow selbst bleibt global
         fold("furlight", tx("ui.fell_licht"), ["fur.light", "glow.furGrad", "glow.pulse", "glow.reach", "glow.pulseSpeed", "glow.pulseLength", "glow.pulseCount", "glow.pulseRandom"], () => (S.glow.pulse > 0 ? tx("ed.furlight.puls", { pulse: pc(S.glow.pulse) }) : tx("ui.kein_puls")) + (S.fur.light && S.fur.light !== "auto" ? tx("ed.furlight.eigene_farbe") : ""), [
@@ -3043,7 +3057,7 @@ const MODULES = {
           { get: () => (isFur ? "fur" : ch), pick: (v) => pickChan(v === "fur" ? B.furLast || "furLen" : v) }),
         // 16c: Fell – Eigenschaft wählen, dann Pinsel
         ...(isFur ? [segCtl(tx("ui.fell2"), null, [["furLen", ICN.paint.longer, tx("ui.laenge")], ["furThick", ICN.paint.thick, tx("ui.dicke")], ["furCol", ICN.paint.color, tx("ui.farbe")], ["comb", ICN.paint.comb, tx("ui.kaemmen")]], true, { get: () => ch, pick: pickChan })] : []),
-        ...(furOff ? [note(tx("ed.x.das_fell_ist_aus")), button(tx("ui.fell_einschalten"), () => { setP("fur.enabled", true); renderPanel() })] : []),
+        ...needs(!furOff, tx("ed.x.das_fell_ist_aus"), tx("ui.fell_einschalten"), () => setP("fur.enabled", true), [
         ...(ch === "furLen" ? [toggle(tx("ed.x.fell_nur_wo_gemalt"), "paint.furOnly", () => { if (S.paint.furOnly) { B.mode = "here"; if (!S.fur.enabled) setP("fur.enabled", true) } else if (B.mode === "here") B.mode = "paint"; syncBrush(); saveUI(); renderPanel() })] : []),
         segCtl(tx("ui.pinsel"), null, PCH_MODES[ch].map(([v, ic, t]) => [v, ICN.paint[ic], t + " (X wechselt)"]), true, { get: () => B.mode, pick: (v) => { B.mode = v; syncBrush(); saveUI(); renderPanel() } }),
         ...(ch === "color" ? [colorCtl(tx("ui.pinselfarbe"), "paint.color", { colors: ["signal", "#1A1816", "#ECE6DB", "#2F7BD8", "#F2C230", "#3E9B5C", "#8E5BD6"] })] : []),
@@ -3061,6 +3075,7 @@ const MODULES = {
           : ch === "furThick" ? tx("ed.x.dicker_bis_zum_dreifachen")
           : ch === "furCol" ? tx("ed.x.die_fellfarbe_gilt_nur")
           : tx("ed.x.die_gemalte_farbe_ersetzt")),
+        ]),
       ]
     } },
   formen: { title: tx("ui.verformen"), sub: tx("ed.x.verformer_stapel_ziehen_auf"), keys: ["deform"],

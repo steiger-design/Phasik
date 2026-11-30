@@ -1455,5 +1455,11 @@
  "ui.form_duplizieren": "Form duplizieren",
  "ed.dupForm.dupliziert": "<b>{name}</b> dupliziert – liegt genau auf dem Original, ziehen zum Verschieben",
  "ed.dupForm.maximal": "Höchstens 6 Formen je Ebene",
- "html.keysClose.form_duplizieren": "Form duplizieren"
+ "html.keysClose.form_duplizieren": "Form duplizieren",
+ "ui.farben_palette": "Palette",
+ "ui.farben_eigene": "Eigene Farbe",
+ "ed.needs.glitzer_licht": "Glitzer braucht Licht – ohne Licht blitzen die Plättchen nicht.",
+ "ed.needs.windfang_wind": "Windfang braucht Wind – ohne Wind bewegt sich das Fell nicht.",
+ "ui.licht_einschalten": "Licht einschalten",
+ "ui.wind_einschalten": "Wind einschalten"
 }

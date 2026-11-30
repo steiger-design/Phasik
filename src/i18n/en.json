@@ -1455,5 +1455,11 @@
  "ui.form_duplizieren": "Duplicate shape",
  "ed.dupForm.dupliziert": "<b>{name}</b> duplicated – sits exactly on the original, drag to move",
  "ed.dupForm.maximal": "At most 6 shapes per layer",
- "html.keysClose.form_duplizieren": "Duplicate shape"
+ "html.keysClose.form_duplizieren": "Duplicate shape",
+ "ui.farben_palette": "Palette",
+ "ui.farben_eigene": "Custom color",
+ "ed.needs.glitzer_licht": "Glitter needs light – without light the chips don’t flash.",
+ "ed.needs.windfang_wind": "Wind catch needs wind – without wind the fur doesn’t move.",
+ "ui.licht_einschalten": "Turn on light",
+ "ui.wind_einschalten": "Turn on wind"
 }

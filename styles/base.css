@@ -685,6 +685,12 @@ details pre{font-size:10.5px;line-height:1.5;background:var(--soft);padding:12px
 /* 13a: Farbfelder – Pipette, zuletzt benutzt */
 .swatch.pip{background:var(--soft);color:var(--tinte);display:grid;place-items:center}
 .swsep{width:1px;align-self:stretch;margin:3px 3px;background:var(--line)}
+.swatches.grouped{display:block}
+.swg+.swg{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.swl{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinte2);opacity:.75;margin:0 0 5px}
+.sws{display:flex;gap:4px;flex-wrap:wrap}
+.sws>.swatch:first-child:not(.rec){--ctl:var(--k);--rtl:0px;--rbl:calc(var(--k)*1.4)}
+.sws>.swatch:last-child:not(.rec){--cbr:var(--k);--rbr:0px;--rtr:calc(var(--k)*1.4)}
 .swatch.rec{--rtl:13px;--rtr:13px;--rbr:13px;--rbl:13px}
 /* 13a: Verlaufs-Editor */
 .gctl{margin:0 0 6px}
@@ -917,3 +923,8 @@ body.lempty #dock #toolSeg{opacity:.35}
 .dhist button.cur{box-shadow:inset 0 0 0 2px var(--signal)}
 .dhist button .dn{position:absolute;right:4px;top:2px;font:500 9px var(--mono);opacity:.7}
 @media (hover:hover) and (pointer:fine){ .dhist button:not(.cur):hover{box-shadow:inset 0 0 0 1.5px var(--tinte)} }
+
+/* 30.11.: gesperrte Regler (Voraussetzung fehlt) */
+.needoff{opacity:.32;pointer-events:none;filter:grayscale(1)}
+.needhint{margin:0 0 12px;padding:10px 10px 0;border:1px dashed var(--line);border-radius:6px}
+.needhint .note{margin-top:0}
