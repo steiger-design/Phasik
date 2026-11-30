@@ -338,8 +338,6 @@
  "ui.partikelgroesse": "Particle size",
  "ui.fein": "Fine",
  "ui.sehr_fein": "Very fine",
- "ed.dichteRef.auf_der_buehne": " · on the stage",
- "ed.dichteRef.die_dichte_teilt_ein": "Density splits one particle budget across all layers – that’s why it lives on the <b>Stage</b>.",
  "ui.zur_buehne": "Go to stage",
  "ed.x.kugel_wirkt_ab_mittlerer": "Sphere works from medium particle size up – every dot has a light and a shadow side.",
  "ed.x.plaettchen_liegen_flach_auf": "Flakes lie flat on the surface, slightly tilted: as it turns, different ones sparkle – more glitter = more tilt, harder flashes.",
@@ -608,7 +606,6 @@
  "ed.licht.licht_aus_alle_partikel": "Light off: all particles equally bright.",
  "ed.dichte.partikel": "{v} · {v2} particles",
  "ed.dichte.dichte_partikel_gesamt_ebenen": "Density <b>{v}</b> · {v2} particles in total – layers are rebuilt",
- "ed.dichte.partikel_fuer_alle_ebenen": "{v} particles for all layers, split by size.",
  "ed.dichte.am_schoensten_mit_form": " Looks best with shape <b>Grain</b> and a small particle size. Costs computing power – fur stays at {v} hairs.",
  "ed.x.buehne_alles_was_fuer": "Stage = everything that applies to all layers and is exported. Background off means: transparent export.",
  "ui.form": "SHAPE",
@@ -1486,5 +1483,11 @@
  "ed.vid.dreh_langsam": "The auto-rotation doesn’t make half a turn in this length – the loop then only closes through the crossfade. For a clean loop:",
  "ed.vid.laenge_umdrehung": "Length {v} s ({k} × one turn)",
  "ed.vid.dreh_zu_langsam": "The auto-rotation is too slow for a seamless loop up to 20 s – raise the auto-rotation or live with the crossfade.",
- "ed.vidInfo.etwa": "about "
+ "ed.vidInfo.etwa": "about ",
+ "ed.dichteL.text": "Applies to this layer only – the others stay as they are. Every layer costs its own particles; shapes within a layer share its particles.",
+ "ed.dichteL.gesetzt": "Density of this layer: <b>{v}</b> · {n} particles",
+ "ed.dichteL.gedeckelt": " The scene is above {v} particles – all layers are trimmed together a little.",
+ "ui.dichte_alle": "DENSITY OF ALL LAYERS",
+ "ui.gemischt": "mixed",
+ "ed.dichte.alle_text": "Sets all layers to the same density ({v} particles in total). Adjust single layers under Appearance → Density."
 }

@@ -338,8 +338,6 @@
  "ui.partikelgroesse": "Partikelgröße",
  "ui.fein": "Fein",
  "ui.sehr_fein": "Sehr fein",
- "ed.dichteRef.auf_der_buehne": " · auf der Bühne",
- "ed.dichteRef.die_dichte_teilt_ein": "Die Dichte teilt ein Partikelbudget auf alle Ebenen auf – darum steht sie auf der <b>Bühne</b>.",
  "ui.zur_buehne": "Zur Bühne",
  "ed.x.kugel_wirkt_ab_mittlerer": "Kugel wirkt ab mittlerer Partikelgröße – jeder Punkt hat Licht- und Schattenseite.",
  "ed.x.plaettchen_liegen_flach_auf": "Plättchen liegen flach auf der Oberfläche und sind leicht verkippt: beim Drehen funkeln immer andere auf – mehr Glitzer = mehr Verkippung, härteres Aufblitzen.",
@@ -608,7 +606,6 @@
  "ed.licht.licht_aus_alle_partikel": "Licht aus: alle Partikel gleich hell.",
  "ed.dichte.partikel": "{v} · {v2} Partikel",
  "ed.dichte.dichte_partikel_gesamt_ebenen": "Dichte <b>{v}</b> · {v2} Partikel gesamt – Ebenen werden neu aufgebaut",
- "ed.dichte.partikel_fuer_alle_ebenen": "{v} Partikel für alle Ebenen, geteilt nach Größe.",
  "ed.dichte.am_schoensten_mit_form": " Am schönsten mit Form <b>Korn</b> und kleiner Partikelgröße. Kostet Rechenleistung – Fell bleibt bei {v} Haaren.",
  "ed.x.buehne_alles_was_fuer": "Bühne = alles, was für alle Ebenen gilt und mit exportiert wird. Hintergrund aus heißt: Export transparent.",
  "ui.form": "FORM",
@@ -1486,5 +1483,11 @@
  "ed.vid.dreh_langsam": "Die Dauerdrehung schafft in dieser Länge keine halbe Runde – der Loop schließt dann nur über die Überblendung. Für einen sauberen Loop:",
  "ed.vid.laenge_umdrehung": "Länge {v} s ({k} × eine Umdrehung)",
  "ed.vid.dreh_zu_langsam": "Die Dauerdrehung ist für einen nahtlosen Loop bis 20 s zu langsam – Dauerdrehung erhöhen oder mit der Überblendung leben.",
- "ed.vidInfo.etwa": "etwa "
+ "ed.vidInfo.etwa": "etwa ",
+ "ed.dichteL.text": "Gilt nur für diese Ebene – die anderen bleiben, wie sie sind. Jede Ebene kostet ihre eigenen Partikel; Unterformen teilen sich die Partikel ihrer Ebene.",
+ "ed.dichteL.gesetzt": "Dichte dieser Ebene: <b>{v}</b> · {n} Partikel",
+ "ed.dichteL.gedeckelt": " Die Szene liegt über {v} Partikeln – alle Ebenen werden gemeinsam etwas gekürzt.",
+ "ui.dichte_alle": "DICHTE ALLER EBENEN",
+ "ui.gemischt": "gemischt",
+ "ed.dichte.alle_text": "Setzt alle Ebenen auf dieselbe Dichte ({v} Partikel gesamt). Einzeln stellst du sie unter Darstellung → Dichte ein."
 }

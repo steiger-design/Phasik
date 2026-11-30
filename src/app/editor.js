@@ -113,7 +113,7 @@ function normalize(p) {
     seen.add(id)
     return { id, name: typeof l.name === "string" ? l.name.slice(0, 40) : "", visible: l.visible !== false, locked: l.locked === true, opacity: num(l.opacity, 1, 0, 1),
       motion: num(l.motion, 1, 0.05, 2), blend: BLENDS[l.blend] ? l.blend : "normal", color: LCOLS[l.color] ? l.color : "", empty: l.empty === true,
-      link: typeof l.link === "string" && l.link ? l.link : "",
+      link: typeof l.link === "string" && l.link ? l.link : "", density: BUDGETS[l.density] ? l.density : "", // 30.11.: Dichte je Ebene ("" = Szenen-Standard)
       hull: l.hull && typeof l.hull.id === "string" && l.hull.id ? { id: l.hull.id, mode: l.hull.mode === "wall" ? "wall" : "mask", soft: num(l.hull.soft, 0.12, 0, 0.5), gap: num(l.hull.gap, 0.02, 0, 0.2) } : null, data: l.data && typeof l.data === "object" ? l.data : null }
   })
   L.forEach((l, i) => { if (!l.color) l.color = i === 0 ? "signal" : freeColor(L.filter((q) => q.color)) })
@@ -561,15 +561,17 @@ function flatFor(i) {
   if (!act) f.touchEffect = f.touchEffect === "both" ? "glitch" : f.touchEffect === "scan" ? "none" : f.touchEffect
   return f
 }
-// Budget: Desktop 24.000 / Handy 12.000 gesamt, verteilt nach Größe der Ebene (Maßstab, Zahl der Formen)
-function shares() {
-  const w = S.layers.map((L, i) => {
-    const p = layerPreset(i), sc = Math.min(2, Math.max(0.4, p.form.t.s || 1))
-    return L.empty ? 0.03 : sc * sc * (1 + 0.3 * p.forms.length) * (L.visible ? 1 : 0.35)
-  })
-  const sum = w.reduce((a, b) => a + b, 0) || 1
-  return w.map((v) => +(v / sum).toFixed(3))
+// 30.11. (Arne): Dichte je Ebene – jede Ebene hat ihre eigene, feste Partikelzahl (Normal 24.000 · Fein 60.000 · Sehr fein 120.000,
+// Tablet/Handy weniger). Andere Ebenen ändern sich nicht mehr mit. Nur über der Obergrenze der ganzen Szene wird gemeinsam gekürzt.
+const densName = (d) => ({ normal: tx("ui.normal"), fein: tx("ui.fein"), max: tx("ui.sehr_fein") }[d] || tx("ui.normal"))
+const layerDensity = (i) => (S.layers[i] && BUDGETS[S.layers[i].density] ? S.layers[i].density : S.budget)
+const DENS_CAP = () => (smallDev() ? 60000 : 240000)
+function shares() { // liefert jetzt die Partikelzahl je Ebene
+  const raw = S.layers.map((L, i) => (L.empty ? 2000 : (BUDGETS[layerDensity(i)] || BUDGETS.normal)[smallDev() ? 1 : 0]))
+  const tot = raw.reduce((a, b) => a + b, 0), k = tot > DENS_CAP() ? DENS_CAP() / tot : 1
+  return raw.map((v) => Math.max(2000, Math.round((v * k) / 100) * 100))
 }
+const densCapped = () => S.layers.reduce((a, L, i) => a + (L.empty ? 0 : (BUDGETS[layerDensity(i)] || BUDGETS.normal)[smallDev() ? 1 : 0]), 0) > DENS_CAP()
 let feeding = null, firstEngines = true
 function hookFeed(x) {
   const c = x.eng.canvas
@@ -601,8 +603,8 @@ function makeLayerEngine(i, share, state, onFirst) {
       setTimeout(() => { c.style.transition = ""; onFirst && onFirst() }, 220)
     }))
   }
-  const budget = curBudget()
-  eng = createEngine(wrap, flatFor(i), { ...ENGINE_OPTS, onBuilt, share, budget, state, noIntro: !firstEngines })
+  const budget = share // 30.11.: „share“ ist jetzt die Partikelzahl dieser Ebene
+  eng = createEngine(wrap, flatFor(i), { ...ENGINE_OPTS, onBuilt, share: 1, budget, state, noIntro: !firstEngines })
   if (fade && !first) { first = true; eng.canvas.style.opacity = "0"; onBuilt() } // schon synchron gebaut
   else if (fade) eng.canvas.style.opacity = "0"
   hudLayer.appendChild(eng.hud)
@@ -622,7 +624,7 @@ function spawnEngine(i, share, state, go, paused) {
   return x
 }
 // 20c: Budget-Ausgleich – eine Ebene nach der anderen, die mit der größten Abweichung zuerst
-const shareOk = (have, want) => Math.abs(have - want) <= Math.max(0.02, 0.2 * want)
+const shareOk = (have, want) => Math.abs(have - want) <= 0.12 * want // Partikelzahlen: kleine Abweichungen bleiben
 let rebalT = 0, rebalBusy = false
 function scheduleRebalance(d) { if (rebalBusy) return; clearTimeout(rebalT); rebalT = setTimeout(rebalanceStep, d || 0) }
 function rebalanceStep() {
@@ -632,8 +634,7 @@ function rebalanceStep() {
   if (VIDRUN || document.hidden || LE.some((x) => x.eng.dragging)) return scheduleRebalance(400)
   const sh = shares()
   let best = -1, dev = 0
-  const bud = curBudget()
-  LE.forEach((x, i) => { const w = sh[i]; if (w == null || !S.layers[i] || S.layers[i].id !== x.id || (shareOk(x.share, w) && x.budget === bud)) return; const d = x.budget !== bud ? 99 : Math.abs(x.share - w) / Math.max(w, 0.03); if (d > dev) { dev = d; best = i } }) // 24c: andere Dichte → Ebene neu bauen
+  LE.forEach((x, i) => { const w = sh[i]; if (w == null || !S.layers[i] || S.layers[i].id !== x.id || shareOk(x.share, w)) return; const d = Math.abs(x.share - w) / w; if (d > dev) { dev = d; best = i } }) // 24c: andere Dichte → Ebene neu bauen
   if (best < 0) return
   const i = best, x = LE[i], paused = LE.some((o) => o.eng.paused)
   const ref = LE.find((o) => o.eng === engine) || LE[0], state = ref.eng.getState ? ref.eng.getState() : null
@@ -660,7 +661,7 @@ function reconcileEngines(force) {
     // 20c: bestehende Ebenen werden nicht mehr alle auf einmal neu gebaut – kleine Budget-Abweichungen bleiben,
     // größere gleicht die Warteschlange danach Ebene für Ebene aus (weniger Speicherspitze, kein langer Hänger)
     if (x) old.delete(L.id)
-    else x = spawnEngine(i, sh ? sh[i] : 1, state, null, paused)
+    else x = spawnEngine(i, (sh || shares())[i], state, null, paused)
     next.push(x)
   })
   old.forEach((x) => { x.eng.destroy(); x.wrap.remove() })
@@ -751,7 +752,7 @@ function addLayer(mode) {
   }
   const at = S.layer + 1
   S.layers.splice(at, 0, { id: "L" + Date.now().toString(36), name: dup && src.name ? src.name.slice(0, 34) + tx("ed.addLayer.kopie") : "", visible: true, locked: false,
-    opacity: dup ? src.opacity : 1, motion: dup ? src.motion : 1, blend: dup ? src.blend : "normal", color: freeColor(S.layers), empty: !dup, data: d })
+    opacity: dup ? src.opacity : 1, motion: dup ? src.motion : 1, blend: dup ? src.blend : "normal", color: freeColor(S.layers), empty: !dup, density: dup ? src.density || "" : "", data: d })
   loadLayer(at)
   selForm = 0
   reconcileEngines(); sceneSig = ""
@@ -2489,9 +2490,10 @@ const MODULES = {
       colorCtl(tx("ui.partikelfarbe"), "form.color", { auto: true, gradient: { on: () => S.form.grad.on, toggle: toggleGrad, off: () => edit((p) => (p.form.grad.on = false)) }, colors: ["#1A1816", "#ECE6DB", "#E8461E", "#2F7BD8"] }),
       ...(S.form.grad.on ? gradPartCtls() : []),
       slider({ label: tx("ui.partikelgroesse"), path: "form.pointSize", min: 0.4, max: 2.5, step: 0.05 }),
-      fold("dichteRef", tx("ui.dichte2"), ["budget"], () => ({ normal: tx("ui.normal"), fein: tx("ui.fein"), max: tx("ui.sehr_fein") }[S.budget] || tx("ui.normal")) + tx("ed.dichteRef.auf_der_buehne"), [ // 27a: Dichte gilt für alle Ebenen → Bühne
-        note(tx("ed.dichteRef.die_dichte_teilt_ein")),
-        button(tx("ui.zur_buehne"), () => { mod = "hgrund"; renderPanel(true) }),
+      // 30.11. (Arne): Dichte gilt je Ebene – andere Ebenen bleiben, wie sie sind
+      fold("dichteRef", tx("ui.dichte2"), [], () => tx("ed.dichte.partikel", { v: densName(layerDensity(S.layer)), v2: (shares()[S.layer] || 0).toLocaleString(LOC) }), [
+        segCtl("", null, [["normal", tx("ui.normal")], ["fein", tx("ui.fein")], ["max", tx("ui.sehr_fein")]], true, { get: () => layerDensity(S.layer), pick: (v) => { if (v === layerDensity(S.layer)) return; edit((p) => (p.layers[p.layer].density = v)); scheduleRebalance(60); toast(tx("ed.dichteL.gesetzt", { v: densName(v), n: (shares()[S.layer] || 0).toLocaleString(LOC) })); renderPanel() } }),
+        note(tx("ed.dichteL.text") + (densCapped() ? tx("ed.dichteL.gedeckelt", { v: DENS_CAP().toLocaleString(LOC) }) : "") + (layerDensity(S.layer) !== "normal" ? tx("ed.dichte.am_schoensten_mit_form", { v: (smallDev() ? 12000 : 24000).toLocaleString(LOC) }) : "")),
       ]),
       shapePicker(),
       ...(["kugel", "plate"].includes(S.form.particle.shape) ? [note(S.form.particle.shape === "kugel" ? tx("ed.x.kugel_wirkt_ab_mittlerer") : tx("ed.x.plaettchen_liegen_flach_auf"))] : []),
@@ -2947,9 +2949,10 @@ const MODULES = {
       const lf = fold("licht", tx("ui.licht"), ["light"], () => (S.light.enabled ? tx("ed.licht.an_schatten", { depth: pc(S.light.depth), v: S.light.back ? tx("ed.licht.gegenlicht") : "" }) : tx("ui.aus")), [toggle(tx("ui.licht2"), "light.enabled", () => renderPanel()), ...(S.light.enabled ? MODULES.licht.build() : [note(tx("ed.licht.licht_aus_alle_partikel"))])])
       lf.classList.add("keepOn")
       const BN = { normal: tx("ui.normal"), fein: tx("ui.fein"), max: tx("ui.sehr_fein") }
-      const df = fold("dichte", tx("ui.dichte2"), ["budget"], () => tx("ed.dichte.partikel", { v: BN[S.budget] || tx("ui.normal"), v2: curBudget().toLocaleString(LOC) }), [
-        segCtl("", null, [["normal", tx("ui.normal")], ["fein", tx("ui.fein")], ["max", tx("ui.sehr_fein")]], true, { get: () => S.budget, pick: (v) => { if (v === S.budget) return; edit((p) => (p.budget = v)); scheduleRebalance(60); const n = curBudget(); toast(tx("ed.dichte.dichte_partikel_gesamt_ebenen", { v: BN[v], v2: n.toLocaleString(LOC) })); renderPanel() } }),
-        note(tx("ed.dichte.partikel_fuer_alle_ebenen", { v: curBudget().toLocaleString(LOC) }) + (S.budget !== "normal" ? tx("ed.dichte.am_schoensten_mit_form", { v: (smallDev() ? 12000 : 24000).toLocaleString(LOC) }) : "")),
+      const tot = () => shares().reduce((x, y) => x + y, 0), mixed = () => S.layers.some((L, i) => layerDensity(i) !== S.budget)
+      const df = fold("dichte", tx("ui.dichte_alle"), ["budget"], () => tx("ed.dichte.partikel", { v: mixed() ? tx("ui.gemischt") : BN[S.budget] || tx("ui.normal"), v2: tot().toLocaleString(LOC) }), [
+        segCtl("", null, [["normal", tx("ui.normal")], ["fein", tx("ui.fein")], ["max", tx("ui.sehr_fein")]], true, { get: () => (mixed() ? "" : S.budget), pick: (v) => { edit((p) => { p.budget = v; p.layers.forEach((L) => (L.density = "")) }); scheduleRebalance(60); toast(tx("ed.dichte.dichte_partikel_gesamt_ebenen", { v: BN[v], v2: tot().toLocaleString(LOC) })); renderPanel() } }),
+        note(tx("ed.dichte.alle_text", { v: tot().toLocaleString(LOC) }) + (densCapped() ? tx("ed.dichteL.gedeckelt", { v: DENS_CAP().toLocaleString(LOC) }) : "")),
       ])
       df.classList.add("keepOn")
       out.push(elf, rm, lf, sh, df, note(tx("ed.x.buehne_alles_was_fuer")))
@@ -5188,7 +5191,7 @@ function openAddLayers(p) {
   if (!take.length) return toast(tx("ed.scene.kein_format"))
   stashActive()
   const first = S.layers.length
-  take.forEach(({ L, d }, k) => S.layers.push({ id: "L" + Date.now().toString(36) + k, name: (L.name || "").slice(0, 40), visible: L.visible !== false, locked: false, opacity: L.opacity ?? 1, motion: L.motion ?? 1, blend: L.blend || "normal", color: freeColor(S.layers), empty: false, data: clone(d) }))
+  take.forEach(({ L, d }, k) => S.layers.push({ id: "L" + Date.now().toString(36) + k, name: (L.name || "").slice(0, 40), visible: L.visible !== false, locked: false, opacity: L.opacity ?? 1, motion: L.motion ?? 1, blend: L.blend || "normal", color: freeColor(S.layers), empty: false, density: BUDGETS[L.density] ? L.density : BUDGETS[P.budget] ? P.budget : "", data: clone(d) }))
   loadLayer(first); selForm = 0
   reconcileEngines(); sceneSig = ""
   apply(); layout(); refreshCustomShape(); renderPanel(); renderStack(true); renderMixer(); commitHistory()
