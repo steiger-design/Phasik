@@ -1,5 +1,5 @@
 {
- "html.expTabs.b_komponente_installieren": "<b>Deine Szene als Framer-Komponente.</b> Der Code enthält die ganze Phasik-Engine – in Framer sieht es aus wie hier. Ändern: in Phasik anpassen, neu kopieren, Datei ersetzen.",
+ "html.expTabs.b_komponente_installieren": "<b>Deine Szene als Framer-Komponente.</b> Die Datei enthält deine Szene, die Phasik-Engine lädt der Browser von GitHub. Hero-Bilder lädst du in Framer an der Komponente. Ändern: in Phasik anpassen, neu kopieren, Datei ersetzen.",
  "html.expTabs.framer_assets_code": "Framer → Assets → Code → <b>+</b> → neue Datei „Phasik“ (oder die bestehende öffnen)",
  "html.stillNote.b_video_bild": "<b>Video, Frame für Frame gerendert.</b> Ruckelfrei und scharf in Ausgabegröße – alle Ebenen, Glow, Hintergrund, Wireframe. <span id=\"vidInfo\"></span>",
  "html.windDeg.wind_richtung": "Wind · Richtung",
@@ -1529,5 +1529,8 @@
  "ed.framer.nicht_bereit": "Framer-Code wird noch vorbereitet – gleich nochmal versuchen.",
  "html.keys.ueber": "ÜBER PHASIK",
  "html.keys.ueber_text": "Phasik 0.1 Beta · Open Source (MIT) · experimentell, ohne Gewähr. Deine Dateien bleiben auf deinem Gerät.",
- "html.keys.links": "<a href=\"https://github.com/steiger-design/Phasik\" target=\"_blank\" rel=\"noopener\">GitHub</a> · <a href=\"https://steiger-design.github.io/Phasik/datenschutz.html\" target=\"_blank\" rel=\"noopener\">Datenschutz</a> · <a href=\"https://www.arnesteiger.art/impressum\" target=\"_blank\" rel=\"noopener\">Impressum</a>"
+ "html.keys.links": "<a href=\"https://github.com/steiger-design/Phasik\" target=\"_blank\" rel=\"noopener\">GitHub</a> · <a href=\"https://steiger-design.github.io/Phasik/datenschutz.html\" target=\"_blank\" rel=\"noopener\">Datenschutz</a> · <a href=\"https://www.arnesteiger.art/impressum\" target=\"_blank\" rel=\"noopener\">Impressum</a>",
+ "ed.framer.hero_bild": "Hero-Bild",
+ "ed.framer.zu_gross": "Über {v} KB – bitte erst schlanker machen (Gemaltes, eigene SVGs), sonst hängt der Framer-Editor beim Einfügen",
+ "ed.framer.hero_hinweis": "Hero-Bilder in Framer laden"
 }

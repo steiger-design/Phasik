@@ -4907,6 +4907,8 @@ function bakeScene() {
     const flat = flatFor(i)
     if (missingLink) { missing.push(missingLink); return }
     const d = BUDGETS[layerDensity(i)] || BUDGETS.normal
+    // 01.12. (Arne): Hero-Bilder reisen nicht mit – sie werden in Framer neu geladen (eigene Bild-Felder), wie verknüpfte Dateien
+    flat.hudHeroImgs = (flat.hudHeroImgs || []).map(() => "")
     layers.push({ id: L.id, opacity: L.opacity, blend: L.blend, hull: L.hull || null, n: d.slice(), flat })
   })
   toFlat(S) // missingLink / FORM_MAP wieder auf die aktive Ebene
@@ -4920,9 +4922,11 @@ function bakeScene() {
     floor: { shadow: F.shadow, size: F.size, soft: F.soft, gap: F.gap, color: shadowCol() },
     cglitch: clone(S.cglitch), windDir: S.wind.direction || 0,
     layers, missing,
+    hero: layers.some((l) => l.flat.hudHero && l.flat.scanOn) ? Math.max(1, Math.min(3, layers.find((l) => l.flat.hudHero && l.flat.scanOn).flat.hudHeroCount || 3)) : 0,
   }
 }
-const FRAMER_TITLES = () => ({ intro: tx("ed.framer.intro"), interactive: tx("ed.framer.interaktiv"), allowScroll: tx("ed.framer.touch_scrollt"), hint: tx("ed.framer.hinweis"), background: tx("ui.hintergrund") })
+const FRAMER_TITLES = () => ({ intro: tx("ed.framer.intro"), interactive: tx("ed.framer.interaktiv"), allowScroll: tx("ed.framer.touch_scrollt"), hint: tx("ed.framer.hinweis"), background: tx("ui.hintergrund"), hero: tx("ed.framer.hero_bild") })
+const FRAMER_WARN_KB = 150 // darüber wird der Framer-Editor beim Einfügen zäh
 // Szene als viele kurze Zeichenketten (je ~100 Zeichen) – Framers Editor verträgt keine sehr langen Zeilen (01.12.: Absturz beim Einfügen)
 function sceneLines(json) { const out = []; for (let i = 0; i < json.length; i += 100) out.push(JSON.stringify(json.slice(i, i + 100))); return out.join(",\n") }
 function framerCode(scene = bakeScene()) {
@@ -4948,7 +4952,8 @@ function expChips() {
   if (sc) {
     if (sc.missing.length) warn.push(tx("ed.framer.fehlt", { v: sc.missing.join(", ") }))
     info.push(tx("ed.framer.ebenen", { v: sc.layers.length }))
-    try { if (FRAMER_TPL) info.push(fmtKB(framerCode(sc).length)) } catch (e) {}
+    try { if (FRAMER_TPL) { const n = framerCode(sc).length; info.push(fmtKB(n)); if (n > FRAMER_WARN_KB * 1024) warn.push(tx("ed.framer.zu_gross", { v: FRAMER_WARN_KB })) } } catch (e) {}
+    if (sc.hero) info.push(tx("ed.framer.hero_hinweis"))
   }
   const wl = webLoad()
   $("#expChips").innerHTML = `<span class="chip sh fr"><span class="amp a${wl.lvl}"></span>${tx("ui.web_last")} <b>${wl.name}</b>${wl.why.length ? " · " + wl.why.join(", ") : ""} · ${WEB_TIP[wl.lvl]}</span>` + rows.map(([a, b]) => `<span class="chip sh fr">${a} <b>${b}</b></span>`).join("") +

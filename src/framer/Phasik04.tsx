@@ -31,7 +31,11 @@ function loadPhasik() {
  * @framerIntrinsicHeight @@H@@
  */
 export default function Phasik(props) {
-    const { intro = true, interactive = true, allowScroll = true, hint = true, background = true, style } = props
+    const { intro = true, interactive = true, allowScroll = true, hint = true, background = true, hero1, hero2, hero3, style } = props
+    // Hero-Bilder kommen aus Framer (Bild-Felder), nicht aus der Szene
+    const img = (v) => (typeof v === "string" ? v : (v && v.src) || "")
+    const heroImgs = [img(hero1), img(hero2), img(hero3)]
+    const heroKey = heroImgs.join("|")
     const ref = useRef(null)
     const onCanvas = RenderTarget.current() === RenderTarget.canvas || RenderTarget.current() === RenderTarget.thumbnail
     useEffect(() => {
@@ -39,10 +43,10 @@ export default function Phasik(props) {
         if (!el || !SCENE) return
         let player = null, gone = false
         loadPhasik()
-            .then((m) => { if (!gone) player = m.createPlayer(el, SCENE, { intro, interactive, allowScroll, hint, background, canvas: onCanvas }) })
+            .then((m) => { if (!gone) player = m.createPlayer(el, SCENE, { intro, interactive, allowScroll, hint, background, canvas: onCanvas, heroImgs }) })
             .catch((e) => console.error("Phasik: Engine konnte nicht geladen werden", e))
         return () => { gone = true; if (player) player.destroy() }
-    }, [intro, interactive, allowScroll, hint, background, onCanvas])
+    }, [intro, interactive, allowScroll, hint, background, onCanvas, heroKey])
     // Vor dem Start (und beim Server-Rendern) steht schon der Hintergrund da – keine leere Fläche
     const bg = background && SCENE && SCENE.bgCss ? SCENE.bgCss : "transparent"
     return (
@@ -61,5 +65,8 @@ addPropertyControls(Phasik, {
     interactive: { type: ControlType.Boolean, title: T.interactive || "Interactive", defaultValue: true },
     allowScroll: { type: ControlType.Boolean, title: T.allowScroll || "Touch scrolls", defaultValue: true, hidden: (p) => !p.interactive },
     hint: { type: ControlType.Boolean, title: T.hint || "Touch hint", defaultValue: true, hidden: (p) => !p.interactive },
+    hero1: { type: ControlType.Image, title: (T.hero || "Hero image") + " 1", hidden: () => !(SCENE && SCENE.hero >= 1) },
+    hero2: { type: ControlType.Image, title: (T.hero || "Hero image") + " 2", hidden: () => !(SCENE && SCENE.hero >= 2) },
+    hero3: { type: ControlType.Image, title: (T.hero || "Hero image") + " 3", hidden: () => !(SCENE && SCENE.hero >= 3) },
     background: { type: ControlType.Boolean, title: T.background || "Background", defaultValue: true, hidden: () => !(SCENE && SCENE.bg && (SCENE.bg.enabled || (SCENE.room && SCENE.room.on) || (SCENE.bgEl && SCENE.bgEl.on))) },
 })

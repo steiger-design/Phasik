@@ -62,7 +62,7 @@ export function createPlayer(host, scene, opt = {}) {
   let state = null
   layersIn.forEach((lay, i) => {
     const wrap = div(root, { zIndex: "2", mixBlendMode: BLENDS[lay.blend] || "normal", opacity: String(lay.opacity ?? 1) })
-    const flat = { ...lay.flat, intro: opt.intro && !opt.canvas && lay.flat.intro !== false, interactive: opt.interactive && lay.flat.interactive !== false, allowScroll: !!opt.allowScroll }
+    const flat = { ...lay.flat, ...(Array.isArray(opt.heroImgs) ? { hudHeroImgs: opt.heroImgs } : {}), intro: opt.intro && !opt.canvas && lay.flat.intro !== false, interactive: opt.interactive && lay.flat.interactive !== false, allowScroll: !!opt.allowScroll }
     let eng = null
     try {
       eng = createEngine(wrap, flat, { budget: Math.max(2000, Math.round((want[i] * k) / 100) * 100), share: 1, state, noIntro: opt.canvas, alwaysVisible: opt.canvas, onResize })

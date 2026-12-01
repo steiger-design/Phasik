@@ -1,5 +1,5 @@
 {
- "html.expTabs.b_komponente_installieren": "<b>Your scene as a Framer component.</b> The code contains the whole Phasik engine – it looks in Framer just like here. To change it: adjust in Phasik, copy again, replace the file.",
+ "html.expTabs.b_komponente_installieren": "<b>Your scene as a Framer component.</b> The file holds your scene; the browser loads the Phasik engine from GitHub. Load hero images in Framer on the component. To change it: adjust in Phasik, copy again, replace the file.",
  "html.expTabs.framer_assets_code": "Framer → Assets → Code → <b>+</b> → new file “Phasik” (or open the existing one)",
  "html.stillNote.b_video_bild": "<b>Video, rendered frame by frame.</b> Smooth and sharp at output size – all layers, glow, background, wireframe. <span id=\"vidInfo\"></span>",
  "html.windDeg.wind_richtung": "Wind · direction",
@@ -1529,5 +1529,8 @@
  "ed.framer.nicht_bereit": "The Framer code is still being prepared – try again in a moment.",
  "html.keys.ueber": "ABOUT PHASIK",
  "html.keys.ueber_text": "Phasik 0.1 Beta · open source (MIT) · experimental, no warranty. Your files stay on your device.",
- "html.keys.links": "<a href=\"https://github.com/steiger-design/Phasik\" target=\"_blank\" rel=\"noopener\">GitHub</a> · <a href=\"https://steiger-design.github.io/Phasik/privacy.html\" target=\"_blank\" rel=\"noopener\">Privacy</a> · <a href=\"https://www.arnesteiger.art/impressum\" target=\"_blank\" rel=\"noopener\">Imprint</a>"
+ "html.keys.links": "<a href=\"https://github.com/steiger-design/Phasik\" target=\"_blank\" rel=\"noopener\">GitHub</a> · <a href=\"https://steiger-design.github.io/Phasik/privacy.html\" target=\"_blank\" rel=\"noopener\">Privacy</a> · <a href=\"https://www.arnesteiger.art/impressum\" target=\"_blank\" rel=\"noopener\">Imprint</a>",
+ "ed.framer.hero_bild": "Hero image",
+ "ed.framer.zu_gross": "Over {v} KB – please slim it down first (painting, own SVGs), or Framer's editor will hang on paste",
+ "ed.framer.hero_hinweis": "load hero images in Framer"
 }
