@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://steiger-design.github.io/Phasik/"><img src=".github/readme/btn-try.svg" alt="Try it live" height="48"></a>
   &nbsp;
-  <a href="https://github.com/steiger-design/Phasik/releases/latest"><img src=".github/readme/btn-download.svg" alt="Download" height="48"></a>
+  <a href="https://github.com/steiger-design/Phasik/releases"><img src=".github/readme/btn-download.svg" alt="Download" height="48"></a>
 </p>
 
 <p align="center">
@@ -85,7 +85,7 @@ https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
 
 **Online** – open the [live version](https://steiger-design.github.io/Phasik/) and start playing.
 
-**Offline** – Phasik is a single HTML file. Download it from the [latest release](https://github.com/steiger-design/Phasik/releases/latest) and open it in your browser. No install, no account, no internet needed.
+**Offline** – Phasik is a single HTML file. Download it from the [latest release](https://github.com/steiger-design/Phasik/releases) and open it in your browser. No install, no account, no internet needed.
 
 Works best in a current Chrome, Edge, Safari or Firefox on desktop or tablet; phones work too, with fewer layers. Press <kbd>?</kbd> in the app for navigation and shortcuts.
 
