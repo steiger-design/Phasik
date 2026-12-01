@@ -196,18 +196,18 @@
       <div class="segx sh fr light" id="expTabs" style="background:var(--soft)"><span class="ind sh"></span><button data-v="framer" data-t="html.expTabs.framer">Framer</button><button data-v="preset" data-t="html.expTabs.preset">Szene</button><button data-v="still" data-t="html.expTabs.standbild">Standbild</button><button data-v="video" data-t="html.expTabs.video">Video</button></div>
 
       <div class="tabpane on" data-pane="framer">
-        <p data-t-html="html.expTabs.b_komponente_installieren"><b data-t="html.expTabs.komponente_installieren_einmalig">Komponente installieren (einmalig).</b> Der Code ist die echte Phasik_03-Komponente – mit deiner Szene als Startwerten. In Framer bleiben alle Regler editierbar.</p>
+        <p data-t-html="html.expTabs.b_komponente_installieren"><b data-t="html.expTabs.komponente_installieren_einmalig">Deine Szene als Framer-Komponente.</b> Der Code enthält die ganze Phasik-Engine – in Framer sieht es aus wie hier. Ändern: in Phasik anpassen, neu kopieren, Datei ersetzen.</p>
         <ol>
           <li data-t="html.expTabs.komponente_kopieren">„Komponente kopieren“</li>
-          <li data-t-html="html.expTabs.framer_assets_code">Framer → Assets → Code → <b>+</b> → Neue Datei „Phasik“</li>
-          <li data-t="html.expTabs.inhalt_komplett_ersetzen">Inhalt komplett ersetzen, einfügen, speichern → auf die Seite ziehen</li>
+          <li data-t-html="html.expTabs.framer_assets_code">Framer → Assets → Code → <b>+</b> → neue Datei „Phasik“ (oder die bestehende öffnen)</li>
+          <li data-t="html.expTabs.inhalt_komplett_ersetzen">Inhalt komplett ersetzen, einfügen, ⌘S → auf die Seite ziehen → Größe Fixed oder Fill (nicht Auto)</li>
         </ol>
         <div class="chips" id="expChips"></div>
         <div class="actions">
           <div class="gwrap"><button class="btn primary sh fr k10 melt big" id="copyComp"><span class="lbl" data-t="html.copyComp.komponente_kopieren">Komponente kopieren</span></button></div>
           <button class="btn ghost sh fr k10 melt press" id="saveTsx"><span class="lbl" data-t="html.saveTsx.als_tsx_sichern">Als .tsx speichern</span></button>
         </div>
-        <div class="note" style="margin-top:12px" data-t="html.saveTsx.spaeter_phasik_04">Später (Phasik_04): Komponente nur einmal installieren, Updates nur noch per Preset ins Feld „Szene“.</div>
+        <div class="note" style="margin-top:12px" data-t="html.saveTsx.spaeter_phasik_04">Beta · experimentell, ohne Gewähr. Berührungs-Effekte kündigt ein kleiner Hinweis an – in Framer abschaltbar.</div>
       </div>
 
       <div class="tabpane" data-pane="still">
@@ -266,7 +266,7 @@
   </div>
 </div>
 
-<script type="text/plain" id="framerSrc">@@src/framer/Phasik.tsx@@</script>
+<script type="application/json" id="phFramer">@@gen:phframer@@</script>
 
 <!-- 22a: opentype.js 2.0.0 (MIT) – Schrift → Pfade -->
 <script>@@vendor/opentype.min.js@@</script>

@@ -1,0 +1,62 @@
+// @ts-nocheck
+// Phasik – Framer-Komponente (Phasik_04) · @@HEAD@@
+// Eine Form, viele Zustände. Spielt eine Szene aus der Phasik-Suite ab – mit derselben Engine wie die Suite.
+// Ändern: zurück in die Suite, Szene anpassen, Komponente neu kopieren und diese Datei ersetzen.
+// Phasik ist Open Source (MIT) und eine Beta: ohne Gewähr. https://github.com/steiger-design/Phasik
+// Enthält three.js (MIT, © three.js authors). Lädt nichts aus dem Netz.
+import * as React from "react"
+import { useEffect, useRef } from "react"
+import { addPropertyControls, ControlType, RenderTarget } from "framer"
+
+const SCENE: any = /*@@SCENE@@*/ null
+const T: any = /*@@TITLES@@*/ {}
+
+// Player wird erst im Browser ausgepackt (nicht beim Server-Rendern von Framer)
+let PH: any = null
+function loadPhasik() {
+    /*@@PLAYER@@*/
+    return PhasikPlayer
+}
+
+/**
+ * @framerSupportedLayoutWidth fixed
+ * @framerSupportedLayoutHeight fixed
+ * @framerIntrinsicWidth @@W@@
+ * @framerIntrinsicHeight @@H@@
+ */
+export default function Phasik(props) {
+    const { intro = true, interactive = true, allowScroll = true, hint = true, background = true, style } = props
+    const ref = useRef(null)
+    const onCanvas = RenderTarget.current() === RenderTarget.canvas || RenderTarget.current() === RenderTarget.thumbnail
+    useEffect(() => {
+        const el = ref.current
+        if (!el || !SCENE) return
+        let player = null
+        try {
+            if (!PH) PH = loadPhasik()
+            player = PH.createPlayer(el, SCENE, { intro, interactive, allowScroll, hint, background, canvas: onCanvas })
+        } catch (e) {
+            console.error("Phasik:", e)
+        }
+        return () => player && player.destroy()
+    }, [intro, interactive, allowScroll, hint, background, onCanvas])
+    // Vor dem Start (und beim Server-Rendern) steht schon der Hintergrund da – keine leere Fläche
+    const bg = background && SCENE && SCENE.bgCss ? SCENE.bgCss : "transparent"
+    return (
+        <div
+            ref={ref}
+            role="img"
+            aria-label={(SCENE && SCENE.name) || "Phasik"}
+            style={{ width: "100%", height: "100%", minWidth: 40, minHeight: 40, position: "relative", overflow: "hidden", background: bg, ...style }}
+        />
+    )
+}
+Phasik.displayName = "Phasik"
+
+addPropertyControls(Phasik, {
+    intro: { type: ControlType.Boolean, title: T.intro || "Intro", defaultValue: true },
+    interactive: { type: ControlType.Boolean, title: T.interactive || "Interactive", defaultValue: true },
+    allowScroll: { type: ControlType.Boolean, title: T.allowScroll || "Touch scrolls", defaultValue: true, hidden: (p) => !p.interactive },
+    hint: { type: ControlType.Boolean, title: T.hint || "Touch hint", defaultValue: true, hidden: (p) => !p.interactive },
+    background: { type: ControlType.Boolean, title: T.background || "Background", defaultValue: true, hidden: () => !(SCENE && SCENE.bg && (SCENE.bg.enabled || (SCENE.room && SCENE.room.on) || (SCENE.bgEl && SCENE.bgEl.on))) },
+})

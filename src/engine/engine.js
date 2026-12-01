@@ -3304,8 +3304,9 @@ function createEngine(host, initial, OPTS = {}) {
 
     // ---------- Sichtbarkeit: nur rendern, wenn im Bild ----------
     let visible = true, raf = 0, sleeping = false, sleptAt = 0
+    // Phasik_04: im Framer-Canvas meldet die Sichtbarkeitsprüfung „nicht im Bild“ – dort immer zeichnen (OPTS.alwaysVisible)
     const io = new IntersectionObserver((entries) => {
-        visible = entries[0].isIntersecting
+        visible = !!OPTS.alwaysVisible || entries[0].isIntersecting
         if (visible && !sleeping && !raf) { prev = performance.now(); raf = requestAnimationFrame(frame) }
     })
     io.observe(host)

@@ -4894,52 +4894,46 @@ async function copyText(t) {
   }
 }
 
-// Framer-Komponente: Phasik_03 mit der Szene als Startwerten
-const FRAMER_SRC = $("#framerSrc").textContent
-function setCtl(src, group, key, val) {
-  const start = src.indexOf("addPropertyControls(Phasik, {")
-  const from = group ? src.indexOf("\n    " + group + ": {", start) : start
-  const k = src.indexOf("\n" + (group ? "            " : "    ") + key + ": {", from)
-  if (from < 0 || k < 0) return src
-  const d = src.indexOf("defaultValue: ", k), m = /^defaultValue: ("(?:[^"\\]|\\.)*"|-?[\d.]+|true|false)/.exec(src.slice(d))
-  return m ? src.slice(0, d) + "defaultValue: " + JSON.stringify(val) + src.slice(d + m[0].length) : src
-}
-function setBlock(src, marker, key, val) {
-  const s = src.indexOf(marker), k = src.indexOf("\n    " + key + ": ", s)
-  if (s < 0 || k < 0) return src
-  const e = src.indexOf(",\n", k)
-  return src.slice(0, k) + "\n    " + key + ": " + JSON.stringify(val) + src.slice(e)
-}
-function framerCode() {
-  const f = toFlat(S), c = resolved(S)
-  let s = FRAMER_SRC
-  s = s.replace(/^\/\/ Phasik – .*$/m, tx("ed.framer.kopf", { name: S.meta.name, app: APP, date: today }))
-  const svg = S.source.type === "svg" && !S.source.builtin ? (S.source.inline || (S.source.link && svgCache[S.source.link.name])) : null
-  if (svg) { const esc = svg.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${"); s = s.replace(/const LOGO = `[\s\S]*?`\n/, () => "const LOGO = `" + esc + "`\n") }
-  const source = S.source.type === "svg" ? "svg" : S.source.shape
-  const bg = S.background.enabled ? S.background.color : "rgba(0,0,0,0)"
-  const dir = Math.min(355, Math.round(S.wind.direction / 5) * 5)
-  const flat = {
-    source, particleColor: c.particle, background: bg, shapeMode: f.shapeMode, fill: f.fill, extrude: f.extrude, relief: f.relief, particleSize: f.particleSize,
-    wind: S.wind.strength, windDirection: dir, intro: f.intro, interactive: f.interactive, settle: f.settle, drift: f.drift, returnHome: f.returnHome,
-    homeDelay: f.homeDelay, spin: f.spin, glitchColorA: f.glitchColorA, glitchColorB: f.glitchColorB, hudStyle: f.hudStyle, hudFrame: f.hudFrame,
-    hudColor: c.hudColor, hudAccent: c.hudAccent, hudTextSize: f.hudTextSize, hudStroke: f.hudStroke, hudCount: f.hudCount, hudWords: f.hudWords, hudDingbats: f.hudDingbats,
+// Phasik_04: Framer-Komponente = Player (gleiche Engine wie die Suite) + gebackene Szene.
+// Die Vorlage liegt gepackt im HTML (tools/build.mjs) und wird beim Start einmal ausgepackt – das Kopieren bleibt so synchron (Safari).
+let FRAMER_TPL = null
+;(async () => { try { FRAMER_TPL = new TextDecoder().decode(await phBuf(JSON.parse($("#phFramer").textContent))) } catch (e) { console.error("Phasik_04", e) } })()
+// Szene backen: alles, was der Player braucht, schon aufgelöst – Farben, Text als Pfade, eigene SVGs eingebettet, Hintergrund als CSS.
+// Unsichtbare und leere Ebenen fallen weg. Fehlende Verknüpfungen werden gemeldet (Ebene bleibt draußen).
+function bakeScene() {
+  const layers = [], missing = []
+  S.layers.forEach((L, i) => {
+    if (!L.visible || L.empty) return
+    const flat = flatFor(i)
+    if (missingLink) { missing.push(missingLink); return }
+    const d = BUDGETS[layerDensity(i)] || BUDGETS.normal
+    layers.push({ id: L.id, opacity: L.opacity, blend: L.blend, hull: L.hull || null, n: d.slice(), flat })
+  })
+  toFlat(S) // missingLink / FORM_MAP wieder auf die aktive Ebene
+  const F = S.floor || DEFAULT.floor, bg = S.background
+  return {
+    play: 1, app: APP, engine: ENGINE_V, name: S.meta.name, date: today, copy: COPY,
+    aspect: S.output.w / S.output.h, camera: { ...S.camera }, dark: outDark(),
+    bg: clone(bg), bgCss: bg.enabled ? bgCss(bg) : "",
+    room: { ...clone(S.room), color: roomColor(S.room) },
+    bgEl: S.bgEl.on && S.bgEl.svg ? clone(S.bgEl) : { on: false },
+    floor: { shadow: F.shadow, size: F.size, soft: F.soft, gap: F.gap, color: shadowCol() },
+    cglitch: clone(S.cglitch), windDir: S.wind.direction || 0,
+    layers, missing,
   }
-  for (const [k, v] of Object.entries(flat)) s = setBlock(s, "const FLAT_DEFAULTS", k, v)
-  for (const [k, v] of Object.entries({ source, particleColor: c.particle, background: bg })) s = setBlock(s, "Phasik.defaultProps = {", k, v)
-  const t = S.interaction.touch
-  const C = [
-    [null, "source", source], [null, "particleColor", c.particle], [null, "background", bg],
-    ["form", "shapeMode", f.shapeMode], ["form", "fill", f.fill], ["form", "extrude", f.extrude], ["form", "relief", f.relief], ["form", "particleSize", f.particleSize],
-    ["wind", "enabled", S.wind.enabled], ["wind", "strength", S.wind.strength], ["wind", "direction", dir],
-    ["motion", "intro", f.intro], ["motion", "interactive", f.interactive], ["motion", "settle", f.settle], ["motion", "drift", f.drift],
-    ["motion", "returnHome", f.returnHome], ["motion", "homeDelay", f.homeDelay], ["motion", "spin", f.spin],
-    ["glitch", "enabled", t === "both" || t === "glitch"], ["glitch", "colorA", f.glitchColorA], ["glitch", "colorB", f.glitchColorB],
-    ["scan", "enabled", t === "both" || t === "scan"], ["scan", "style", f.hudStyle], ["scan", "frame", f.hudFrame], ["scan", "color", c.hudColor],
-    ["scan", "accent", c.hudAccent], ["scan", "stroke", f.hudStroke], ["scan", "count", f.hudCount], ["scan", "words", f.hudWords], ["scan", "dingbats", f.hudDingbats],
-  ]
-  for (const [g, k, v] of C) s = setCtl(s, g, k, v)
-  return s
+}
+const FRAMER_TITLES = () => ({ intro: tx("ed.framer.intro"), interactive: tx("ed.framer.interaktiv"), allowScroll: tx("ed.framer.touch_scrollt"), hint: tx("ed.framer.hinweis"), background: tx("ui.hintergrund") })
+function framerCode(scene = bakeScene()) {
+  if (!FRAMER_TPL) throw new Error("Phasik_04 noch nicht bereit")
+  const { missing, ...sc } = scene
+  const w = 800, h = Math.max(120, Math.round(w / Math.max(0.2, Math.min(5, sc.aspect || 16 / 9))))
+  // </script> u. ä. sind in TSX harmlos; nur der Kommentar-Kopf braucht eine einzeilige Fassung
+  const head = tx("ed.framer.kopf", { name: String(S.meta.name || "").replace(/[\r\n*/]+/g, " "), app: APP, date: today }).replace(/^\/\/\s*/, "")
+  return FRAMER_TPL
+    .replace("@@HEAD@@", () => head)
+    .replace("/*@@SCENE@@*/ null", () => JSON.stringify(sc))
+    .replace("/*@@TITLES@@*/ {}", () => JSON.stringify(FRAMER_TITLES()))
+    .replace("@@W@@", String(w)).replace("@@H@@", String(h))
 }
 function expChips() {
   const s = S.source, src = s.type === "svg" ? (s.builtin ? tx("ui.as_logo") : s.name) : s.type === "text" ? tx("ui.text3") + textLines(s.text).join(" ") + "“" : NAMES[s.shape]
@@ -4947,26 +4941,16 @@ function expChips() {
     [tx("ui.quelle2"), src], [tx("ui.farbe"), resolved(S).particle], [tx("ui.wind2"), S.wind.enabled ? Math.round(S.wind.strength * 100) + " % · " + Math.round(S.wind.direction) + "°" : tx("ui.aus")],
     [tx("ui.touch"), { both: tx("ui.scan_glitch"), scan: tx("ui.scan2"), glitch: tx("ui.glitch2"), none: tx("ui.aus") }[S.interaction.touch]], [tx("ui.hintergrund"), S.background.enabled ? S.background.color : "transparent"],
   ]
-  const warn = []
-  if (Math.abs(S.wind.gust - DEFAULT.wind.gust) > 0.01 || Math.abs(S.wind.trails - DEFAULT.wind.trails) > 0.01) warn.push(tx("ui.boeen_trails"))
-  if (S.motion.direction !== 1) warn.push(tx("ui.drehrichtung"))
-  if (S.wind.turbulence > 0) warn.push(tx("ui.turbulenz"))
-  if (S.wind.flow > 0) warn.push(tx("ui.umstroemen"))
-  if (S.wind.vortices.length) warn.push(tx("ui.wirbelpunkte2"))
-  if (S.background.enabled && S.background.type !== "color") warn.push(tx("ed.expChips.hintergrund_verlauf_framer_nimmt"))
-  if (S.fur.enabled) warn.push(tx("ui.fell2"))
-  if (S.forms.length || !isIdT(S.form.t)) warn.push(tx("ui.formen_kombinieren"))
-  if (S.form.particle.shape !== "dot") warn.push(tx("ui.partikelform2"))
-  if (S.glow.enabled || S.glow.pulse > 0) warn.push(tx("ui.glow2"))
-  if ((S.floor || DEFAULT.floor).shadow > 0.001) warn.push(tx("ui.bodenschatten2"))
-  if (S.form.depth !== DEFAULT.form.depth || S.form.core || S.form.fog) warn.push(tx("ui.volumen"))
-  const hcol = S.hud.colors; if (hcol.line !== hcol.frame || hcol.mark !== hcol.text) warn.push(tx("ui.hud_farben_linien_zeichen"))
-  if (S.camera.zoom !== 1 || S.camera.x || S.camera.y) warn.push(tx("ui.ausschnitt"))
-  if (Math.abs(aspectOf(S.output) - 16 / 9) > 0.01) warn.push(tx("ed.expChips.format_in_framer_die"))
-  if (S.layers.length > 1) warn.push(tx("ed.expChips.ebenen_exportiert_wird_nur", { v: S.layer + 1, length: S.layers.length }))
+  const warn = [], info = []
+  let sc = null; try { sc = bakeScene() } catch (e) {}
+  if (sc) {
+    if (sc.missing.length) warn.push(tx("ed.framer.fehlt", { v: sc.missing.join(", ") }))
+    info.push(tx("ed.framer.ebenen", { v: sc.layers.length }))
+    try { if (FRAMER_TPL) info.push(fmtKB(framerCode(sc).length)) } catch (e) {}
+  }
   const wl = webLoad()
   $("#expChips").innerHTML = `<span class="chip sh fr"><span class="amp a${wl.lvl}"></span>${tx("ui.web_last")} <b>${wl.name}</b>${wl.why.length ? " · " + wl.why.join(", ") : ""} · ${WEB_TIP[wl.lvl]}</span>` + rows.map(([a, b]) => `<span class="chip sh fr">${a} <b>${b}</b></span>`).join("") +
-    (warn.length ? `<span class="chip sh fr warn">${tx("ui.erst_ab_phasik_04")} <b>${warn.join(", ")}</b></span>` : "")
+    (info.length ? `<span class="chip sh fr">Phasik_04 <b>${info.join(" · ")}</b></span>` : "") + (warn.length ? `<span class="chip sh fr warn"><b>${warn.join(", ")}</b></span>` : "")
 }
 let expTab = "framer"
 async function openExport() {
@@ -4995,7 +4979,8 @@ $("#exp").addEventListener("pointerdown", (e) => { if (e.target.id === "exp") cl
   b.addEventListener("pointerdown", () => {
     b.classList.add("is-pressed"); tick(6); if (b._busy) return; b._busy = true
     glitchBtn(b, async () => {
-      const ok = await copyText(framerCode())
+      let code = ""; try { code = framerCode() } catch (e) { console.error(e); toast(tx("ed.framer.nicht_bereit")); b._busy = false; return }
+      const ok = await copyText(code)
       const l = b.querySelector(".lbl"); l.textContent = ok ? tx("ui.kopiert") : tx("ed.x.kopieren_blockiert_als_tsx")
       if (ok && window.PHASIK_MARK) PHASIK_MARK.breathe()
       if (canVibrate) { try { navigator.vibrate([8, 40, 8]) } catch (e) {} } else tick()

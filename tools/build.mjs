@@ -46,7 +46,20 @@ function checkTexts(html) {
   if (bad.length) console.warn("Texte:\n  " + bad.join("\n  "))
 }
 
-const gen = { phfonts: phFonts, main }
+// Phasik_04: Framer-Vorlage = Phasik04.tsx mit eingebautem Player (three.js + Engine + Bühne). Die Suite setzt beim Export nur noch die Szene ein.
+// Im HTML gepackt (gzip + base64), der Editor packt sie erst beim Kopieren aus.
+function framerTemplate() {
+  const r = esbuild.buildSync({
+    entryPoints: [path.join(root, "src/player/framer-entry.js")], bundle: true, format: "iife", globalName: "PhasikPlayer", minify: true, target: "es2019",
+    write: false, charset: "utf8", legalComments: "none", logLevel: "warning",
+  })
+  const tpl = read("src/framer/Phasik04.tsx")
+  if (!tpl.includes("/*@@PLAYER@@*/")) throw new Error("Phasik04.tsx: Platzhalter fehlt")
+  const lic = read("node_modules/three/LICENSE").trim().split("\n").map((l) => "// " + l).join("\n")
+  return tpl.replace("/*@@PLAYER@@*/", () => r.outputFiles[0].text.trim()) + "\n// ---------------------------------------------------------------------------\n// three.js – Lizenz\n" + lic + "\n"
+}
+function phFramer() { return JSON.stringify(zlib.gzipSync(framerTemplate(), { level: 9 }).toString("base64")) }
+const gen = { phfonts: phFonts, main, phframer: phFramer }
 let html = read("src/index.html")
 checkTexts(html)
 html = html.replace(/@@([^@\s]+)@@/g, (_, f) => (f.startsWith("gen:") ? gen[f.slice(4)]() : f.startsWith("css:") ? css(f.slice(4)) : read(f)))
