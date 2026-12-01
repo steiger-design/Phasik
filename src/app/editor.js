@@ -101,6 +101,7 @@ function normalize(p) {
   const s = p && p.source
   if (s && (s.type === "primitive" || s.type === "svg")) out.source = clone(s)
   if (s && s.type === "flat") out.source = { ...FLAT_DEF, ...clone(s) } // 15c
+  if (s && s.type === "text") out.source = { ...TEXT_DEF, ...clone(s) } // 01.12.: Text, Schrift und Satz blieben beim Öffnen einer Szene auf der Strecke
   // weitere Formen der Ebene: fehlende Felder auffüllen
   out.forms = (Array.isArray(out.forms) ? out.forms : []).filter((f) => f && f.source).slice(0, 5).map((f) => ({
     source: clone(f.source), op: ["union", "subtract", "intersect", "diff"].includes(f.op) ? f.op : "union", t: mergeDefaults(DEFAULT.form.t, f.t || {}), hidden: f.hidden === true }))
