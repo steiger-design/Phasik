@@ -1526,5 +1526,8 @@
  "ed.framer.hinweis": "Berührungs-Hinweis",
  "ed.framer.fehlt": "Fehlt (Ebene bleibt draußen): {v}",
  "ed.framer.ebenen": "{v} Ebene(n)",
- "ed.framer.nicht_bereit": "Framer-Code wird noch vorbereitet – gleich nochmal versuchen."
+ "ed.framer.nicht_bereit": "Framer-Code wird noch vorbereitet – gleich nochmal versuchen.",
+ "html.keys.ueber": "ÜBER PHASIK",
+ "html.keys.ueber_text": "Phasik 0.1 Beta · Open Source (MIT) · experimentell, ohne Gewähr. Deine Dateien bleiben auf deinem Gerät.",
+ "html.keys.links": "<a href=\"https://github.com/steiger-design/Phasik\" target=\"_blank\" rel=\"noopener\">GitHub</a> · <a href=\"https://steiger-design.github.io/Phasik/datenschutz.html\" target=\"_blank\" rel=\"noopener\">Datenschutz</a> · <a href=\"https://www.arnesteiger.art/impressum\" target=\"_blank\" rel=\"noopener\">Impressum</a>"
 }

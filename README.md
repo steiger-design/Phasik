@@ -12,11 +12,9 @@
 </p>
 
 <p align="center">
-  <!-- TODO: link once hosted -->
-  <a href="#"><img src=".github/readme/btn-try.svg" alt="Try it live" height="48"></a>
+  <a href="https://steiger-design.github.io/Phasik/"><img src=".github/readme/btn-try.svg" alt="Try it live" height="48"></a>
   &nbsp;
-  <!-- TODO: link to the latest release -->
-  <a href="#"><img src=".github/readme/btn-download.svg" alt="Download" height="48"></a>
+  <a href="https://github.com/steiger-design/Phasik/releases/latest"><img src=".github/readme/btn-download.svg" alt="Download" height="48"></a>
 </p>
 
 <p align="center">
@@ -85,15 +83,17 @@ https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
 
 <p align="center"><img src=".github/readme/t-start.svg" alt="Get started" width="251"></p>
 
-**Online** – open the live version and start playing. <!-- TODO: link -->
+**Online** – open the [live version](https://steiger-design.github.io/Phasik/) and start playing.
 
-**Offline** – Phasik is a single HTML file. Download it from the [latest release](#) <!-- TODO: link --> and open it in your browser. No install, no account, no internet needed.
+**Offline** – Phasik is a single HTML file. Download it from the [latest release](https://github.com/steiger-design/Phasik/releases/latest) and open it in your browser. No install, no account, no internet needed.
 
 Works best in a current Chrome, Edge, Safari or Firefox on desktop or tablet; phones work too, with fewer layers. Press <kbd>?</kbd> in the app for navigation and shortcuts.
 
+**In Framer** – Export → Framer → *Copy component*. In Framer: Assets → Code → **+** → new file “Phasik”, replace everything, paste, save (⌘S), drag it onto your page and set its size to **Fixed** or **Fill** (not Auto). The component contains the whole Phasik engine and your scene – it looks just like in Phasik, loads nothing from the web and has five switches: intro, interactive, touch scrolls the page, touch hint, background. To change the look, adjust it in Phasik and paste the new code over the old. The Framer component is experimental in this beta.
+
 **Your files stay on your device.** Nothing is uploaded. The only data that leaves your browser is what you choose to send through the feedback form.
 
-> **Beta.** This is `v0.1.0-beta.1`. Things may still break – the **Feedback** button in the bottom-left corner tells us about it in under a minute.
+> **Beta.** This is `v0.1.0-beta.1` – experimental and provided as is, without warranty (see [license](LICENSE)). Things may still break – the **Feedback** button in the bottom-left corner tells us about it in under a minute.
 
 <br>
 
@@ -107,7 +107,7 @@ Works best in a current Chrome, Edge, Safari or Firefox on desktop or tablet; ph
 
 <img src=".github/readme/i-loop.svg" alt="" width="22" height="22" align="top"> &nbsp; **Loops and more animation presets**
 
-<img src=".github/readme/i-component.svg" alt="" width="22" height="22" align="top"> &nbsp; **Next version of the Framer component**
+<img src=".github/readme/i-component.svg" alt="" width="22" height="22" align="top"> &nbsp; **Choose which controls appear in Framer**
 
 <img src=".github/readme/i-fonts.svg" alt="" width="22" height="22" align="top"> &nbsp; **Upload your own fonts** (with credits)
 
@@ -131,7 +131,10 @@ src/engine/           particle engine (three.js) – no editor dependencies
 src/app/editor.js     editor UI
 src/app/i18n.js       translations (src/i18n/de.json, en.json)
 src/mark.js           animated wordmark / loader
-src/framer/           Framer code component (exported from the editor)
+src/stage/            stage painters shared by editor and player (background, room, glitch)
+src/player/           scene player – the engine behind the Framer component
+src/framer/           Framer component template (the editor fills in your scene)
+site/                 privacy pages for the online version
 styles/               CSS
 fonts/                typefaces for the text tool + licenses
 vendor/               opentype.js, UI fonts
@@ -151,4 +154,4 @@ Built with [three.js](https://threejs.org) and [opentype.js](https://opentype.js
 <br>
 
 <p align="center"><img src=".github/readme/wordmark.svg" alt="Phasik" width="140" height="23"></p>
-<p align="center"><sub>made in Hamburg by <a href="https://arnesteiger.de">Arne Steiger</a></sub></p>
+<p align="center"><sub>made in Hamburg by <a href="https://arnesteiger.de">Arne Steiger</a> · <a href="https://www.arnesteiger.art/impressum">Imprint</a> · <a href="https://steiger-design.github.io/Phasik/privacy.html">Privacy</a> · <a href="https://steiger-design.github.io/Phasik/datenschutz.html">Datenschutz</a></sub></p>
