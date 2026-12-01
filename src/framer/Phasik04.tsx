@@ -8,7 +8,10 @@ import * as React from "react"
 import { useEffect, useRef } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
-const SCENE: any = /*@@SCENE@@*/ null
+// Szene aus der Suite – in kurze Zeilen geteilt, damit Framers Code-Editor nicht an einer Riesenzeile hängen bleibt
+const SCENE: any = JSON.parse([
+/*@@SCENE@@*/
+].join(""))
 const T: any = /*@@TITLES@@*/ {}
 
 // Engine: feste Version auf GitHub Pages (CORS offen). Wird erst im Browser geladen, nie beim Server-Rendern.

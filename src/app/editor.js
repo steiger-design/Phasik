@@ -4923,6 +4923,8 @@ function bakeScene() {
   }
 }
 const FRAMER_TITLES = () => ({ intro: tx("ed.framer.intro"), interactive: tx("ed.framer.interaktiv"), allowScroll: tx("ed.framer.touch_scrollt"), hint: tx("ed.framer.hinweis"), background: tx("ui.hintergrund") })
+// Szene als viele kurze Zeichenketten (je ~100 Zeichen) – Framers Editor verträgt keine sehr langen Zeilen (01.12.: Absturz beim Einfügen)
+function sceneLines(json) { const out = []; for (let i = 0; i < json.length; i += 100) out.push(JSON.stringify(json.slice(i, i + 100))); return out.join(",\n") }
 function framerCode(scene = bakeScene()) {
   if (!FRAMER_TPL) throw new Error("Phasik_04 noch nicht bereit")
   const { missing, ...sc } = scene
@@ -4931,7 +4933,7 @@ function framerCode(scene = bakeScene()) {
   const head = tx("ed.framer.kopf", { name: String(S.meta.name || "").replace(/[\r\n*/]+/g, " "), app: APP, date: today }).replace(/^\/\/\s*/, "")
   return FRAMER_TPL
     .replace("@@HEAD@@", () => head)
-    .replace("/*@@SCENE@@*/ null", () => JSON.stringify(sc))
+    .replace("/*@@SCENE@@*/", () => sceneLines(JSON.stringify(sc)))
     .replace("/*@@TITLES@@*/ {}", () => JSON.stringify(FRAMER_TITLES()))
     .replace("@@W@@", String(w)).replace("@@H@@", String(h))
 }
