@@ -1497,7 +1497,7 @@
  "html.sceneOpenBtn.aria": "Open scene",
  "ui.szene_als_ebenen": "Scene …",
  "ed.addScene.title": "Open a saved scene – replace or add as layers",
- "ed.framer.kopf": "// Phasik – scene “{name}” from {app}, {date}",
+ "ed.framer.kopf": "Scene “{name}” from {app}, {date}",
  "ed.still.editierbar_kl": "editable",
  "ed.still.braucht_webgl2": "Still export needs WebGL2 with float buffers – not available in this browser.",
  "ed.still.shader": "The graphics card can't render the still (shader error).",

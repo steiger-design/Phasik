@@ -1,9 +1,9 @@
 // @ts-nocheck
-// Phasik – Framer-Komponente (Phasik_04) · @@HEAD@@
+// Phasik_04 – Framer-Komponente · @@HEAD@@
 // Eine Form, viele Zustände. Spielt eine Szene aus der Phasik-Suite ab – mit derselben Engine wie die Suite.
 // Ändern: zurück in die Suite, Szene anpassen, Komponente neu kopieren und diese Datei ersetzen.
 // Phasik ist Open Source (MIT) und eine Beta: ohne Gewähr. https://github.com/steiger-design/Phasik
-// Enthält three.js (MIT, © three.js authors). Lädt nichts aus dem Netz.
+// Die Engine (Phasik-Player mit three.js) lädt der Browser einmal von GitHub Pages – feste Version, ändert sich nie.
 import * as React from "react"
 import { useEffect, useRef } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
@@ -11,11 +11,14 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 const SCENE: any = /*@@SCENE@@*/ null
 const T: any = /*@@TITLES@@*/ {}
 
-// Player wird erst im Browser ausgepackt (nicht beim Server-Rendern von Framer)
+// Engine: feste Version auf GitHub Pages (CORS offen). Wird erst im Browser geladen, nie beim Server-Rendern.
+// Wer die Engine selbst hosten will, setzt window.PHASIK_PLAYER_URL vor dem Laden der Seite.
+const PLAYER_URL = "@@PLAYER_URL@@"
 let PH: any = null
 function loadPhasik() {
-    /*@@PLAYER@@*/
-    return PhasikPlayer
+    const url = (typeof window !== "undefined" && (window as any).PHASIK_PLAYER_URL) || PLAYER_URL
+    if (!PH) PH = import(/* @vite-ignore */ /* webpackIgnore: true */ url).catch((e) => { PH = null; throw e })
+    return PH
 }
 
 /**
@@ -31,14 +34,11 @@ export default function Phasik(props) {
     useEffect(() => {
         const el = ref.current
         if (!el || !SCENE) return
-        let player = null
-        try {
-            if (!PH) PH = loadPhasik()
-            player = PH.createPlayer(el, SCENE, { intro, interactive, allowScroll, hint, background, canvas: onCanvas })
-        } catch (e) {
-            console.error("Phasik:", e)
-        }
-        return () => player && player.destroy()
+        let player = null, gone = false
+        loadPhasik()
+            .then((m) => { if (!gone) player = m.createPlayer(el, SCENE, { intro, interactive, allowScroll, hint, background, canvas: onCanvas }) })
+            .catch((e) => console.error("Phasik: Engine konnte nicht geladen werden", e))
+        return () => { gone = true; if (player) player.destroy() }
     }, [intro, interactive, allowScroll, hint, background, onCanvas])
     // Vor dem Start (und beim Server-Rendern) steht schon der Hintergrund da – keine leere Fläche
     const bg = background && SCENE && SCENE.bgCss ? SCENE.bgCss : "transparent"

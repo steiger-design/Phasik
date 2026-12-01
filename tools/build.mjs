@@ -46,19 +46,28 @@ function checkTexts(html) {
   if (bad.length) console.warn("Texte:\n  " + bad.join("\n  "))
 }
 
-// Phasik_04: Framer-Vorlage = Phasik04.tsx mit eingebautem Player (three.js + Engine + Bühne). Die Suite setzt beim Export nur noch die Szene ein.
-// Im HTML gepackt (gzip + base64), der Editor packt sie erst beim Kopieren aus.
-function framerTemplate() {
+// Phasik_04: Die Engine für Framer (Player + Engine + three.js) wird als eigenes ES-Modul mit fester Version gebaut
+// und über GitHub Pages ausgeliefert: site/player/<version>/phasik-player.js (bleibt im Repo, alte Versionen bleiben erreichbar).
+// Die Framer-Datei selbst enthält nur noch Szene + Hülle – klein genug zum Einfügen im Framer-Editor.
+const PLAYER_URL = `https://steiger-design.github.io/Phasik/player/${pkg.version}/phasik-player.js`
+function buildPlayer() {
+  const out = path.join(root, "site/player", pkg.version, "phasik-player.js")
   const r = esbuild.buildSync({
-    entryPoints: [path.join(root, "src/player/framer-entry.js")], bundle: true, format: "iife", globalName: "PhasikPlayer", minify: true, target: "es2019",
+    entryPoints: [path.join(root, "src/player/framer-entry.js")], bundle: true, format: "esm", minify: true, target: "es2019",
     write: false, charset: "utf8", legalComments: "none", logLevel: "warning",
   })
-  const tpl = read("src/framer/Phasik04.tsx")
-  if (!tpl.includes("/*@@PLAYER@@*/")) throw new Error("Phasik04.tsx: Platzhalter fehlt")
-  const lic = read("node_modules/three/LICENSE").trim().split("\n").map((l) => "// " + l).join("\n")
-  return tpl.replace("/*@@PLAYER@@*/", () => r.outputFiles[0].text.trim()) + "\n// ---------------------------------------------------------------------------\n// three.js – Lizenz\n" + lic + "\n"
+  const lic = read("node_modules/three/LICENSE").trim().split("\n").map((l) => " * " + l).join("\n")
+  const head = `/*! Phasik Player ${pkg.version} · © 2026 Arne Steiger · MIT · https://github.com/steiger-design/Phasik\n * Enthält three.js:\n${lic}\n */\n`
+  fs.mkdirSync(path.dirname(out), { recursive: true })
+  fs.writeFileSync(out, head + r.outputFiles[0].text)
+  console.log(`site/player/${pkg.version}/phasik-player.js · ${(fs.statSync(out).size / 1024).toFixed(0)} KB`)
 }
-function phFramer() { return JSON.stringify(zlib.gzipSync(framerTemplate(), { level: 9 }).toString("base64")) }
+function framerTemplate() {
+  const tpl = read("src/framer/Phasik04.tsx")
+  if (!tpl.includes("@@PLAYER_URL@@")) throw new Error("Phasik04.tsx: Platzhalter fehlt")
+  return tpl.replace("@@PLAYER_URL@@", PLAYER_URL)
+}
+function phFramer() { buildPlayer(); return JSON.stringify(zlib.gzipSync(framerTemplate(), { level: 9 }).toString("base64")) }
 const gen = { phfonts: phFonts, main, phframer: phFramer }
 let html = read("src/index.html")
 checkTexts(html)

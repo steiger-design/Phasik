@@ -89,7 +89,7 @@ https://github.com/user-attachments/assets/80afc851-15c6-44cf-8773-65718fe6374c
 
 Works best in a current Chrome, Edge, Safari or Firefox on desktop or tablet; phones work too, with fewer layers. Press <kbd>?</kbd> in the app for navigation and shortcuts.
 
-**In Framer** – Export → Framer → *Copy component*. In Framer: Assets → Code → **+** → new file “Phasik”, replace everything, paste, save (⌘S), drag it onto your page and set its size to **Fixed** or **Fill** (not Auto). The component contains the whole Phasik engine and your scene – it looks just like in Phasik, loads nothing from the web and has five switches: intro, interactive, touch scrolls the page, touch hint, background. To change the look, adjust it in Phasik and paste the new code over the old. The Framer component is experimental in this beta.
+**In Framer** – Export → Framer → *Copy component*. In Framer: Assets → Code → **+** → new file “Phasik”, replace everything, paste, save (⌘S), drag it onto your page and set its size to **Fixed** or **Fill** (not Auto). The file holds your scene and stays small; the Phasik engine (a fixed version, never changed afterwards) loads in the browser from GitHub Pages. It looks just like in Phasik and has five switches: intro, interactive, touch scrolls the page, touch hint, background. To change the look, adjust it in Phasik and paste the new code over the old. The Framer component is experimental in this beta.
 
 **Your files stay on your device.** Nothing is uploaded. The only data that leaves your browser is what you choose to send through the feedback form.
 
@@ -132,7 +132,7 @@ src/app/editor.js     editor UI
 src/app/i18n.js       translations (src/i18n/de.json, en.json)
 src/mark.js           animated wordmark / loader
 src/stage/            stage painters shared by editor and player (background, room, glitch)
-src/player/           scene player – the engine behind the Framer component
+src/player/           scene player – the engine behind the Framer component (built to site/player/<version>/)
 src/framer/           Framer component template (the editor fills in your scene)
 site/                 privacy pages for the online version
 styles/               CSS
