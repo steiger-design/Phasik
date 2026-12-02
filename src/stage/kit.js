@@ -277,4 +277,4 @@ function cglPaintEl(ctx, r) {
   ctx.globalAlpha = 1
 }
 
-export { lum, hashStr, bgTone, bgCss, bgGeo, bgSvg, bgPaint, COMP, roomColor, roomPrims, ROOM_FONT, roomPaint, bgElInfo, bgElGeo, bgElPaint, cglHash, cglRand, cglSchedule, cglEnv, cglAxis, cglEls, cglBuf, cglTint, cglDraw, cglPaintEl }
+export { lum, stopsCss, hashStr, bgTone, bgCss, bgGeo, bgSvg, bgPaint, COMP, roomColor, roomPrims, ROOM_FONT, roomPaint, bgElInfo, bgElGeo, bgElPaint, cglHash, cglRand, cglSchedule, cglEnv, cglAxis, cglEls, cglBuf, cglTint, cglDraw, cglPaintEl }

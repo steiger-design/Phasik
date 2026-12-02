@@ -2,7 +2,7 @@
 import { THREE, SHAPES, SHAPE_ORDER, parseColor, prepCustomShape, createEngine } from "../engine/engine.js"
 import { hx2, toHex, bgStops, stopsAt, bgDrawStops } from "../engine/gradient.js"
 import * as K from "../stage/kit.js"
-import { lum, hashStr, bgTone, bgCss, bgGeo, bgSvg, bgPaint, roomPrims, ROOM_FONT, bgElGeo, cglHash, cglRand, cglEnv, cglBuf, cglTint, cglPaintEl, COMP } from "../stage/kit.js"
+import { lum, stopsCss, hashStr, bgTone, bgCss, bgGeo, bgSvg, bgPaint, roomPrims, ROOM_FONT, bgElGeo, cglHash, cglRand, cglEnv, cglBuf, cglTint, cglPaintEl, COMP } from "../stage/kit.js"
 import { t as tx, lang, setLang } from "./i18n.js"
 const UNTITLED = new Set(["Unbenannt", "Untitled", ""])
 // Zahlen in der Sprache der Oberfläche: Dezimalkomma bzw. -punkt, Tausender

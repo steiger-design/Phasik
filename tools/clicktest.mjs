@@ -26,6 +26,14 @@ const dockN = await page.locator("#dock button").count()
 const jsClick = (sel, i = 0, text) => page.evaluate(([sel, i, text]) => { let els = [...document.querySelectorAll(sel)]; if (text) els = els.filter((e) => new RegExp(text, "i").test(e.textContent)); const e = els[i]; if (!e) throw new Error("nicht gefunden: " + sel + " " + (text || "")); const o = { bubbles: true, pointerId: 1, isPrimary: true, button: 0 }; e.dispatchEvent(new PointerEvent("pointerdown", o)); e.dispatchEvent(new PointerEvent("pointerup", o)); e.click(); return e.textContent.trim().slice(0, 30) }, [sel, i, text])
 const titles = [], clicked = []
 for (let i = 0; i < dockN; i++) await step("Dock " + i, async () => { titles.push(await page.evaluate((i) => { const b = document.querySelectorAll("#dock button")[i]; b.click(); return b.title || b.getAttribute("aria-label") || "" }, i)); await page.waitForTimeout(400) })
+await step("Bühne öffnen", async () => {
+  const count = () => page.evaluate(() => { const p = [...document.querySelectorAll("#panel")].find((e) => e.offsetParent); return p ? p.querySelectorAll("button, input").length : 0 })
+  await jsClick("#bgCard"); await page.waitForTimeout(600)
+  let n = await count()
+  if (n < 10) { await jsClick("#bgCard"); await page.waitForTimeout(600); n = await count() } // Kachel schaltet um – war die Bühne schon offen, hat der erste Klick sie geschlossen
+  clicked.push("Bühne: " + n + " Bedienelemente")
+  if (n < 10) throw new Error("Bühnen-Panel leer (" + n + " Bedienelemente)")
+})
 for (let i = 0; i < 6; i++) await step("Würfeln " + i, async () => { await jsClick("button", 0, "^(Würfeln|Randomize)$"); await page.waitForTimeout(600) })
 await step("Export öffnen", async () => { await jsClick("#exportBtn"); await page.waitForTimeout(600) })
 const tabs = await page.locator("#expTabs button").allTextContents()
