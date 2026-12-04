@@ -1,5 +1,5 @@
 # Baut Phasik und veröffentlicht die Online-Version auf GitHub Pages:
-# dist/phasik.html → index.html, dazu Datenschutz (site/).
+# dist/phasik.html → schlanke index.html + assets/ (tools/site.mjs, wegen Link-Vorschauen), dazu Datenschutz (site/).
 # Einmalig im Repo einstellen: Settings → Pages → Source: „GitHub Actions“.
 name: Pages
 
@@ -31,8 +31,8 @@ jobs:
       - name: Seite zusammenstellen
         run: |
           mkdir -p _site
-          cp dist/phasik.html _site/index.html
           cp -r site/. _site/
+          node tools/site.mjs dist/phasik.html _site
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

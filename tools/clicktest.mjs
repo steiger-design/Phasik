@@ -1,5 +1,5 @@
 // Klicktest: Dock-Module, Würfeln, Export-Reiter und Downloads – sammelt Fehler.
-// node tools/clicktest.mjs <datei.html> [--offline]
+// node tools/clicktest.mjs <datei.html | http://127.0.0.1:PORT/> [--offline]
 import { createRequire } from "module"
 import path from "path"
 const require = createRequire(import.meta.url)
@@ -18,8 +18,8 @@ const errs = [], downloads = []
 page.on("pageerror", (e) => errs.push("pageerror: " + e.message))
 page.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED|net::/.test(m.text())) errs.push("console: " + m.text()) })
 page.on("download", async (d) => downloads.push(d.suggestedFilename() + " " + ((await d.createReadStream().then(async (s) => { let n = 0; for await (const c of s) n += c.length; return n }).catch(() => -1)))))
-await page.route(/^https?:\/\//, (r) => { const u = r.request().url(); if (!offline && local[u]) return r.fulfill({ path: local[u], contentType: "application/javascript" }); return r.abort() })
-await page.goto("file://" + path.resolve(file)); await page.waitForTimeout(8000)
+await page.route(/^https?:\/\//, (r) => { const u = r.request().url(); if (u.startsWith("http://127.0.0.1")) return r.continue(); if (!offline && local[u]) return r.fulfill({ path: local[u], contentType: "application/javascript" }); return r.abort() })
+await page.goto(file.startsWith("http") ? file : "file://" + path.resolve(file)); await page.waitForTimeout(8000)
 const step = async (label, fn) => { const n = errs.length; try { await fn() } catch (e) { errs.push(`[${label}] ${e.message.split("\n")[0]}`) } if (errs.length > n) errs.push(`  ↑ bei ${label}`) }
 await step("Start schließen", async () => { await page.evaluate(() => { const b = document.querySelector("#scClose"); b && b.click() }) })
 const dockN = await page.locator("#dock button").count()

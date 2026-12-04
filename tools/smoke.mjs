@@ -1,5 +1,5 @@
 // Rauchtest: lädt eine Phasik-HTML headless, sammelt Fehler und externe Anfragen, macht Screenshots.
-// node tools/smoke.mjs <datei.html> <ausgabeordner> [--offline]
+// node tools/smoke.mjs <datei.html | http://127.0.0.1:PORT/> <ausgabeordner> [--offline]  (http-Adresse: schlanke Live-Seite aus tools/site.mjs testen)
 import { createRequire } from "module"
 import fs from "fs"
 import path from "path"
@@ -23,12 +23,14 @@ for (const [name, w, h, mobile] of [["desktop", 1440, 900, false], ["ipad", 1024
   page.on("pageerror", (e) => errs.push("pageerror: " + e.message))
   page.on("console", (m) => { if (m.type() === "error") errs.push("console: " + m.text()) })
   await page.route(/^https?:\/\//, (route) => {
-    const u = route.request().url(); ext.add(u.split("?")[0])
+    const u = route.request().url()
+    if (u.startsWith("http://127.0.0.1")) return route.continue()
+    ext.add(u.split("?")[0])
     if (offline) return route.abort()
     if (local[u]) return route.fulfill({ path: local[u], contentType: "application/javascript", headers: { "access-control-allow-origin": "*" } })
     return route.abort()
   })
-  await page.goto("file://" + path.resolve(file))
+  await page.goto(file.startsWith("http") ? file : "file://" + path.resolve(file))
   await page.waitForTimeout(9000)
   const info = await page.evaluate(() => ({ title: document.title, loader: !!document.querySelector("#phLoad:not(.out)"), canvases: document.querySelectorAll("canvas").length, fonts: [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family).filter((v, i, a) => a.indexOf(v) === i).slice(0, 8) }))
   await page.screenshot({ path: `${out}/${name}.png` })
